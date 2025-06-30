@@ -110,7 +110,7 @@ $requestFilters = request()->only(['tahun_filter', 'bulan_filter', 'jenis_kelami
                         <i class="ri-upload-2-line mr-1"></i> Impor Data
                     </button>
                 </form>
-                 <a href="" target="_blank"
+                 <a href="{{route('binapenta.jumlah-lowongan-pasker.downloadTemplate')}}" target="_blank"
                    class="btn-primary">
                     <i class="ri-download-2-line mr-1"></i> Unduh Format
                 </a>

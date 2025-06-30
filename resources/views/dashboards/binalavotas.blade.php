@@ -1,7 +1,7 @@
 @extends('layouts.app')
 
 @section('title', 'Dashboard Binalavotas')
-@section('page_title', 'Binalavotas')
+@section('page_title', 'BINALAVOTAS')
 
 @section('header_filters')
     <form method="GET" action="{{ route('binalavotas.dashboard') }}" class="flex flex-col sm:flex-row items-center gap-3 w-full">
@@ -44,7 +44,6 @@
 @section('content')
 <div class="space-y-8">
 
-    <!-- <h2 class="text-xl font-semibold text-gray-800 -mb-4">Kinerja Umum Binalavotas</h2> -->
     @php
         $currentSelectedYear = $selectedYear ?? date('Y'); // Menggunakan $selectedYear dari controller atau tahun ini
         $currentSelectedMonth = $selectedMonth ?? null; // Menggunakan $selectedMonth dari controller

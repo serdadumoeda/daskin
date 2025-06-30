@@ -1,7 +1,7 @@
 @extends('layouts.app')
 
 @section('title', 'Dashboard Binapenta')
-@section('page_title', 'Binapenta')
+@section('page_title', 'BINAPENTA')
 
 @section('header_filters')
 <form method="GET" action="{{ route('binapenta.dashboard') }}" class="flex flex-col sm:flex-row items-center gap-3 w-full">
@@ -44,7 +44,6 @@
 @section('content')
 <div class="space-y-8">
 
-    <!-- <h2 class="text-xl font-semibold text-gray-800 -mb-4">Kinerja Umum Binapenta</h2> -->
     @php
         $currentSelectedYear = $selectedYear ?? date('Y');
         $currentSelectedMonth = $selectedMonth ?? null;
