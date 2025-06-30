@@ -1,7 +1,7 @@
 @extends('layouts.app')
 
 @section('title', 'Dashboard Sekretariat Jenderal')
-@section('page_title', 'Sekretariat Jenderal')
+@section('page_title', 'SEKRETARIAT JENDERAL')
 
 @section('header_filters')
 <form method="GET" action="{{ route('sekretariat-jenderal.dashboard') }}" class="flex flex-col sm:flex-row items-center gap-3 w-full">
