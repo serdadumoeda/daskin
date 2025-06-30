@@ -278,6 +278,7 @@ Route::prefix('binapenta')->name('binapenta.')->middleware(['auth'])->group(func
             Route::get('/{jumlahPenempatanKemnaker}/edit', [JumlahPenempatanKemnakerController::class, 'edit'])->name('edit');
             Route::put('/{jumlahPenempatanKemnaker}', [JumlahPenempatanKemnakerController::class, 'update'])->name('update');
             Route::delete('/{jumlahPenempatanKemnaker}', [JumlahPenempatanKemnakerController::class, 'destroy'])->name('destroy');
+            Route::get("/downloadTemplate", [JumlahPenempatanKemnakerController::class, 'downloadTemplate'])->name('downloadTemplate');
         });
         Route::get('/{jumlahPenempatanKemnaker}', [JumlahPenempatanKemnakerController::class, 'show'])->name('show')->middleware('role:' . $crudRolesBinapenta . ',' . $readOnlyRoles);
     });
@@ -292,6 +293,7 @@ Route::prefix('binapenta')->name('binapenta.')->middleware(['auth'])->group(func
             Route::get('/{jumlahLowonganPasker}/edit', [JumlahLowonganPaskerController::class, 'edit'])->name('edit');
             Route::put('/{jumlahLowonganPasker}', [JumlahLowonganPaskerController::class, 'update'])->name('update');
             Route::delete('/{jumlahLowonganPasker}', [JumlahLowonganPaskerController::class, 'destroy'])->name('destroy');
+            Route::get("/downloadTemplate", [JumlahLowonganPaskerController::class, 'downloadTemplate'])->name('downloadTemplate');
         });
         Route::get('/{jumlahLowonganPasker}', [JumlahLowonganPaskerController::class, 'show'])->name('show')->middleware('role:' . $crudRolesBinapenta . ',' . $readOnlyRoles);
     });
@@ -306,6 +308,7 @@ Route::prefix('binapenta')->name('binapenta.')->middleware(['auth'])->group(func
             Route::get('/{jumlahTkaDisetujui}/edit', [JumlahTkaDisetujuiController::class, 'edit'])->name('edit');
             Route::put('/{jumlahTkaDisetujui}', [JumlahTkaDisetujuiController::class, 'update'])->name('update');
             Route::delete('/{jumlahTkaDisetujui}', [JumlahTkaDisetujuiController::class, 'destroy'])->name('destroy');
+            Route::get("/downloadTemplate", [PersetujuanRptkaController::class, 'downloadTemplate'])->name('downloadTemplate');
         });
         Route::get('/{jumlahTkaDisetujui}', [JumlahTkaDisetujuiController::class, 'show'])->name('show')->middleware('role:' . $crudRolesBinapenta . ',' . $readOnlyRoles);
     });
