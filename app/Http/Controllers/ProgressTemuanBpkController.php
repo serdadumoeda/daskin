@@ -28,9 +28,9 @@ class ProgressTemuanBpkController extends Controller
         $rekomendasiNilaiKeuanganTL = (int)($data['rekomendasi_nilai_keuangan_tl'] ?? 0);
 
         $calculatedData = $data;
-        $calculatedData['persentase_rekomendasi_administratif_tl'] = round($rekomendasiAdministratifTL / $rekomendasiAdministratif, 2);
-        $calculatedData['persentase_rekomendasi_keuangan_tl'] = round($rekomendasiKeuanganTL / $rekomendasiKeuangan, 2);
-        $calculatedData['persentase_rekomendasi_nilai_keuangan_tl'] = round($rekomendasiNilaiKeuanganTL / $rekomendasiNilaiKeuangan, 2);
+        $calculatedData['persentase_rekomendasi_administratif_tl'] = $rekomendasiAdministratif ? round($rekomendasiAdministratifTL / $rekomendasiAdministratif, 2) : 0;
+        $calculatedData['persentase_rekomendasi_keuangan_tl'] = $rekomendasiKeuangan ? round($rekomendasiKeuanganTL / $rekomendasiKeuangan, 2) : 0;
+        $calculatedData['persentase_rekomendasi_nilai_keuangan_tl'] = $rekomendasiNilaiKeuangan ? round($rekomendasiNilaiKeuanganTL / $rekomendasiNilaiKeuangan, 2) : 0;
         return $calculatedData;
     }
 

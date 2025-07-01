@@ -168,7 +168,7 @@ $requestFilters = request()->only(['tahun_filter', 'bulan_filter', 'unit_kerja_f
                         <td class="text-right">{{ $item->persentase_rekomendasi_administratif_tl * 100 }}%</td>
                         <td class="text-right">{{ $item->persentase_rekomendasi_keuangan_tl * 100 }}%</td>
                         <td class="text-right">{{ $item->persentase_rekomendasi_nilai_keuangan_tl * 100 }}%</td>
-                        <td class="text-right">{{ round(($item->tptd / $sumTptd) * 100, 2) }}%</td>
+                        <td class="text-right">{{ $item->tptd ? round(($item->tptd / $sumTptd) * 100, 2) : 0 }}%</td>
                         <td class="text-center">
                             {{-- DIKEMBALIKAN: Tombol aksi ikon seperti semula --}}
                             <div class="table-actions justify-center">
