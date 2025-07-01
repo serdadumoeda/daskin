@@ -1,7 +1,7 @@
 @extends('layouts.app')
 
 @section('title', 'Dashboard Barenbang')
-@section('page_title', 'Barenbang')
+@section('page_title', 'BARENBANG')
 
 @section('header_filters')
     {{-- Bagian ini dikosongkan karena filter dipindahkan ke @section('content') --}}

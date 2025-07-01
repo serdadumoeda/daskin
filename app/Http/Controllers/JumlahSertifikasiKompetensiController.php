@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\JumlahSertifikasiKompetensi;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
+use Illuminate\Support\Facades\Storage;
 use App\Imports\JumlahSertifikasiKompetensiImport;
 use Maatwebsite\Excel\Facades\Excel;
 use Exception;
@@ -184,8 +185,7 @@ class JumlahSertifikasiKompetensiController extends Controller
     }
 
     public function downloadTemplate(Request $request) {
-        $filePath = 'template_input_jml_sertifikasi_kompetensi.xlsx';
-
+        $filePath = 'template_import_sertifikasi.xlsx';
         if (Storage::disk('public')->exists($filePath)) {
             return Storage::disk('public')->download($filePath);
         }

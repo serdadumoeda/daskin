@@ -26,7 +26,7 @@
                               class="block mt-2 w-full pr-10"
                               x-bind:type="show ? 'text' : 'password'"
                               required autocomplete="current-password"
-                              placeholder="••••••••" />
+                              placeholder="••••••••"/>
         
                 <!-- Show/Hide Button inside the input -->
                 <button type="button"
