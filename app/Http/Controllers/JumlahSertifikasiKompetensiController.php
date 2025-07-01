@@ -10,6 +10,7 @@ use App\Imports\JumlahSertifikasiKompetensiImport;
 use Maatwebsite\Excel\Facades\Excel;
 use Exception;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rule;
 
 class JumlahSertifikasiKompetensiController extends Controller
@@ -42,7 +43,7 @@ class JumlahSertifikasiKompetensiController extends Controller
         $sortBy = $request->input('sort_by', 'tahun');
         $sortDirection = $request->input('sort_direction', 'desc');
         $sortableColumns = [
-            'tahun', 'bulan', 'jenis_lsp', 'jenis_kelamin', 
+            'tahun', 'bulan', 'jenis_lsp', 'jenis_kelamin',
             'provinsi', 'lapangan_usaha_kbli', 'jumlah_sertifikasi'
         ];
 
@@ -54,7 +55,7 @@ class JumlahSertifikasiKompetensiController extends Controller
 
         $jumlahSertifikasiKompetensis = $query->paginate(10)->appends($request->except('page'));
         $availableYears = JumlahSertifikasiKompetensi::select('tahun')->distinct()->orderBy('tahun', 'desc')->pluck('tahun');
-        
+
         $jenisLspOptions = JumlahSertifikasiKompetensi::getJenisLspOptions();
         $jenisKelaminOptions = JumlahSertifikasiKompetensi::getJenisKelaminOptions();
 
@@ -156,7 +157,7 @@ class JumlahSertifikasiKompetensiController extends Controller
         ]);
 
         if ($validator->fails()) {
-            return redirect()->route($this->routeNamePrefix . 'index') 
+            return redirect()->route($this->routeNamePrefix . 'index')
                         ->withErrors($validator)
                         ->with('error', 'Gagal mengimpor data. Pastikan file valid.');
         }

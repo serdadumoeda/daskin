@@ -2,7 +2,7 @@
 <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
     <div>
         <label for="tahun_internal" class="block text-sm font-medium text-gray-700 mb-1">Tahun <span class="text-red-500">*</span></label>
-        <input type="number" name="tahun" id="tahun_internal" value="{{ old('tahun', $progressItem->tahun ?? date('Y')) }}" required 
+        <input type="number" name="tahun" id="tahun_internal" value="{{ old('tahun', $progressItem->tahun ?? date('Y')) }}" required
                class="form-input w-full" min="2000" max="{{ date('Y') + 5 }}">
         @error('tahun') <span class="text-xs text-red-500 mt-1">{{ $message }}</span> @enderror
     </div>
@@ -25,7 +25,7 @@
         <select name="kode_unit_kerja_eselon_i" id="kode_unit_kerja_eselon_i_internal" required class="form-input w-full pr-8">
             <option value="">Pilih Unit Kerja</option>
             @foreach($unitKerjaEselonIs as $unit)
-                <option value="{{ $unit->kode_uke1 }}" 
+                <option value="{{ $unit->kode_uke1 }}"
                         data-nama="{{ $unit->nama_unit_kerja_eselon_i }}"
                         {{ old('kode_unit_kerja_eselon_i', $progressItem->kode_unit_kerja_eselon_i ?? '') == $unit->kode_uke1 ? 'selected' : '' }}>
                     {{ $unit->nama_unit_kerja_eselon_i }}
@@ -35,82 +35,82 @@
         @error('kode_unit_kerja_eselon_i') <span class="text-xs text-red-500 mt-1">{{ $message }}</span> @enderror
     </div>
     <div>
-        <label for="kode_satuan_kerja_internal" class="block text-sm font-medium text-gray-700 mb-1">Satuan Kerja <span class="text-red-500">*</span></label>
-        <select name="kode_satuan_kerja" id="kode_satuan_kerja_internal" required 
-                data-old-value="{{ old('kode_satuan_kerja', $progressItem->kode_satuan_kerja ?? '') }}"
-                class="form-input w-full pr-8">
-            <option value="">Pilih Satuan Kerja</option>
-            @if(isset($progressItem) && $progressItem->kode_unit_kerja_eselon_i && isset($satuanKerjas))
-                @foreach($satuanKerjas->where('kode_unit_kerja_eselon_i', $progressItem->kode_unit_kerja_eselon_i) as $satker)
-                     <option value="{{ $satker->kode_sk }}" {{ old('kode_satuan_kerja', $progressItem->kode_satuan_kerja) == $satker->kode_sk ? 'selected' : '' }}>
-                        {{ $satker->nama_satuan_kerja }}
-                    </option>
-                @endforeach
-            @elseif(old('kode_unit_kerja_eselon_i') && isset($satuanKerjas))
-                @foreach($satuanKerjas->where('kode_unit_kerja_eselon_i', old('kode_unit_kerja_eselon_i')) as $satker)
-                     <option value="{{ $satker->kode_sk }}" {{ old('kode_satuan_kerja') == $satker->kode_sk ? 'selected' : '' }}>
-                        {{ $satker->nama_satuan_kerja }}
-                    </option>
-                @endforeach
-            @endif
-        </select>
-        @error('kode_satuan_kerja') <span class="text-xs text-red-500 mt-1">{{ $message }}</span> @enderror
+        <label for="rekomendasi_administratif_internal" class="block text-sm font-medium text-gray-700 mb-1">Rekomendasi Administratif (Jumlah) <span class="text-red-500">*</span></label>
+        <input type="number" name="rekomendasi_administratif" id="rekomendasi_administratif_internal" value="{{ old('rekomendasi_administratif', $progressItem->rekomendasi_administratif ?? 0) }}" required
+               class="form-input w-full" min="0">
+        @error('rekomendasi_administratif') <span class="text-xs text-red-500 mt-1">{{ $message }}</span> @enderror
     </div>
 </div>
 
 <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
     <div>
-        <label for="temuan_administratif_kasus_internal" class="block text-sm font-medium text-gray-700 mb-1">Temuan Administratif (Kasus) <span class="text-red-500">*</span></label>
-        <input type="number" name="temuan_administratif_kasus" id="temuan_administratif_kasus_internal" value="{{ old('temuan_administratif_kasus', $progressItem->temuan_administratif_kasus ?? 0) }}" required 
+        <label for="rekomendasi_keuangan_internal" class="block text-sm font-medium text-gray-700 mb-1">Rekomendasi Keuangan (Jumlah) <span class="text-red-500">*</span></label>
+        <input type="number" step="0.01" name="rekomendasi_keuangan" id="rekomendasi_keuangan_internal" value="{{ old('rekomendasi_keuangan', $progressItem->rekomendasi_keuangan ?? 0.00) }}" required
                class="form-input w-full" min="0">
-        @error('temuan_administratif_kasus') <span class="text-xs text-red-500 mt-1">{{ $message }}</span> @enderror
+        @error('rekomendasi_keuangan') <span class="text-xs text-red-500 mt-1">{{ $message }}</span> @enderror
     </div>
     <div>
-        <label for="temuan_kerugian_negara_rp_internal" class="block text-sm font-medium text-gray-700 mb-1">Temuan Kerugian Negara (Rp) <span class="text-red-500">*</span></label>
-        <input type="number" step="0.01" name="temuan_kerugian_negara_rp" id="temuan_kerugian_negara_rp_internal" value="{{ old('temuan_kerugian_negara_rp', $progressItem->temuan_kerugian_negara_rp ?? 0.00) }}" required 
+        <label for="nilai_keuangan_internal" class="block text-sm font-medium text-gray-700 mb-1">Nilai Keuangan (Rp) <span class="text-red-500">*</span></label>
+        <input type="number" name="nilai_keuangan" id="nilai_keuangan_internal" value="{{ old('nilai_keuangan', $progressItem->nilai_keuangan ?? 0) }}" required
                class="form-input w-full" min="0">
-        @error('temuan_kerugian_negara_rp') <span class="text-xs text-red-500 mt-1">{{ $message }}</span> @enderror
-    </div>
-</div>
-
-<div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
-    <div>
-        <label for="tindak_lanjut_administratif_kasus_internal" class="block text-sm font-medium text-gray-700 mb-1">Tindak Lanjut Administratif (Kasus) <span class="text-red-500">*</span></label>
-        <input type="number" name="tindak_lanjut_administratif_kasus" id="tindak_lanjut_administratif_kasus_internal" value="{{ old('tindak_lanjut_administratif_kasus', $progressItem->tindak_lanjut_administratif_kasus ?? 0) }}" required 
-               class="form-input w-full" min="0">
-        @error('tindak_lanjut_administratif_kasus') <span class="text-xs text-red-500 mt-1">{{ $message }}</span> @enderror
-    </div>
-    <div>
-        <label for="tindak_lanjut_kerugian_negara_rp_internal" class="block text-sm font-medium text-gray-700 mb-1">Tindak Lanjut Kerugian Negara (Rp) <span class="text-red-500">*</span></label>
-        <input type="number" step="0.01" name="tindak_lanjut_kerugian_negara_rp" id="tindak_lanjut_kerugian_negara_rp_internal" value="{{ old('tindak_lanjut_kerugian_negara_rp', $progressItem->tindak_lanjut_kerugian_negara_rp ?? 0.00) }}" required 
-               class="form-input w-full" min="0">
-        @error('tindak_lanjut_kerugian_negara_rp') <span class="text-xs text-red-500 mt-1">{{ $message }}</span> @enderror
+        @error('nilai_keuangan') <span class="text-xs text-red-500 mt-1">{{ $message }}</span> @enderror
     </div>
 </div>
 
 <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
     <div>
-        <label for="persentase_tindak_lanjut_administratif_internal" class="block text-sm font-medium text-gray-700 mb-1">Persentase Tindak Lanjut Administratif (%)</label>
-        <input type="number" step="0.01" name="persentase_tindak_lanjut_administratif" id="persentase_tindak_lanjut_administratif_internal" 
-               value="{{ old('persentase_tindak_lanjut_administratif', $progressItem->persentase_tindak_lanjut_administratif ?? 0.00) }}" readonly 
+        <label for="rekomendasi_administratif_tl_internal" class="block text-sm font-medium text-gray-700 mb-1">Rekomendasi Administratif yang ditindaklanjut (Jumlah) <span class="text-red-500">*</span></label>
+        <input type="number" step="0.01" name="rekomendasi_administratif_tl" id="rekomendasi_administratif_tl_internal" value="{{ old('rekomendasi_administratif_tl', $progressItem->rekomendasi_administratif_tl ?? 0.00) }}" required
+               class="form-input w-full" min="0">
+        @error('rekomendasi_administratif_tl') <span class="text-xs text-red-500 mt-1">{{ $message }}</span> @enderror
+    </div>
+    <div>
+        <label for="rekomendasi_keuangan_tl_internal" class="block text-sm font-medium text-gray-700 mb-1">Rekomendasi Keuangan yang ditindaklanjut (Jumlah) <span class="text-red-500">*</span></label>
+        <input type="number" step="0.01" name="rekomendasi_keuangan_tl" id="rekomendasi_keuangan_tl_internal" value="{{ old('rekomendasi_keuangan_tl', $progressItem->rekomendasi_keuangan_tl ?? 0.00) }}" required
+               class="form-input w-full" min="0">
+        @error('rekomendasi_keuangan_tl') <span class="text-xs text-red-500 mt-1">{{ $message }}</span> @enderror
+    </div>
+</div>
+
+<div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
+    <div>
+        <label for="nilai_keuangan_tl_internal" class="block text-sm font-medium text-gray-700 mb-1">Nilai Keuangan yang ditindaklanjuti (Rp) <span class="text-red-500">*</span></label>
+        <input type="number" step="0.01" name="nilai_keuangan_tl" id="nilai_keuangan_tl_internal" value="{{ old('nilai_keuangan_tl', $progressItem->nilai_keuangan_tl ?? 0.00) }}" required
+               class="form-input w-full" min="0">
+        @error('nilai_keuangan_tl') <span class="text-xs text-red-500 mt-1">{{ $message }}</span> @enderror
+    </div>
+    <div>
+        <label for="persentase_rekomendasi_administratif_tl_internal" class="block text-sm font-medium text-gray-700 mb-1">Persentase Rekomendasi Administratif yang ditindaklanjuti (%)</label>
+        <input type="number" step="0.01" name="persentase_rekomendasi_administratif_tl" id="persentase_rekomendasi_administratif_tl_internal"
+               value="{{ old('persentase_rekomendasi_administratif_tl', $progressItem->persentase_rekomendasi_administratif_tl * 100 ?? 0.00) }}" readonly
+               class="form-input w-full bg-gray-100">
+        <p class="mt-1 text-xs text-gray-500">Dihitung otomatis.</p>
+    </div>
+</div>
+
+<div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
+    <div>
+        <label for="persentase_rekomendasi_keuangan_tl_internal" class="block text-sm font-medium text-gray-700 mb-1">Persentase Rekomendasi Keuangan yang ditindaklanjuti (%)</label>
+        <input type="number" step="0.01" name="persentase_rekomendasi_keuangan_tl" id="persentase_rekomendasi_keuangan_tl_internal"
+               value="{{ old('persentase_rekomendasi_keuangan_tl', $progressItem->persentase_rekomendasi_keuangan_tl * 100 ?? 0.00) }}" readonly
                class="form-input w-full bg-gray-100">
         <p class="mt-1 text-xs text-gray-500">Dihitung otomatis.</p>
     </div>
     <div>
-        <label for="persentase_tindak_lanjut_kerugian_negara_internal" class="block text-sm font-medium text-gray-700 mb-1">Persentase Tindak Lanjut Kerugian Negara (%)</label>
-        <input type="number" step="0.01" name="persentase_tindak_lanjut_kerugian_negara" id="persentase_tindak_lanjut_kerugian_negara_internal" 
-               value="{{ old('persentase_tindak_lanjut_kerugian_negara', $progressItem->persentase_tindak_lanjut_kerugian_negara ?? 0.00) }}" readonly 
+        <label for="persentase_nilai_keuangan_tl_internal" class="block text-sm font-medium text-gray-700 mb-1">Persentase Nilai Keuangan yang ditindaklanjuti (%)</label>
+        <input type="number" step="0.01" name="persentase_nilai_keuangan_tl" id="persentase_nilai_keuangan_tl_internal"
+               value="{{ old('persentase_nilai_keuangan_tl', $progressItem->persentase_nilai_keuangan_tl * 100 ?? 0.00) }}" readonly
                class="form-input w-full bg-gray-100">
         <p class="mt-1 text-xs text-gray-500">Dihitung otomatis.</p>
     </div>
 </div>
 
 <div class="flex justify-end space-x-3 mt-8">
-    <a href="{{ route('inspektorat.progress-temuan-internal.index') }}" 
+    <a href="{{ route('inspektorat.progress-temuan-internal.index') }}"
        class="btn-secondary-outline">
         Batal
     </a>
-    <button type="submit" 
+    <button type="submit"
             class="btn-primary">
         <i class="ri-save-line mr-1"></i> Simpan
     </button>
@@ -121,7 +121,7 @@
 document.addEventListener('DOMContentLoaded', function () {
     const kodeUke1Select = document.getElementById('kode_unit_kerja_eselon_i_internal');
     const kodeSatkerSelect = document.getElementById('kode_satuan_kerja_internal');
-    
+
     function populateSatkerDropdown(satkerData, selectedSatkerValue) {
         if (!kodeSatkerSelect) return;
         while (kodeSatkerSelect.options.length > 1) {
@@ -145,7 +145,7 @@ document.addEventListener('DOMContentLoaded', function () {
             while (kodeSatkerSelect.options.length > 1) {
                 kodeSatkerSelect.remove(1);
             }
-            kodeSatkerSelect.value = ""; 
+            kodeSatkerSelect.value = "";
 
             if (selectedUke1) {
                 fetch(`/get-satuan-kerja/${selectedUke1}`)
@@ -158,7 +158,7 @@ document.addEventListener('DOMContentLoaded', function () {
         const initialUke1 = kodeUke1Select.value;
         const initialSatker = kodeSatkerSelect.dataset.oldValue;
 
-        if (initialUke1) { 
+        if (initialUke1) {
             fetch(`/get-satuan-kerja/${initialUke1}`)
                 .then(response => response.ok ? response.json() : Promise.reject('Network error'))
                 .then(data => populateSatkerDropdown(data, initialSatker))
@@ -176,7 +176,7 @@ document.addEventListener('DOMContentLoaded', function () {
     function calculateAndDisplayPercentages() {
         if(!temuanAdminKasusInput || !tindakLanjutAdminKasusInput || !persentaseAdminOutput ||
            !temuanKerugianRpInput || !tindakLanjutKerugianRpInput || !persentaseKerugianOutput) {
-            return; 
+            return;
         }
         const temuanAdmin = parseInt(temuanAdminKasusInput.value) || 0;
         const tindakLanjutAdmin = parseInt(tindakLanjutAdminKasusInput.value) || 0;
@@ -190,7 +190,7 @@ document.addEventListener('DOMContentLoaded', function () {
     [temuanAdminKasusInput, tindakLanjutAdminKasusInput, temuanKerugianRpInput, tindakLanjutKerugianRpInput].forEach(input => {
         if(input) input.addEventListener('input', calculateAndDisplayPercentages);
     });
-    calculateAndDisplayPercentages(); 
+    calculateAndDisplayPercentages();
 });
 </script>
 @endpush

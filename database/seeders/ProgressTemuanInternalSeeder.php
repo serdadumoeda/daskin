@@ -53,32 +53,37 @@ class ProgressTemuanInternalSeeder extends Seeder
             $tahun = rand($tahunSekarang - 2, $tahunSekarang); // Data untuk 3 tahun terakhir termasuk tahun ini
             $bulan = rand(1, 12);
 
-            $temuan_administratif_kasus = rand(0, 15);
-            // Pastikan nilai desimal disimpan dengan benar
-            $temuan_kerugian_negara_rp = round(rand(0, 2500000000) / 100, 2); // Maks 25 juta, dengan 2 desimal
+            $rekomendasi_administratif = rand(1, 25); // Jumlah kasus sedikit lebih banyak untuk BPK
+            $rekomendasi_keuangan = rand(1, 25); // Jumlah kasus sedikit lebih banyak untuk BPK
+            $nilai_keuangan = rand(1, 1000000000); // Maks 100 juta untuk BPK
 
-            $tindak_lanjut_administratif_kasus = rand(0, $temuan_administratif_kasus);
-            $tindak_lanjut_kerugian_negara_rp = ($temuan_kerugian_negara_rp > 0) ? round(rand(0, (int)($temuan_kerugian_negara_rp * 100)) / 100, 2) : 0.00;
+            $rekomendasi_administratif_tl = rand(1, $rekomendasi_administratif); // Jumlah kasus sedikit lebih banyak untuk BPK
+            $rekomendasi_keuangan_tl = rand(1, $rekomendasi_keuangan); // Jumlah kasus sedikit lebih banyak untuk BPK
+            $nilai_keuangan_tl = rand(1, $nilai_keuangan); // Maks 100 juta untuk BPK
 
-            $persentase_tindak_lanjut_administratif = ($temuan_administratif_kasus > 0) ? ($tindak_lanjut_administratif_kasus / $temuan_administratif_kasus) * 100 : 0;
-            $persentase_tindak_lanjut_kerugian_negara = ($temuan_kerugian_negara_rp > 0) ? ($tindak_lanjut_kerugian_negara_rp / $temuan_kerugian_negara_rp) * 100 : 0;
+            // Perhitungan persentase yang benar
+            $persentase_rekomendasi_administratif_tl = round($rekomendasi_administratif_tl / $rekomendasi_administratif, 4);
+            $persentase_rekomendasi_keuangan_tl = round($rekomendasi_keuangan_tl / $rekomendasi_keuangan, 4);
+            $persentase_nilai_keuangan_tl = round($nilai_keuangan_tl / $nilai_keuangan, 4);
 
             $progressData[] = [
                 'tahun' => $tahun,
                 'bulan' => $bulan,
                 'kode_unit_kerja_eselon_i' => $selectedSatuanKerja['kode_uke1'],
-                'kode_satuan_kerja' => $selectedSatuanKerja['kode_sk'],
-                'temuan_administratif_kasus' => $temuan_administratif_kasus,
-                'temuan_kerugian_negara_rp' => $temuan_kerugian_negara_rp,
-                'tindak_lanjut_administratif_kasus' => $tindak_lanjut_administratif_kasus,
-                'tindak_lanjut_kerugian_negara_rp' => $tindak_lanjut_kerugian_negara_rp,
-                'persentase_tindak_lanjut_administratif' => round($persentase_tindak_lanjut_administratif, 2),
-                'persentase_tindak_lanjut_kerugian_negara' => round($persentase_tindak_lanjut_kerugian_negara, 2),
+                'rekomendasi_administratif' => $rekomendasi_administratif,
+                'rekomendasi_keuangan' => $rekomendasi_keuangan,
+                'nilai_keuangan' => $nilai_keuangan,
+                'rekomendasi_administratif_tl' => $rekomendasi_administratif_tl,
+                'rekomendasi_keuangan_tl' => $rekomendasi_keuangan_tl,
+                'nilai_keuangan_tl' => $nilai_keuangan_tl,
+                'persentase_rekomendasi_administratif_tl' => $persentase_rekomendasi_administratif_tl,
+                'persentase_rekomendasi_keuangan_tl' => $persentase_rekomendasi_keuangan_tl,
+                'persentase_nilai_keuangan_tl' => $persentase_nilai_keuangan_tl,
                 'created_at' => $now,
                 'updated_at' => $now,
             ];
         }
-        
+
         // Insert data dalam batch untuk efisiensi
         if (!empty($progressData)) {
             // ProgressTemuanInternal::insert($progressData); // Gunakan ini jika tidak ada mutator/event yang perlu dipicu per model

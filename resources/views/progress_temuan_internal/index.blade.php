@@ -133,13 +133,15 @@ $requestFilters = request()->only(['tahun_filter', 'bulan_filter', 'unit_kerja_f
                     <th scope="col">{!! sortableLinkPtInternal('tahun', 'Tahun', $sortBy, $sortDirection, $requestFilters) !!}</th>
                     <th scope="col">{!! sortableLinkPtInternal('bulan', 'Bulan', $sortBy, $sortDirection, $requestFilters) !!}</th>
                     <th scope="col">Unit Kerja</th>
-                    <th scope="col">Satuan Kerja</th>
-                    <th scope="col" class="text-right">{!! sortableLinkPtInternal('temuan_administratif_kasus', 'Temuan Adm. (Kasus)', $sortBy, $sortDirection, $requestFilters) !!}</th>
-                    <th scope="col" class="text-right">{!! sortableLinkPtInternal('temuan_kerugian_negara_rp', 'Temuan Kerugian (Rp)', $sortBy, $sortDirection, $requestFilters) !!}</th>
-                    <th scope="col" class="text-right">{!! sortableLinkPtInternal('tindak_lanjut_administratif_kasus', 'TL Adm. (Kasus)', $sortBy, $sortDirection, $requestFilters) !!}</th>
-                    <th scope="col" class="text-right">{!! sortableLinkPtInternal('tindak_lanjut_kerugian_negara_rp', 'TL Kerugian (Rp)', $sortBy, $sortDirection, $requestFilters) !!}</th>
-                    <th scope="col" class="text-right">{!! sortableLinkPtInternal('persentase_tindak_lanjut_administratif', '% TL Adm.', $sortBy, $sortDirection, $requestFilters) !!}</th>
-                    <th scope="col" class="text-right">{!! sortableLinkPtInternal('persentase_tindak_lanjut_kerugian_negara', '% TL Kerugian', $sortBy, $sortDirection, $requestFilters) !!}</th>
+                    <th scope="col">{!! sortableLinkPtInternal('rekomendasi_administratif', 'Rekomendasi Administratif (Jumlah)', $sortBy, $sortDirection, $requestFilters) !!}</th>
+                    <th scope="col">{!! sortableLinkPtInternal('rekomendasi_keuangan', 'Rekomendasi Keuangan (Jumlah)', $sortBy, $sortDirection, $requestFilters) !!}</th>
+                    <th scope="col">{!! sortableLinkPtInternal('nilai_keuangan', 'Nilai Keuangan (Rp)', $sortBy, $sortDirection, $requestFilters) !!}</th>
+                    <th scope="col">{!! sortableLinkPtInternal('rekomendasi_administratif_tl', 'Rekomendasi Administratif yang ditindaklanjuti (Jumlah)', $sortBy, $sortDirection, $requestFilters) !!}</th>
+                    <th scope="col">{!! sortableLinkPtInternal('rekomendasi_keuangan_tl', 'Rekomendasi Keuangan yang ditindaklanjuti (Jumlah)', $sortBy, $sortDirection, $requestFilters) !!}</th>
+                    <th scope="col">{!! sortableLinkPtInternal('nilai_keuangan_tl', 'Nilai Keuangan yang ditindaklanjuti (Rp)', $sortBy, $sortDirection, $requestFilters) !!}</th>
+                    <th scope="col">{!! sortableLinkPtInternal('persentase_rekomendasi_administratif_tl', 'Persentase Rekomendasi Administratif yang ditindaklanjuti (%)', $sortBy, $sortDirection, $requestFilters) !!}</th>
+                    <th scope="col">{!! sortableLinkPtInternal('persentase_rekomendasi_keuangan_tl', 'Persentase Rekomendasi Keuangan yang ditindaklanjuti (%)', $sortBy, $sortDirection, $requestFilters) !!}</th>
+                    <th scope="col">{!! sortableLinkPtInternal('persentase_nilai_keuangan_tl', 'Persentase Nilai Keuangan yang ditindaklanjuti (%)', $sortBy, $sortDirection, $requestFilters) !!}</th>
                     <th scope="col" class="text-center">Aksi</th>
                 </tr>
             </thead>
@@ -151,13 +153,15 @@ $requestFilters = request()->only(['tahun_filter', 'bulan_filter', 'unit_kerja_f
                         <td>{{ $item->tahun }}</td>
                         <td>{{ \Carbon\Carbon::create()->month($item->bulan)->isoFormat('MMMM') }}</td>
                         <td>{{ $item->unitKerjaEselonI->nama_unit_kerja_eselon_i ?? '-' }}</td>
-                        <td>{{ $item->satuanKerja->nama_satuan_kerja ?? '-' }}</td>
-                        <td class="text-right">{{ number_format($item->temuan_administratif_kasus, 0, ',', '.') }}</td>
-                        <td class="text-right">{{ number_format($item->temuan_kerugian_negara_rp, 2, ',', '.') }}</td>
-                        <td class="text-right">{{ number_format($item->tindak_lanjut_administratif_kasus, 0, ',', '.') }}</td>
-                        <td class="text-right">{{ number_format($item->tindak_lanjut_kerugian_negara_rp, 2, ',', '.') }}</td>
-                        <td class="text-right">{{ number_format($item->persentase_tindak_lanjut_administratif, 2, ',', '.') }}%</td>
-                        <td class="text-right">{{ number_format($item->persentase_tindak_lanjut_kerugian_negara, 2, ',', '.') }}%</td>
+                        <td class="text-right">{{ number_format($item->rekomendasi_administratif, 0, ',', '.') }}</td>
+                        <td class="text-right">{{ number_format($item->rekomendasi_keuangan, 0, ',', '.') }}</td>
+                        <td class="text-right">Rp {{ number_format($item->nilai_keuangan, 2, ',', '.') }}</td>
+                        <td class="text-right">{{ number_format($item->rekomendasi_administratif_tl, 0, ',', '.') }}</td>
+                        <td class="text-right">{{ number_format($item->rekomendasi_keuangan_tl, 0, ',', '.') }}</td>
+                        <td class="text-right">Rp {{ number_format($item->nilai_keuangan_tl, 2, ',', '.') }}</td>
+                        <td class="text-right">{{ $item->persentase_rekomendasi_administratif_tl * 100 }}%</td>
+                        <td class="text-right">{{ $item->persentase_rekomendasi_keuangan_tl * 100 }}%</td>
+                        <td class="text-right">{{ $item->persentase_nilai_keuangan_tl * 100 }}%</td>
                         <td class="text-center">
                             {{-- DITERAPKAN: Gaya terpusat untuk grup aksi --}}
                             <div class="table-actions justify-center">
@@ -171,7 +175,9 @@ $requestFilters = request()->only(['tahun_filter', 'bulan_filter', 'unit_kerja_f
                                         <i class="ri-delete-bin-line text-base"></i>
                                     </button>
                                 </form>
-
+                                <a href="{{ route('inspektorat.progress-temuan-internal.show', $item->id) }}" class="text-gray-500 hover:text-gray-700" title="Lihat Detail">
+                                    <i class="ri-eye-line text-base"></i>
+                                </a>
                             </div>
                         </td>
                     </tr>
