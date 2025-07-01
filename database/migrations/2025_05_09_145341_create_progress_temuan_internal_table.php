@@ -12,19 +12,21 @@ return new class extends Migration
             $table->id();
             $table->year('tahun');
             $table->tinyInteger('bulan')->comment('1-12 mewakili Januari-Desember');
-            
+
             $table->string('kode_unit_kerja_eselon_i');
-            $table->string('kode_satuan_kerja');
-            
-            $table->integer('temuan_administratif_kasus')->default(0);
-            $table->decimal('temuan_kerugian_negara_rp', 19, 2)->default(0.00);
-            
-            $table->integer('tindak_lanjut_administratif_kasus')->default(0);
-            $table->decimal('tindak_lanjut_kerugian_negara_rp', 19, 2)->default(0.00);
-            
-            $table->float('persentase_tindak_lanjut_administratif')->default(0.0);
-            $table->float('persentase_tindak_lanjut_kerugian_negara')->default(0.0);
-            
+
+            $table->integer('rekomendasi_administratif')->default(0);
+            $table->integer('rekomendasi_keuangan')->default(0);
+            $table->bigInteger('nilai_keuangan')->default(0);
+
+            $table->integer('rekomendasi_administratif_tl')->default(0);
+            $table->integer('rekomendasi_keuangan_tl')->default(0);
+            $table->bigInteger('nilai_keuangan_tl')->default(0);
+
+            $table->decimal('persentase_rekomendasi_administratif_tl', 8, 4)->default(0.0);
+            $table->decimal('persentase_rekomendasi_keuangan_tl', 8, 4)->default(0.0);
+            $table->decimal('persentase_nilai_keuangan_tl', 8, 4)->default(0.0);
+
             $table->timestamps();
 
             $table->foreign('kode_unit_kerja_eselon_i')
@@ -33,15 +35,8 @@ return new class extends Migration
                   ->onDelete('cascade')
                   ->onUpdate('cascade');
 
-            $table->foreign('kode_satuan_kerja')
-                  ->references('kode_sk')
-                  ->on('satuan_kerja')
-                  ->onDelete('cascade')
-                  ->onUpdate('cascade');
-
             $table->index(['tahun', 'bulan']);
             $table->index('kode_unit_kerja_eselon_i');
-            $table->index('kode_satuan_kerja');
         });
     }
 

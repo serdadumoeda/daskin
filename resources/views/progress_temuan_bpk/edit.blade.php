@@ -13,7 +13,7 @@
     </div>
     <form action="{{ route('inspektorat.progress-temuan-bpk.update', $progressTemuanBpk->id) }}" method="POST">
         @method('PUT')
-        @include('progress_temuan_bpk._form', ['progressTemuanBpk' => $progressTemuanBpk, 'unitKerjaEselonIs' => $unitKerjaEselonIs, 'satuanKerjas' => $satuanKerjas])
+        @include('progress_temuan_bpk._form', ['progressTemuanBpk' => $progressTemuanBpk, 'unitKerjaEselonIs' => $unitKerjaEselonIs])
     </form>
 </div>
 @endsection

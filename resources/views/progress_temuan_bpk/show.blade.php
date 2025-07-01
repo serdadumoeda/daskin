@@ -16,25 +16,29 @@
         <div><strong class="text-gray-600 w-52 inline-block">Tahun:</strong> <span class="text-gray-800">{{ $progressTemuanBpk->tahun }}</span></div>
         <div><strong class="text-gray-600 w-52 inline-block">Bulan:</strong> <span class="text-gray-800">{{ \Carbon\Carbon::create()->month($progressTemuanBpk->bulan)->isoFormat('MMMM') }}</span></div>
         <div><strong class="text-gray-600 w-52 inline-block">Unit Kerja Eselon I:</strong> <span class="text-gray-800">{{ $progressTemuanBpk->unitKerjaEselonI->nama_unit_kerja_eselon_i ?? '-' }}</span></div>
-        <div><strong class="text-gray-600 w-52 inline-block">Satuan Kerja:</strong> <span class="text-gray-800">{{ $progressTemuanBpk->satuanKerja->nama_satuan_kerja ?? '-' }}</span></div>
-        
+
         <div class="md:col-span-2 mt-4 pt-4 border-t border-gray-200">
-            <h3 class="text-md font-semibold text-gray-700 mb-2">Detail Temuan</h3>
+            <h3 class="text-md font-semibold text-gray-700 mb-2">Detail Rekomendasi</h3>
         </div>
-        <div><strong class="text-gray-600 w-52 inline-block">Temuan Administratif (Kasus):</strong> <span class="text-gray-800">{{ number_format($progressTemuanBpk->temuan_administratif_kasus) }}</span></div>
-        <div><strong class="text-gray-600 w-52 inline-block">Temuan Kerugian Negara (Rp):</strong> <span class="text-gray-800">{{ number_format($progressTemuanBpk->temuan_kerugian_negara_rp, 2, ',', '.') }}</span></div>
-        
+        <div><strong class="text-gray-600 w-52 inline-block">Rekomendasi Administratif (Jumlah):</strong> <span class="text-gray-800">{{ number_format($progressTemuanBpk->rekomendasi_administratif) }}</span></div>
+        <div><strong class="text-gray-600 w-52 inline-block">Rekomendasi Keuangan (Jumlah):</strong> <span class="text-gray-800">{{ number_format($progressTemuanBpk->rekomendasi_keuangan) }}</span></div>
+        <div><strong class="text-gray-600 w-52 inline-block">Rekomendasi Nilai Keuangan (Rp):</strong> <span class="text-gray-800">Rp {{ number_format($progressTemuanBpk->rekomendasi_nilai_keuangan, 2, ',', '.') }}</span></div>
+        <div><strong class="text-gray-600 w-52 inline-block">TPTD (Jumlah):</strong> <span class="text-gray-800">{{ number_format($progressTemuanBpk->tptd) }}</span></div>
+
         <div class="md:col-span-2 mt-4 pt-4 border-t border-gray-200">
             <h3 class="text-md font-semibold text-gray-700 mb-2">Detail Tindak Lanjut</h3>
         </div>
-        <div><strong class="text-gray-600 w-52 inline-block">Tindak Lanjut Administratif (Kasus):</strong> <span class="text-gray-800">{{ number_format($progressTemuanBpk->tindak_lanjut_administratif_kasus) }}</span></div>
-        <div><strong class="text-gray-600 w-52 inline-block">Tindak Lanjut Kerugian Negara (Rp):</strong> <span class="text-gray-800">{{ number_format($progressTemuanBpk->tindak_lanjut_kerugian_negara_rp, 2, ',', '.') }}</span></div>
+        <div><strong class="text-gray-600 w-52 inline-block">Rekomendasi Administratif yang ditindaklanjuti (Jumlah):</strong> <span class="text-gray-800">{{ number_format($progressTemuanBpk->rekomendasi_administratif_tl) }}</span></div>
+        <div><strong class="text-gray-600 w-52 inline-block">Rekomendasi Keuangan yang ditindaklanjuti (Jumlah):</strong> <span class="text-gray-800">{{ number_format($progressTemuanBpk->rekomendasi_keuangan_tl) }}</span></div>
+        <div><strong class="text-gray-600 w-52 inline-block">Rekomendasi Nilai Keuangan yang ditindaklanjuti (Rp):</strong> <span class="text-gray-800">Rp {{ number_format($progressTemuanBpk->rekomendasi_nilai_keuangan_tl, 2, ',', '.') }}</span></div>
 
         <div class="md:col-span-2 mt-4 pt-4 border-t border-gray-200">
             <h3 class="text-md font-semibold text-gray-700 mb-2">Persentase Penyelesaian</h3>
         </div>
-        <div><strong class="text-gray-600 w-52 inline-block">Persentase Tindak Lanjut Administratif:</strong> <span class="text-gray-800">{{ number_format($progressTemuanBpk->persentase_tindak_lanjut_administratif, 2) }}%</span></div>
-        <div><strong class="text-gray-600 w-52 inline-block">Persentase Tindak Lanjut Kerugian Negara:</strong> <span class="text-gray-800">{{ number_format($progressTemuanBpk->persentase_tindak_lanjut_kerugian_negara, 2) }}%</span></div>
+        <div><strong class="text-gray-600 w-52 inline-block">Persentase Rekomendasi Administratif yang ditindaklanjuti (%):</strong> <span class="text-gray-800">{{ $progressTemuanBpk->persentase_rekomendasi_administratif_tl * 100 }}%</span></div>
+        <div><strong class="text-gray-600 w-52 inline-block">Persentase Rekomendasi Keuangan yang ditindaklanjuti (%):</strong> <span class="text-gray-800">{{ $progressTemuanBpk->persentase_rekomendasi_keuangan_tl * 100 }}%</span></div>
+        <div><strong class="text-gray-600 w-52 inline-block">Persentase Rekomendasi Nilai Keuangan yang ditindaklanjuti (%):</strong> <span class="text-gray-800">{{ $progressTemuanBpk->persentase_rekomendasi_nilai_keuangan_tl * 100 }}%</span></div>
+        <div><strong class="text-gray-600 w-52 inline-block">Persentase TPTD (%):</strong> <span class="text-gray-800">{{ round($progressTemuanBpk->tptd / $sumTptd, 4) * 100 }}%</span></div>
 
         <div class="md:col-span-2 mt-4 pt-4 border-t border-gray-200"></div>
         <div><strong class="text-gray-600 w-52 inline-block">Dibuat pada:</strong> <span class="text-gray-800">{{ $progressTemuanBpk->created_at->isoFormat('D MMMM YYYY, HH:mm') }}</span></div>

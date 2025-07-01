@@ -4,7 +4,6 @@ namespace App\Http\Controllers;
 
 use App\Models\ProgressTemuanBpk;
 use App\Models\UnitKerjaEselonI;
-use App\Models\SatuanKerja;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Carbon;
@@ -21,24 +20,23 @@ class ProgressTemuanBpkController extends Controller
 
     private function calculatePercentages(array $data): array
     {
-        $temuanAdminKasus = (int)($data['temuan_administratif_kasus'] ?? 0);
-        $tindakLanjutAdminKasus = (int)($data['tindak_lanjut_administratif_kasus'] ?? 0);
-        $temuanKerugianRp = (float)($data['temuan_kerugian_negara_rp'] ?? 0);
-        $tindakLanjutKerugianRp = (float)($data['tindak_lanjut_kerugian_negara_rp'] ?? 0);
+        $rekomendasiAdministratif = (int)($data['rekomendasi_administratif'] ?? 0);
+        $rekomendasiKeuangan = (int)($data['rekomendasi_keuangan'] ?? 0);
+        $rekomendasiNilaiKeuangan = (int)($data['rekomendasi_nilai_keuangan'] ?? 0);
+        $rekomendasiAdministratifTL = (int)($data['rekomendasi_administratif_tl'] ?? 0);
+        $rekomendasiKeuanganTL = (int)($data['rekomendasi_keuangan_tl'] ?? 0);
+        $rekomendasiNilaiKeuanganTL = (int)($data['rekomendasi_nilai_keuangan_tl'] ?? 0);
 
         $calculatedData = $data;
-        $calculatedData['persentase_tindak_lanjut_administratif'] = ($temuanAdminKasus > 0)
-            ? round(($tindakLanjutAdminKasus / $temuanAdminKasus) * 100, 2)
-            : 0;
-        $calculatedData['persentase_tindak_lanjut_kerugian_negara'] = ($temuanKerugianRp > 0)
-            ? round(($tindakLanjutKerugianRp / $temuanKerugianRp) * 100, 2)
-            : 0;
+        $calculatedData['persentase_rekomendasi_administratif_tl'] = round($rekomendasiAdministratifTL / $rekomendasiAdministratif, 2);
+        $calculatedData['persentase_rekomendasi_keuangan_tl'] = round($rekomendasiKeuanganTL / $rekomendasiKeuangan, 2);
+        $calculatedData['persentase_rekomendasi_nilai_keuangan_tl'] = round($rekomendasiNilaiKeuanganTL / $rekomendasiNilaiKeuangan, 2);
         return $calculatedData;
     }
 
     public function index(Request $request)
     {
-        $query = ProgressTemuanBpk::with(['unitKerjaEselonI', 'satuanKerja']);
+        $query = ProgressTemuanBpk::with(['unitKerjaEselonI']);
 
         if ($request->filled('tahun_filter')) {
             $query->where('tahun', $request->tahun_filter);
@@ -53,10 +51,13 @@ class ProgressTemuanBpkController extends Controller
         $sortBy = $request->input('sort_by', 'tahun');
         $sortDirection = $request->input('sort_direction', 'desc');
         $sortableColumns = [
-            'tahun', 'bulan',
-            'temuan_administratif_kasus', 'temuan_kerugian_negara_rp',
-            'tindak_lanjut_administratif_kasus', 'tindak_lanjut_kerugian_negara_rp',
-            'persentase_tindak_lanjut_administratif', 'persentase_tindak_lanjut_kerugian_negara'
+            'tahun', 'bulan', 'kode_unit_kerja_eselon_i',
+            'rekomendasi_administratif', 'rekomendasi_keuangan',
+            'rekomendasi_nilai_keuangan', 'tptd',
+            'rekomendasi_administratif_tl', 'rekomendasi_keuangan_tl',
+            'rekomendasi_nilai_keuangan_tl',
+            'persentase_rekomendasi_administratif_tl', 'persentase_rekomendasi_keuangan_tl',
+            'persentase_rekomendasi_nilai_keuangan_tl'
         ];
 
         if (in_array($sortBy, $sortableColumns) && in_array(strtolower($sortDirection), ['asc', 'desc'])) {
@@ -68,22 +69,23 @@ class ProgressTemuanBpkController extends Controller
         $progressTemuanBpks = $query->paginate(10)->appends($request->except('page'));
         $availableYears = ProgressTemuanBpk::select('tahun')->distinct()->orderBy('tahun', 'desc')->pluck('tahun');
         $unitKerjaEselonIs = UnitKerjaEselonI::orderBy('nama_unit_kerja_eselon_i')->get();
+        $sumTptd = ProgressTemuanBpk::sum('tptd');
 
         return view('progress_temuan_bpk.index', compact(
             'progressTemuanBpks',
             'availableYears',
             'unitKerjaEselonIs',
             'sortBy',
-            'sortDirection'
+            'sortDirection',
+            'sumTptd'
         ));
     }
 
     public function create()
     {
         $unitKerjaEselonIs = UnitKerjaEselonI::orderBy('nama_unit_kerja_eselon_i')->get();
-        $satuanKerjas = SatuanKerja::orderBy('nama_satuan_kerja')->get();
         $progressTemuanBpk = new ProgressTemuanBpk();
-        return view('progress_temuan_bpk.create', compact('progressTemuanBpk', 'unitKerjaEselonIs', 'satuanKerjas'));
+        return view('progress_temuan_bpk.create', compact('progressTemuanBpk', 'unitKerjaEselonIs'));
     }
 
     public function store(Request $request)
@@ -92,11 +94,13 @@ class ProgressTemuanBpkController extends Controller
             'tahun' => 'required|integer|digits:4|min:2000|max:' . (date('Y') + 5),
             'bulan' => 'required|integer|min:1|max:12',
             'kode_unit_kerja_eselon_i' => 'required|string|exists:unit_kerja_eselon_i,kode_uke1',
-            'kode_satuan_kerja' => 'required|string|exists:satuan_kerja,kode_sk',
-            'temuan_administratif_kasus' => 'required|integer|min:0',
-            'temuan_kerugian_negara_rp' => 'required|numeric|min:0',
-            'tindak_lanjut_administratif_kasus' => 'required|integer|min:0|lte:temuan_administratif_kasus',
-            'tindak_lanjut_kerugian_negara_rp' => 'required|numeric|min:0|lte:temuan_kerugian_negara_rp',
+            'rekomendasi_administratif' => 'required|integer|min:0',
+            'rekomendasi_keuangan' => 'required|integer|min:0',
+            'rekomendasi_nilai_keuangan' => 'required|integer|min:0',
+            'tptd' => 'required|integer|min:0',
+            'rekomendasi_administratif_tl' => 'required|integer|min:0',
+            'rekomendasi_keuangan_tl' => 'required|integer|min:0',
+            'rekomendasi_nilai_keuangan_tl' => 'required|integer|min:0',
         ]);
 
         if ($validator->fails()) {
@@ -116,15 +120,16 @@ class ProgressTemuanBpkController extends Controller
 
     public function show(ProgressTemuanBpk $progressTemuanBpk)
     {
-        $progressTemuanBpk->load(['unitKerjaEselonI', 'satuanKerja']);
-        return view('progress_temuan_bpk.show', compact('progressTemuanBpk'));
+        $progressTemuanBpk->load(['unitKerjaEselonI']);
+        $sumTptd = ProgressTemuanBpk::sum('tptd');
+        return view('progress_temuan_bpk.show', compact('progressTemuanBpk', 'sumTptd'));
     }
 
     public function edit(ProgressTemuanBpk $progressTemuanBpk)
     {
         $unitKerjaEselonIs = UnitKerjaEselonI::orderBy('nama_unit_kerja_eselon_i')->get();
-        $satuanKerjas = SatuanKerja::orderBy('nama_satuan_kerja')->get();
-        return view('progress_temuan_bpk.edit', compact('progressTemuanBpk', 'unitKerjaEselonIs', 'satuanKerjas'));
+        $sumTptd = ProgressTemuanBpk::sum('tptd');
+        return view('progress_temuan_bpk.edit', compact('progressTemuanBpk', 'unitKerjaEselonIs', 'sumTptd'));
     }
 
     public function update(Request $request, ProgressTemuanBpk $progressTemuanBpk)
@@ -133,11 +138,13 @@ class ProgressTemuanBpkController extends Controller
             'tahun' => 'required|integer|digits:4|min:2000|max:' . (date('Y') + 5),
             'bulan' => 'required|integer|min:1|max:12',
             'kode_unit_kerja_eselon_i' => 'required|string|exists:unit_kerja_eselon_i,kode_uke1',
-            'kode_satuan_kerja' => 'required|string|exists:satuan_kerja,kode_sk',
-            'temuan_administratif_kasus' => 'required|integer|min:0',
-            'temuan_kerugian_negara_rp' => 'required|numeric|min:0',
-            'tindak_lanjut_administratif_kasus' => 'required|integer|min:0|lte:temuan_administratif_kasus',
-            'tindak_lanjut_kerugian_negara_rp' => 'required|numeric|min:0|lte:temuan_kerugian_negara_rp',
+            'rekomendasi_administratif' => 'required|integer|min:0',
+            'rekomendasi_keuangan' => 'required|integer|min:0',
+            'rekomendasi_nilai_keuangan' => 'required|integer|min:0',
+            'tptd' => 'required|integer|min:0',
+            'rekomendasi_administratif_tl' => 'required|integer|min:0',
+            'rekomendasi_keuangan_tl' => 'required|integer|min:0',
+            'rekomendasi_nilai_keuangan_tl' => 'required|integer|min:0',
         ]);
 
         if ($validator->fails()) {
@@ -203,7 +210,7 @@ class ProgressTemuanBpkController extends Controller
     }
 
     public function downloadTemplate(Request $request) {
-        $filePath = 'template_import_Itjen.xlsx';
+        $filePath = 'template_input_itjen_bpk.xlsx';
 
         if (Storage::disk('public')->exists($filePath)) {
             return Storage::disk('public')->download($filePath);
