@@ -1,7 +1,7 @@
 @extends('layouts.app')
 
 @section('title', 'Dashboard PHI & Jamsos')
-@section('page_title', 'PHI & Jamsos')
+@section('page_title', 'PHI & JAMSOS')
 
 @section('header_filters')
     <form method="GET" action="{{ route('phi.dashboard') }}" class="flex flex-col sm:flex-row items-center gap-3 w-full">

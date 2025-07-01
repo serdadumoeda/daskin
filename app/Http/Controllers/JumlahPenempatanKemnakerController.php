@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\JumlahPenempatanKemnaker;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
+use Illuminate\Support\Facades\Storage;
 use App\Imports\JumlahPenempatanKemnakerImport;
 use Maatwebsite\Excel\Facades\Excel;
 use Exception;
@@ -203,5 +204,13 @@ class JumlahPenempatanKemnakerController extends Controller
             return redirect()->route($this->routeNamePrefix . 'index')
                              ->with('error', 'Terjadi kesalahan saat mengimpor data: ' . $e->getMessage());
         }
+    }
+
+    public function downloadTemplate(Request $request) {
+        $filePath = 'template_import_penempatan.xlsx';
+        if (Storage::disk('public')->exists($filePath)) {
+            return Storage::disk('public')->download($filePath);
+        }
+        abort(404, 'File not found.');
     }
 }
