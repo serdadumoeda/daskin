@@ -124,7 +124,7 @@ $requestFilters = request()->only(['tahun_filter', 'bulan_filter', 'penyelenggar
                         <i class="ri-upload-2-line mr-1"></i> Impor Data
                     </button>
                 </form>
-                 <a href=""
+                 <a href="{{route('binalavotas.jumlah-kepesertaan-pelatihan.downloadTemplate')}}"
                    target="_blank"
                    class="btn-primary">
                     <i class="ri-download-2-line mr-1"></i> Unduh Format
