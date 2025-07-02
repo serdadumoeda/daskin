@@ -474,6 +474,7 @@ Route::prefix('barenbang')->name('barenbang.')->middleware(['auth'])->group(func
             Route::get('/{jumlahKajianRekomendasi}/edit', [JumlahKajianRekomendasiController::class, 'edit'])->name('edit');
             Route::put('/{jumlahKajianRekomendasi}', [JumlahKajianRekomendasiController::class, 'update'])->name('update');
             Route::delete('/{jumlahKajianRekomendasi}', [JumlahKajianRekomendasiController::class, 'destroy'])->name('destroy');
+            Route::get("/downloadTemplate", [JumlahKajianRekomendasiController::class, 'downloadTemplate'])->name('downloadTemplate');
         });
         Route::get('/{jumlahKajianRekomendasi}', [JumlahKajianRekomendasiController::class, 'show'])->name('show')->middleware('role:' . $crudRolesBarenbang . ',' . $readOnlyRoles);
     });
@@ -488,6 +489,7 @@ Route::prefix('barenbang')->name('barenbang.')->middleware(['auth'])->group(func
             Route::get('/{aplikasiIntegrasiSiapkerja}/edit', [AplikasiIntegrasiSiapkerjaController::class, 'edit'])->name('edit');
             Route::put('/{aplikasiIntegrasiSiapkerja}', [AplikasiIntegrasiSiapkerjaController::class, 'update'])->name('update');
             Route::delete('/{aplikasiIntegrasiSiapkerja}', [AplikasiIntegrasiSiapkerjaController::class, 'destroy'])->name('destroy');
+            Route::get("/downloadTemplate", [AplikasiIntegrasiSiapkerjaController::class, 'downloadTemplate'])->name('downloadTemplate');
         });
         Route::get('/{aplikasiIntegrasiSiapkerja}', [AplikasiIntegrasiSiapkerjaController::class, 'show'])->name('show')->middleware('role:' . $crudRolesBarenbang . ',' . $readOnlyRoles);
     });
@@ -502,6 +504,7 @@ Route::prefix('barenbang')->name('barenbang.')->middleware(['auth'])->group(func
             Route::get('/{dataKetenagakerjaan}/edit', [DataKetenagakerjaanController::class, 'edit'])->name('edit');
             Route::put('/{dataKetenagakerjaan}', [DataKetenagakerjaanController::class, 'update'])->name('update');
             Route::delete('/{dataKetenagakerjaan}', [DataKetenagakerjaanController::class, 'destroy'])->name('destroy');
+            Route::get("/downloadTemplate", [DataKetenagakerjaanController::class, 'downloadTemplate'])->name('downloadTemplate');
         });
         Route::get('/{dataKetenagakerjaan}', [DataKetenagakerjaanController::class, 'show'])->name('show')->middleware('role:' . $crudRolesBarenbang . ',' . $readOnlyRoles);
     });

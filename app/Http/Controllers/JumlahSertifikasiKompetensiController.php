@@ -10,7 +10,6 @@ use App\Imports\JumlahSertifikasiKompetensiImport;
 use Maatwebsite\Excel\Facades\Excel;
 use Exception;
 use Illuminate\Support\Facades\Log;
-use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rule;
 
 class JumlahSertifikasiKompetensiController extends Controller

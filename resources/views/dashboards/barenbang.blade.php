@@ -72,7 +72,8 @@
         @endphp
 
         <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
-            <div class="bg-white p-6 rounded-xl shadow-md">
+            <!-- SHOWING CHART -->
+            <!-- <div class="bg-white p-6 rounded-xl shadow-md">
                 <a href="{{ route('barenbang.jumlah-kajian-rekomendasi.index') }}" class="stat-card-link-wrapper-include">
                     <div class="stat-card">
                         <div class="stat-card-icon-wrapper bg-purple-100 mr-4">
@@ -101,7 +102,7 @@
                     <div class="stat-card-footer"></div>
                 </a>
                 <div id="echart-barenbang-rekomendasi-trend" style="height: 350px;"></div>
-            </div>
+            </div> -->
             <div class="bg-white p-6 rounded-xl shadow-md">
                 <a href="{{ route('barenbang.aplikasi-integrasi-siapkerja.index') }}" class="stat-card-link-wrapper-include">
                     <div class="stat-card">
