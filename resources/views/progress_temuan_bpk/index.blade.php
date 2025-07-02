@@ -136,13 +136,17 @@ $requestFilters = request()->only(['tahun_filter', 'bulan_filter', 'unit_kerja_f
                     <th scope="col">{!! sortableLinkBpk('tahun', 'Tahun', $sortBy, $sortDirection, $requestFilters) !!}</th>
                     <th scope="col">{!! sortableLinkBpk('bulan', 'Bulan', $sortBy, $sortDirection, $requestFilters) !!}</th>
                     <th scope="col">Unit Kerja</th>
-                    <th scope="col">Satuan Kerja</th>
-                    <th scope="col">{!! sortableLinkBpk('temuan_administratif_kasus', 'Temuan Adm. (Kasus)', $sortBy, $sortDirection, $requestFilters) !!}</th>
-                    <th scope="col">{!! sortableLinkBpk('temuan_kerugian_negara_rp', 'Temuan Kerugian (Rp)', $sortBy, $sortDirection, $requestFilters) !!}</th>
-                    <th scope="col">{!! sortableLinkBpk('tindak_lanjut_administratif_kasus', 'TL Adm. (Kasus)', $sortBy, $sortDirection, $requestFilters) !!}</th>
-                    <th scope="col">{!! sortableLinkBpk('tindak_lanjut_kerugian_negara_rp', 'TL Kerugian (Rp)', $sortBy, $sortDirection, $requestFilters) !!}</th>
-                    <th scope="col">{!! sortableLinkBpk('persentase_tindak_lanjut_administratif', '% TL Adm.', $sortBy, $sortDirection, $requestFilters) !!}</th>
-                    <th scope="col">{!! sortableLinkBpk('persentase_tindak_lanjut_kerugian_negara', '% TL Kerugian', $sortBy, $sortDirection, $requestFilters) !!}</th>
+                    <th scope="col">{!! sortableLinkBpk('rekomendasi_administratif', 'Rekomendasi Administratif (Jumlah)', $sortBy, $sortDirection, $requestFilters) !!}</th>
+                    <th scope="col">{!! sortableLinkBpk('rekomendasi_keuangan', 'Rekomendasi Keuangan (Jumlah)', $sortBy, $sortDirection, $requestFilters) !!}</th>
+                    <th scope="col">{!! sortableLinkBpk('rekomendasi_nilai_keuangan', 'Rekomendasi Nilai Keuangan (Rp)', $sortBy, $sortDirection, $requestFilters) !!}</th>
+                    <th scope="col">{!! sortableLinkBpk('tptd', 'TPTD (Jumlah)', $sortBy, $sortDirection, $requestFilters) !!}</th>
+                    <th scope="col">{!! sortableLinkBpk('rekomendasi_administratif_tl', 'Rekomendasi Administratif ditindaklanjuti (Jumlah)', $sortBy, $sortDirection, $requestFilters) !!}</th>
+                    <th scope="col">{!! sortableLinkBpk('rekomendasi_keuangan_tl', 'Rekomendasi Keuangan ditindaklanjuti (Jumlah)', $sortBy, $sortDirection, $requestFilters) !!}</th>
+                    <th scope="col">{!! sortableLinkBpk('rekomendasi_nilai_keuangan_tl', 'Rekomendasi Nilai Keuangan ditindaklanjuti (Rp)', $sortBy, $sortDirection, $requestFilters) !!}</th>
+                    <th scope="col">{!! sortableLinkBpk('persentase_rekomendasi_administratif_tl', 'Persentase Rekomendasi Administratif ditindaklanjuti (%)', $sortBy, $sortDirection, $requestFilters) !!}</th>
+                    <th scope="col">{!! sortableLinkBpk('persentase_rekomendasi_keuangan_tl', 'Persentase Rekomendasi Keuangan ditindaklanjuti (%)', $sortBy, $sortDirection, $requestFilters) !!}</th>
+                    <th scope="col">{!! sortableLinkBpk('persentase_rekomendasi_nilai_keuangan_tl', 'Persentase Rekomendasi Nilai Keuangan ditindaklanjuti (%)', $sortBy, $sortDirection, $requestFilters) !!}</th>
+                    <th scope="col">Persentase TPTD (%)</th>
                     <th scope="col">Aksi</th>
                 </tr>
             </thead>
@@ -154,13 +158,17 @@ $requestFilters = request()->only(['tahun_filter', 'bulan_filter', 'unit_kerja_f
                         <td>{{ $item->tahun }}</td>
                         <td>{{ \Carbon\Carbon::create()->month($item->bulan)->isoFormat('MMMM') }}</td>
                         <td>{{ $item->unitKerjaEselonI->nama_unit_kerja_eselon_i ?? '-' }}</td>
-                        <td>{{ $item->satuanKerja->nama_satuan_kerja ?? '-' }}</td>
-                        <td class="text-right">{{ number_format($item->temuan_administratif_kasus, 0, ',', '.') }}</td>
-                        <td class="text-right">{{ number_format($item->temuan_kerugian_negara_rp, 2, ',', '.') }}</td>
-                        <td class="text-right">{{ number_format($item->tindak_lanjut_administratif_kasus, 0, ',', '.') }}</td>
-                        <td class="text-right">{{ number_format($item->tindak_lanjut_kerugian_negara_rp, 2, ',', '.') }}</td>
-                        <td class="text-right">{{ number_format($item->persentase_tindak_lanjut_administratif, 2, ',', '.') }}%</td>
-                        <td class="text-right">{{ number_format($item->persentase_tindak_lanjut_kerugian_negara, 2, ',', '.') }}%</td>
+                        <td class="text-right">{{ number_format($item->rekomendasi_administratif, 0, ',', '.') }}</td>
+                        <td class="text-right">{{ number_format($item->rekomendasi_keuangan, 0, ',', '.') }}</td>
+                        <td class="text-right">Rp {{ number_format($item->rekomendasi_nilai_keuangan, 2, ',', '.') }}</td>
+                        <td class="text-right">{{ number_format($item->tptd, 0, ',', '.') }}</td>
+                        <td class="text-right">{{ number_format($item->rekomendasi_administratif_tl, 0, ',', '.') }}</td>
+                        <td class="text-right">{{ number_format($item->rekomendasi_keuangan_tl, 0, ',', '.') }}</td>
+                        <td class="text-right">Rp {{ number_format($item->rekomendasi_nilai_keuangan_tl, 2, ',', '.') }}</td>
+                        <td class="text-right">{{ $item->persentase_rekomendasi_administratif_tl * 100 }}%</td>
+                        <td class="text-right">{{ $item->persentase_rekomendasi_keuangan_tl * 100 }}%</td>
+                        <td class="text-right">{{ $item->persentase_rekomendasi_nilai_keuangan_tl * 100 }}%</td>
+                        <td class="text-right">{{ $item->tptd ? round(($item->tptd / $sumTptd) * 100, 2) : 0 }}%</td>
                         <td class="text-center">
                             {{-- DIKEMBALIKAN: Tombol aksi ikon seperti semula --}}
                             <div class="table-actions justify-center">

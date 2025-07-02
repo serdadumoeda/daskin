@@ -31,7 +31,7 @@ class ProgressTemuanBpkSeeder extends Seeder
             ['kode_uke1' => 'UKE1-006', 'kode_sk' => 'SK-501'], // Pusat Perencanaan Ketenagakerjaan
             ['kode_uke1' => 'UKE1-007', 'kode_sk' => 'SK-602'], // Inspektorat II
         ];
-        
+
         // Anda juga bisa uncomment baris di bawah ini jika ingin mengambil dari DB langsung
         // dan pastikan model SatuanKerja sudah di-import: use App\Models\SatuanKerja;
         // $allSatuanKerja = SatuanKerja::select('kode_unit_kerja_eselon_i', 'kode_sk')->get()->toArray();
@@ -50,32 +50,39 @@ class ProgressTemuanBpkSeeder extends Seeder
             $tahun = rand($tahunSekarang - 2, $tahunSekarang); // Data untuk 3 tahun terakhir
             $bulan = rand(1, 12);
 
-            $temuan_administratif_kasus = rand(0, 25); // Jumlah kasus sedikit lebih banyak untuk BPK
-            $temuan_kerugian_negara_rp = round(rand(0, 10000000000) / 100, 2); // Maks 100 juta untuk BPK
+            $rekomendasi_administratif = rand(1, 25); // Jumlah kasus sedikit lebih banyak untuk BPK
+            $rekomendasi_keuangan = rand(1, 25); // Jumlah kasus sedikit lebih banyak untuk BPK
+            $rekomendasi_nilai_keuangan = rand(1, 1000000000); // Maks 100 juta untuk BPK
+            $tptd = rand(1, 25); // Jumlah kasus sedikit lebih banyak untuk BPK
 
-            $tindak_lanjut_administratif_kasus = rand(0, $temuan_administratif_kasus);
-            $tindak_lanjut_kerugian_negara_rp = ($temuan_kerugian_negara_rp > 0) ? round(rand(0, (int)($temuan_kerugian_negara_rp * 100)) / 100, 2) : 0.00;
+            $rekomendasi_administratif_tl = rand(1, $rekomendasi_administratif); // Jumlah kasus sedikit lebih banyak untuk BPK
+            $rekomendasi_keuangan_tl = rand(1, $rekomendasi_keuangan); // Jumlah kasus sedikit lebih banyak untuk BPK
+            $rekomendasi_nilai_keuangan_tl = rand(1, $rekomendasi_nilai_keuangan); // Maks 100 juta untuk BPK
 
             // Perhitungan persentase yang benar
-            $persentase_tindak_lanjut_administratif = ($temuan_administratif_kasus > 0) ? ($tindak_lanjut_administratif_kasus / $temuan_administratif_kasus) * 100 : 0;
-            $persentase_tindak_lanjut_kerugian_negara = ($temuan_kerugian_negara_rp > 0) ? ($tindak_lanjut_kerugian_negara_rp / $temuan_kerugian_negara_rp) * 100 : 0;
+            $persentase_rekomendasi_administratif_tl = round($rekomendasi_administratif_tl / $rekomendasi_administratif, 4);
+            $persentase_rekomendasi_keuangan_tl = round($rekomendasi_keuangan_tl / $rekomendasi_keuangan, 4);
+            $persentase_rekomendasi_nilai_keuangan_tl = round($rekomendasi_nilai_keuangan_tl / $rekomendasi_nilai_keuangan, 2);
 
             $progressData[] = [
                 'tahun' => $tahun,
                 'bulan' => $bulan,
                 'kode_unit_kerja_eselon_i' => $selectedSatuanKerja['kode_uke1'],
-                'kode_satuan_kerja' => $selectedSatuanKerja['kode_sk'],
-                'temuan_administratif_kasus' => $temuan_administratif_kasus,
-                'temuan_kerugian_negara_rp' => $temuan_kerugian_negara_rp,
-                'tindak_lanjut_administratif_kasus' => $tindak_lanjut_administratif_kasus,
-                'tindak_lanjut_kerugian_negara_rp' => $tindak_lanjut_kerugian_negara_rp,
-                'persentase_tindak_lanjut_administratif' => round($persentase_tindak_lanjut_administratif, 2),
-                'persentase_tindak_lanjut_kerugian_negara' => round($persentase_tindak_lanjut_kerugian_negara, 2),
+                'rekomendasi_administratif' => $rekomendasi_administratif,
+                'rekomendasi_keuangan' => $rekomendasi_keuangan,
+                'rekomendasi_nilai_keuangan' => $rekomendasi_nilai_keuangan,
+                'tptd' => $tptd,
+                'rekomendasi_administratif_tl' => $rekomendasi_administratif_tl,
+                'rekomendasi_keuangan_tl' => $rekomendasi_keuangan_tl,
+                'rekomendasi_nilai_keuangan_tl' => $rekomendasi_nilai_keuangan_tl,
+                'persentase_rekomendasi_administratif_tl' => $persentase_rekomendasi_administratif_tl,
+                'persentase_rekomendasi_keuangan_tl' => $persentase_rekomendasi_keuangan_tl,
+                'persentase_rekomendasi_nilai_keuangan_tl' => $persentase_rekomendasi_nilai_keuangan_tl,
                 'created_at' => $now,
                 'updated_at' => $now,
             ];
         }
-        
+
         // Hapus data lama yang mungkin ada di $progressData dari contoh seeder sebelumnya
         // (Jika Anda menjalankan ini setelah seeder original, baris $progressData = [] di atas sudah menangani ini)
 

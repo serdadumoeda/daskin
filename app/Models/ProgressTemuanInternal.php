@@ -16,13 +16,15 @@ class ProgressTemuanInternal extends Model
         'tahun',
         'bulan',
         'kode_unit_kerja_eselon_i',
-        'kode_satuan_kerja',
-        'temuan_administratif_kasus',
-        'temuan_kerugian_negara_rp',
-        'tindak_lanjut_administratif_kasus',
-        'tindak_lanjut_kerugian_negara_rp',
-        'persentase_tindak_lanjut_administratif', // Dihitung otomatis
-        'persentase_tindak_lanjut_kerugian_negara', // Dihitung otomatis
+        'rekomendasi_administratif',
+        'rekomendasi_keuangan',
+        'nilai_keuangan',
+        'rekomendasi_administratif_tl',
+        'rekomendasi_keuangan_tl',
+        'nilai_keuangan_tl',
+        'persentase_rekomendasi_administratif_tl',
+        'persentase_rekomendasi_keuangan_tl',
+        'persentase_nilai_keuangan_tl',
     ];
 
     /**
@@ -31,14 +33,15 @@ class ProgressTemuanInternal extends Model
     protected $casts = [
         'tahun' => 'integer',
         'bulan' => 'integer',
-        'temuan_administratif_kasus' => 'integer',
-        'temuan_kerugian_negara_rp' => 'decimal:2',
-        'tindak_lanjut_administratif_kasus' => 'integer',
-        'tindak_lanjut_kerugian_negara_rp' => 'decimal:2',
-        'persentase_tindak_lanjut_administratif' => 'float',
-        'persentase_tindak_lanjut_kerugian_negara' => 'float',
-        'created_at' => 'datetime',
-        'updated_at' => 'datetime',
+        'rekomendasi_administratif' => 'integer',
+        'rekomendasi_keuangan' => 'integer',
+        'nilai_keuangan' => 'integer',
+        'rekomendasi_administratif_tl' => 'integer',
+        'rekomendasi_keuangan_tl' => 'integer',
+        'nilai_keuangan_tl' => 'integer',
+        'persentase_rekomendasi_administratif_tl' => 'float',
+        'persentase_rekomendasi_keuangan_tl' => 'float',
+        'persentase_nilai_keuangan_tl' => 'float',
     ];
 
     /**

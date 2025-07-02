@@ -1,7 +1,7 @@
 @extends('layouts.app')
 
 @section('title', 'Dashboard Inspektorat Jenderal')
-@section('page_title', 'Inspektorat Jenderal')
+@section('page_title', 'INSPEKTORAT JENDERAL')
 
 @section('header_filters')
 <form method="GET" action="{{ route('inspektorat.dashboard') }}" class="flex flex-col sm:flex-row items-center gap-3 w-full">
@@ -61,14 +61,14 @@
                     <i class="ri-file-shield-2-line  text-blue-500 text-4xl"></i>
                 </div>
 
-              <!-- title on the right -->  
+              <!-- title on the right -->
                 <div class="stat-card-info font-semibold text-lg text-gray-800">
-                TLHP BPK 
+                TLHP BPK
                 <p class="stat-card-value">{{ number_format($persentaseSelesaiBpkAdmin ?? 0, 2) }}% Selesai</p>
                 <span class="{{ ($persentaseSelesaiBpkAdmin ?? 0) >= 75 ? 'text-green-500' : (($persentaseSelesaiBpkAdmin ?? 0) >= 50 ? 'text-yellow-500' : 'text-red-500') }}">
                     {{ number_format($summaryBpk->total_tl_admin_kasus ?? 0) }}/{{ number_format($summaryBpk->total_temuan_admin_kasus ?? 0) }} Kasus
                     </span>
-                </div>  
+                </div>
           </div>
           <div id="echart-itjen-bpk-trend" style="height: 400px;"></div>
         </div>
@@ -94,7 +94,7 @@
                 {{ number_format($summaryInternal->total_tl_admin_kasus ?? 0) }}/{{ number_format($summaryInternal->total_temuan_admin_kasus ?? 0) }} Kasus
                 </span>
             </div>
-            
+
           </div>
           <div id="echart-itjen-internal-trend" style="height: 400px;"></div>
         </div>
@@ -110,7 +110,7 @@
     document.addEventListener("DOMContentLoaded", function () {
 
         // Fungsi untuk membuat chart dengan banyak seri (batang/garis)
-        function createMultiSeriesChart(elementId, labels, seriesConfig, yAxisNames = ['Jumlah Kasus', 'Persentase (%)']) {
+        function createMultiSeriesChart(elementId, labels, seriesConfig, yAxisNames = ['Jumlah', 'Persentase (%)']) {
             const chartDom = document.getElementById(elementId);
             if (!chartDom) {
                 console.error('Elemen chart tidak ditemukan:', elementId);
@@ -180,8 +180,8 @@
 
                     if (allChartData[dataKey].labels.length > 0 && !isDataEmpty) {
                         createMultiSeriesChart(chartId, allChartData[dataKey].labels, [
-                            { name: `Temuan Admin ${chartTitlePrefix} (Kasus)`, type: 'bar', yAxisIndex: 0, data: allChartData[dataKey].temuan_admin_kasus, color: '#3b82f6', unit: ' Kasus' },
-                            { name: `TL Admin ${chartTitlePrefix} (Kasus)`, type: 'bar', yAxisIndex: 0, data: allChartData[dataKey].tl_admin_kasus, color: '#10b981', unit: ' Kasus' },
+                            { name: `Rekomen Administratif ${chartTitlePrefix} (Jumlah)`, type: 'bar', yAxisIndex: 0, data: allChartData[dataKey].temuan_admin_kasus, color: '#3b82f6', unit: ' Kasus' },
+                            { name: `Rekomen yang ditindaklanjuti ${chartTitlePrefix} (Jumlah)`, type: 'bar', yAxisIndex: 0, data: allChartData[dataKey].tl_admin_kasus, color: '#10b981', unit: ' Kasus' },
                             { name: `Penyelesaian Kumulatif ${chartTitlePrefix} (%)`, type: 'line', yAxisIndex: 1, data: allChartData[dataKey].persentase_kumulatif, color: '#ef4444', unit: ' %', lineWidth: 3, symbolSize: 8 }
                         ]);
                     } else {

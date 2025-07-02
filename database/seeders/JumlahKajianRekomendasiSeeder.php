@@ -23,7 +23,6 @@ class JumlahKajianRekomendasiSeeder extends Seeder
 
         // Mengambil kunci (integer) dari opsi yang ada di model
         $substansiOptions = array_keys(JumlahKajianRekomendasi::getSubstansiOptions()); // [1, 2, 3, 4, 5]
-        $jenisOutputOptions = array_keys(JumlahKajianRekomendasi::getJenisOutputOptions()); // [1, 2]
         
         $tahunSekarang = (int) $now->year;
 
@@ -35,8 +34,8 @@ class JumlahKajianRekomendasiSeeder extends Seeder
                 'tahun' => $tahun,
                 'bulan' => $bulan,
                 'substansi' => $faker->randomElement($substansiOptions),
-                'jenis_output' => $faker->randomElement($jenisOutputOptions),
-                'jumlah' => rand(1, 7), // Jumlah kajian atau rekomendasi per record
+                'judul_kajian_rekomendasi' => 'Judul Kajian', // judul kajian
+                'persentase' => rand(1, 100), // persentase
                 'created_at' => $now,
                 'updated_at' => $now,
             ];

@@ -85,8 +85,8 @@ class ItjenDashboardController extends Controller
             ->when($selectedMonth, fn($q) => $q->where('bulan', $selectedMonth));
 
         $summaryBpk = (clone $queryBpk)->select(
-                DB::raw('COALESCE(SUM(temuan_administratif_kasus),0) as total_temuan_admin_kasus'),
-                DB::raw('COALESCE(SUM(tindak_lanjut_administratif_kasus),0) as total_tl_admin_kasus')
+                DB::raw('COALESCE(SUM(rekomendasi_administratif),0) as total_temuan_admin_kasus'),
+                DB::raw('COALESCE(SUM(rekomendasi_administratif_tl),0) as total_tl_admin_kasus')
             )->first();
         $persentaseSelesaiBpkAdmin = ($summaryBpk->total_temuan_admin_kasus > 0) ? round(($summaryBpk->total_tl_admin_kasus / $summaryBpk->total_temuan_admin_kasus) * 100, 2) : 0;
 
@@ -95,8 +95,8 @@ class ItjenDashboardController extends Controller
             ->when($selectedMonth, fn($q) => $q->where('bulan', $selectedMonth));
 
         $summaryInternal = (clone $queryInternal)->select(
-                DB::raw('COALESCE(SUM(temuan_administratif_kasus),0) as total_temuan_admin_kasus'),
-                DB::raw('COALESCE(SUM(tindak_lanjut_administratif_kasus),0) as total_tl_admin_kasus')
+                DB::raw('COALESCE(SUM(rekomendasi_administratif),0) as total_temuan_admin_kasus'),
+                DB::raw('COALESCE(SUM(rekomendasi_administratif_tl),0) as total_tl_admin_kasus')
             )->first();
         $persentaseSelesaiInternalAdmin = ($summaryInternal->total_temuan_admin_kasus > 0) ? round(($summaryInternal->total_tl_admin_kasus / $summaryInternal->total_temuan_admin_kasus) * 100, 2) : 0;
 
@@ -106,8 +106,8 @@ class ItjenDashboardController extends Controller
 
         // Data untuk Chart Temuan BPK
         $bpkValueColumns = [
-            'temuan_admin_kasus' => 'temuan_administratif_kasus',
-            'tl_admin_kasus' => 'tindak_lanjut_administratif_kasus',
+            'temuan_admin_kasus' => 'rekomendasi_administratif',
+            'tl_admin_kasus' => 'rekomendasi_administratif_tl',
         ];
         $bpkChartMonthlyData = $this->getMonthlyData(new ProgressTemuanBpk, 'tahun', 'bulan', $bpkValueColumns, $selectedYear, $selectedMonth);
 
@@ -123,8 +123,8 @@ class ItjenDashboardController extends Controller
 
         // Data untuk Chart Temuan Internal
         $internalValueColumns = [
-            'temuan_admin_kasus' => 'temuan_administratif_kasus',
-            'tl_admin_kasus' => 'tindak_lanjut_administratif_kasus',
+            'temuan_admin_kasus' => 'rekomendasi_administratif',
+            'tl_admin_kasus' => 'rekomendasi_administratif_tl',
         ];
         $internalChartMonthlyData = $this->getMonthlyData(new ProgressTemuanInternal, 'tahun', 'bulan', $internalValueColumns, $selectedYear, $selectedMonth);
 
