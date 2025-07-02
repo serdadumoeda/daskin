@@ -16,10 +16,11 @@
     {{-- Filter untuk Data Kajian, Rekomendasi, Aplikasi --}}
         <form method="GET" action="{{ route('barenbang.dashboard') }}" class="flex flex-col sm:flex-row items-center gap-3 w-full mb-6">
             {{-- Tahun --}}
+            <meta name="csrf-token" content="{{ csrf_token() }}">
             <div class="flex-1 w-full sm:w-auto">
                 <label for="tahun_main" class="sr-only">Tahun</label>
                 {{-- Menggunakan class dari UI baru --}}
-                <select name="tahun_main" id="tahun_main" class="form-input w-full px-3 py-2 border border-gray-300 rounded-md text-sm shadow-sm focus:border-primary focus:ring focus:ring-primary focus:ring-opacity-50">
+                <select name="tahun_main" id="tahun_main" class="form-input w-full px-3 py-2 border border-gray-300 rounded-md text-sm shadow-sm focus:border-primary focus:ring focus:ring-primary focus:ring-opacity-50 filter_dashboard_tahun">
                     {{-- Logika & Variabel dari form barenbang --}}
                     @foreach ($availableYearsMain as $year)
                         <option value="{{ $year }}" {{ $selectedYearMain == $year ? 'selected' : '' }}>{{ $year }}</option>
@@ -31,12 +32,10 @@
             <div class="flex-1 w-full sm:w-auto">
                 <label for="bulan_main" class="sr-only">Bulan</label>
                 {{-- Menggunakan class dari UI baru --}}
-                <select name="bulan_main" id="bulan_main" class="form-input w-full px-3 py-2 border border-gray-300 rounded-md text-sm shadow-sm focus:border-primary focus:ring focus:ring-primary focus:ring-opacity-50">
+                <select name="bulan_main" id="bulan_main" class="form-input w-full px-3 py-2 border border-gray-300 rounded-md text-sm shadow-sm focus:border-primary focus:ring focus:ring-primary focus:ring-opacity-50 filter_dashboard_bulan">
                     <option value="">Semua Bulan</option>
-                    {{-- Logika & Variabel dari form barenbang --}}
-                    @php $months = ['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember']; @endphp
-                    @foreach ($months as $i => $monthName)
-                        <option value="{{ $i + 1 }}" {{ $selectedMonthMain == ($i + 1) ? 'selected' : '' }}>{{ $monthName }}</option>
+                    @foreach ($monthsForFilter as $monthKey => $monthName)
+                        <option value="{{ $monthKey + 1 }}" {{ ($selectedMonthMain != null) && $selectedMonthMain == ($monthKey + 1) ? 'selected' : '' }}>{{ $monthName }}</option>
                     @endforeach
                 </select>
             </div>
@@ -216,6 +215,39 @@
 @push('scripts')
 <script src="https://cdn.jsdelivr.net/npm/echarts@5.5.0/dist/echarts.min.js"></script>
 <script>
+    
+    $(document).ready(function(){
+       $(".filter_dashboard_tahun").change(function(){
+        const csrfToken = $('meta[name="csrf-token"]').attr('content');
+         $.ajax({
+             headers: {
+                'X-CSRF-TOKEN': csrfToken
+            },
+            url : "{{ url('/') . '/dashboard/filter_bulan' }}",
+            data : {
+                tahun : $('.filter_dashboard_tahun').val()
+            },
+            type: 'POST',
+            success : function(param){
+                $('.filter_dashboard_bulan').html('');
+                $('.filter_dashboard_bulan').append($('<option>', {
+                        text: 'Semua Bulan (Tahunan)'
+                    }));
+                param.month.map(function(k,v){
+                    
+                    $('.filter_dashboard_bulan').append($('<option>', {
+                        value: parseInt(v + 1),
+                        text: k
+                    }));
+                })
+                
+                
+                
+            }
+        })
+       })
+    })
+
     document.addEventListener("DOMContentLoaded", function () {
 
         // Fungsi untuk membuat chart tren bulanan & kumulatif reguler

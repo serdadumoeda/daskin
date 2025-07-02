@@ -11,6 +11,18 @@ use Carbon\Carbon; // Mungkin tidak terpakai jika bulan dan tahun sudah integer
 
 class BarenbangDashboardController extends Controller
 {
+    public $months;
+    // Fungsi helper untuk menghitung kumulatif jumlah
+    public $lastMonths;
+    public $monthFilter;
+    public $isMonthFilter;
+    public function __construct() {
+        $this->isMonthFilter = true;
+        $this->months =  ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Ags', 'Sep', 'Okt', 'Nov', 'Des'];
+        $this->lastMonths = array_slice($this->months, 0, intval(date('m')) - 1);
+
+    }
+
     private function calculateCumulative(array $data): array
     {
         $cumulative = [];
@@ -50,6 +62,11 @@ class BarenbangDashboardController extends Controller
             
             $result = [];
             for ($m = 1; $m <= 12; $m++) {
+                if($this->isMonthFilter){
+                    if($m != $this->monthFilter){
+                        continue;
+                    }
+                }
                 $result[] = (int)($monthlyDataGrouped->get($m) ?? 0);
             }
             return $result;
@@ -61,13 +78,21 @@ class BarenbangDashboardController extends Controller
         $currentYear = date('Y');
         // Filter untuk Kajian, Rekomendasi, Aplikasi
         $selectedYearMain = $request->input('tahun_main', $currentYear);
-        $selectedMonthMain = $request->input('bulan_main'); 
+        $selectedMonth = $request->get('bulan_main'); 
+
+        $selectedMonthMain = !empty($selectedMonth) ? (int)$selectedMonth : null;
+
+        $this->monthFilter = $selectedMonth;
+        $months = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Ags', 'Sep', 'Okt', 'Nov', 'Des'];
+        $lastMonths = array_slice($months, 0, intval(date('m')) - 1);
+        $yearNow = date('Y');
+        
 
         // Filter untuk Data Ketenagakerjaan (Sakernas)
         $selectedYearSakernas = $request->input('tahun_sakernas', $currentYear);
         $selectedPeriodeSakernas = $request->input('periode_sakernas'); // 'feb' atau 'ags'
 
-        $months = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Ags', 'Sep', 'Okt', 'Nov', 'Des'];
+        // $months = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Ags', 'Sep', 'Okt', 'Nov', 'Des'];
         
         // --- Data untuk Kartu Ringkasan ---
         // $totalKajian = JumlahKajianRekomendasi::query()
@@ -97,6 +122,17 @@ class BarenbangDashboardController extends Controller
 
         // --- Logika Chart ---
         $chartLabelsMain = $selectedMonthMain ? [$months[(int)$selectedMonthMain - 1]] : $months;
+        $this->isMonthFilter = false;
+
+        if($selectedMonth && $selectedYearMain == $yearNow){
+            $this->isMonthFilter = true;
+            $chartLabelsMain = $selectedMonthMain ? [$months[$selectedMonthMain - 1]] : $lastMonths;
+        }elseif($selectedMonth && $selectedYearMain != $yearNow){
+            $this->isMonthFilter = true;
+            $chartLabelsMain = $selectedMonthMain ? [$months[$selectedMonthMain - 1]] : $months;
+        }elseif($selectedYearMain != $yearNow){
+            $chartLabelsMain = $selectedMonthMain ? [$months[$selectedMonthMain - 1]] : $months;
+        }
 
         // 1. Chart Jumlah Kajian
         $kajianBulanan = $this->getMonthlyDataRegular(new JumlahKajianRekomendasi, 'tahun', 'bulan', 'persentase', $selectedYearMain, $selectedMonthMain, 'SUM', ['judul_kajian_rekomendasi' => 'Judul Kajian']);
@@ -166,11 +202,18 @@ class BarenbangDashboardController extends Controller
             $availableYearsSakernas->push($currentYear);
             $availableYearsSakernas = $availableYearsSakernas->sortDesc()->values();
         }
+
+        $monthsForFilter = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
+
+        if($selectedYearMain == $yearNow){
+            $lastMonths = array_slice($monthsForFilter, 0, intval(date('m')) - 1);
+            $monthsForFilter = $lastMonths;
+        }
         
         $viewData = compact(
             'totalAplikasiTerintegrasi', 'latestSakernasData',
             'availableYearsMain', 'selectedYearMain', 'selectedMonthMain', 'chartLabelsMain',
-            'availableYearsSakernas', 'selectedYearSakernas', 'selectedPeriodeSakernas'
+            'availableYearsSakernas', 'selectedYearSakernas', 'selectedPeriodeSakernas', 'monthsForFilter'
         );
 
         $chartData = [

@@ -24,4 +24,17 @@ class helperController extends Controller
 
         return $totalCalc;
     }
+
+     public function filterBulan(Request $request){
+        $get_tahun = $request->post('tahun');
+        $monthsForFilter = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
+        $data = null;
+        if($get_tahun == date('Y')){
+             $lastMonths = array_slice($monthsForFilter, 0, intval(date('m')) - 1);
+            $data = array('month' => $lastMonths);
+        }else{
+            $data = array('month' => $monthsForFilter);
+        }
+        return $data;
+    }
 }

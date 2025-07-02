@@ -18,7 +18,7 @@
             <select name="bulan" id="bulan" class="form-input w-full px-3 py-2 border border-gray-300 rounded-md text-sm shadow-sm focus:border-primary focus:ring focus:ring-primary focus:ring-opacity-50 filter_dashboard_bulan">
                 <option value="">Semua Bulan (Tahunan)</option>
                 @foreach ($monthsForFilter as $monthKey => $monthName)
-                    <option value="{{ $monthKey + 1 }}" {{ $selectedMonth == ($monthKey + 1) ? 'selected' : '' }}>{{ $monthName }}</option>
+                    <option value="{{ $monthKey + 1 }}" {{ ($selectedMonth != null) && $selectedMonth == ($monthKey + 1) ? 'selected' : '' }}>{{ $monthName }}</option>
                 @endforeach
             </select>
         </div>
@@ -166,31 +166,34 @@
 <script>
 
     $(document).ready(function(){
-        $(".filter_dashboard_tahun").change(function(){
-            const csrfToken = $('meta[name="csrf-token"]').attr('content');
-            $.ajax({
-                headers: {
-                    'X-CSRF-TOKEN': csrfToken
-                },
-                url : "{{ url('/') . '/dashboard/filter_bulan' }}",
-                data : {
-                    tahun : $('.filter_dashboard_tahun').val()
-                },
-                type: 'POST',
-                success : function(param){
-                    console.log(param);
-                    $('.filter_dashboard_bulan').html('');
+       $(".filter_dashboard_tahun").change(function(){
+        const csrfToken = $('meta[name="csrf-token"]').attr('content');
+         $.ajax({
+             headers: {
+                'X-CSRF-TOKEN': csrfToken
+            },
+            url : "{{ url('/') . '/dashboard/filter_bulan' }}",
+            data : {
+                tahun : $('.filter_dashboard_tahun').val()
+            },
+            type: 'POST',
+            success : function(param){
+                $('.filter_dashboard_bulan').html('');
+                $('.filter_dashboard_bulan').append($('<option>', {
+                        text: 'Semua Bulan (Tahunan)'
+                    }));
+                param.month.map(function(k,v){
+                    
                     $('.filter_dashboard_bulan').append($('<option>', {
-                            text: 'Semua Bulan (Tahunan)'
-                        }));
-                    param.month.map(function(k,v){
-                        $('.filter_dashboard_bulan').append($('<option>', {
-                            value: k,
-                            text: k
-                        }));
-                    })
-                }
-            })
+                        value: parseInt(v + 1),
+                        text: k
+                    }));
+                })
+                
+                
+                
+            }
+        })
        })
     })
     document.addEventListener("DOMContentLoaded", function () {

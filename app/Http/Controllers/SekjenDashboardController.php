@@ -17,6 +17,19 @@ use Carbon\Carbon; // Mungkin tidak terpakai jika bulan dan tahun sudah integer
 
 class SekjenDashboardController extends Controller
 {
+
+    public $months;
+    // Fungsi helper untuk menghitung kumulatif jumlah
+    public $lastMonths;
+    public $monthFilter;
+    public $isMonthFilter;
+    public function __construct() {
+        $this->isMonthFilter = true;
+        $this->months =  ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Ags', 'Sep', 'Okt', 'Nov', 'Des'];
+        $this->lastMonths = array_slice($this->months, 0, intval(date('m')) - 1);
+        
+    }
+
     private function calculateCumulative(array $data): array
     {
         $cumulative = [];
@@ -58,12 +71,21 @@ class SekjenDashboardController extends Controller
                     ->orderBy($monthColumn, 'asc')
                     ->get()
                     ->pluck('total_value', $monthColumn);
-            }
+            }            
 
             $result = [];
             for ($m = 1; $m <= 12; $m++) {
-                $result[] = (int)($monthlyData->get($m) ?? 0);
+                if($this->isMonthFilter){
+                    if($m != $this->monthFilter){
+                        continue;
+                    }
+                }
+                $result[] = ($aggregationType === 'AVG' ? (float)($monthlyData->get($m) ?? 0) : (int)($monthlyData->get($m) ?? 0) );
             }
+
+            // for ($m = 1; $m <= 12; $m++) {
+            //     $result[] = (int)($monthlyData->get($m) ?? 0);
+            // }
             return $result;
         }
     }
@@ -73,10 +95,25 @@ class SekjenDashboardController extends Controller
     {
         $currentYear = date('Y');
         $selectedYear = $request->input('tahun', $currentYear);
-        $selectedMonth = $request->input('bulan');
+        $selectedMonthInput = $request->get('bulan');
+        $selectedMonth = !empty($selectedMonthInput) ? (int)$selectedMonthInput : null;
 
+        $this->monthFilter = $selectedMonth;
         $months = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Ags', 'Sep', 'Okt', 'Nov', 'Des'];
-        $chartLabels = $selectedMonth ? [$months[(int)$selectedMonth - 1]] : $months;
+        $lastMonths = array_slice($months, 0, intval(date('m')) - 1);
+        $yearNow = date('Y');
+        $chartLabels = $selectedMonth ? [$months[$selectedMonth - 1]] : $lastMonths;
+        $this->isMonthFilter = false;
+
+        if($selectedMonth && $selectedYear == $yearNow){
+            $this->isMonthFilter = true;
+            $chartLabels = $selectedMonth ? [$months[$selectedMonth - 1]] : $lastMonths;
+        }elseif($selectedMonth && $selectedYear != $yearNow){
+            $this->isMonthFilter = true;
+            $chartLabels = $selectedMonth ? [$months[$selectedMonth - 1]] : $months;
+        }elseif($selectedYear != $yearNow){
+            $chartLabels = $selectedMonth ? [$months[$selectedMonth - 1]] : $months;
+        }
 
         // --- Data untuk Kartu Ringkasan ---
         $totalIkpa = IKPA::query()->when($selectedYear, fn($q) => $q->where('tahun', $selectedYear))->when($selectedMonth, fn($q) => $q->where('bulan', $selectedMonth))->avg('nilai_akhir'); // Rata-rata IKPA
@@ -160,13 +197,20 @@ class SekjenDashboardController extends Controller
             $availableYears = $availableYears->sortDesc()->values();
         }
 
+        $monthsForFilter = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
+
+       if($selectedYear == $yearNow){
+            $lastMonths = array_slice($monthsForFilter, 0, intval(date('m')) - 1);
+            $monthsForFilter = $lastMonths;
+        }
+
         $viewData = compact(
             'totalIkpa', 'totalMouBaru', 'totalRegulasiBaru', 'totalPenangananKasus',
             'totalKuantitasBmn', 'totalOrangHadirWFO', 'totalBeritaMonev',
             'totalLulusanBekerja', 'totalSdmPelatihan',
             'availableYears', 'selectedYear', 'selectedMonth',
             'totalOrangCuti', 'totalOrangDinasLuar', 'totalOrangSakit',
-            'totalOrangTugasBelajar', 'totalOrangTanpaKeterangan'
+            'totalOrangTugasBelajar', 'totalOrangTanpaKeterangan', 'monthsForFilter'
         );
 
         $chartData = [
