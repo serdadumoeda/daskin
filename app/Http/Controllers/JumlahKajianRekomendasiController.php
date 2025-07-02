@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\JumlahKajianRekomendasi;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
+use Illuminate\Support\Facades\Storage;
 use App\Imports\JumlahKajianRekomendasiImport;
 use Maatwebsite\Excel\Facades\Excel;
 use Exception;
@@ -28,13 +29,13 @@ class JumlahKajianRekomendasiController extends Controller
         if ($request->filled('substansi_filter')) {
             $query->where('substansi', $request->substansi_filter);
         }
-        if ($request->filled('jenis_output_filter')) {
-            $query->where('jenis_output', $request->jenis_output_filter);
+        if ($request->filled('judul_kajian_rekomendasi_filter')) {
+            $query->where('judul_kajian_rekomendasi', $request->judul_kajian_rekomendasi_filter);
         }
 
         $sortBy = $request->input('sort_by', 'tahun');
         $sortDirection = $request->input('sort_direction', 'desc');
-        $sortableColumns = ['tahun', 'bulan', 'substansi', 'jenis_output', 'jumlah'];
+        $sortableColumns = ['tahun', 'bulan', 'substansi', 'judul_kajian_rekomendasi', 'persentase'];
 
         if (in_array($sortBy, $sortableColumns) && in_array(strtolower($sortDirection), ['asc', 'desc'])) {
             $query->orderBy($sortBy, $sortDirection);
@@ -46,13 +47,13 @@ class JumlahKajianRekomendasiController extends Controller
         $availableYears = JumlahKajianRekomendasi::select('tahun')->distinct()->orderBy('tahun', 'desc')->pluck('tahun');
         
         $substansiOptions = JumlahKajianRekomendasi::getSubstansiOptions();
-        $jenisOutputOptions = JumlahKajianRekomendasi::getJenisOutputOptions();
-
+        $judulKajianOptions = JumlahKajianRekomendasi::select('judul_kajian_rekomendasi')->distinct()->pluck('judul_kajian_rekomendasi');
+        
         return view('jumlah_kajian_rekomendasi.index', compact(
             'jumlahKajianRekomendasis',
             'availableYears',
             'substansiOptions',
-            'jenisOutputOptions',
+            'judulKajianOptions',
             'sortBy',
             'sortDirection'
         ));
@@ -62,8 +63,7 @@ class JumlahKajianRekomendasiController extends Controller
     {
         $jumlahKajianRekomendasi = new JumlahKajianRekomendasi();
         $substansiOptions = JumlahKajianRekomendasi::getSubstansiOptions();
-        $jenisOutputOptions = JumlahKajianRekomendasi::getJenisOutputOptions();
-        return view('jumlah_kajian_rekomendasi.create', compact('jumlahKajianRekomendasi', 'substansiOptions', 'jenisOutputOptions'));
+        return view('jumlah_kajian_rekomendasi.create', compact('jumlahKajianRekomendasi', 'substansiOptions'));
     }
 
     public function store(Request $request)
@@ -72,8 +72,8 @@ class JumlahKajianRekomendasiController extends Controller
             'tahun' => 'required|integer|digits:4|min:2000|max:' . (date('Y') + 5),
             'bulan' => 'required|integer|min:1|max:12',
             'substansi' => ['required', 'integer', Rule::in(array_keys(JumlahKajianRekomendasi::getSubstansiOptions()))],
-            'jenis_output' => ['required', 'integer', Rule::in(array_keys(JumlahKajianRekomendasi::getJenisOutputOptions()))],
-            'jumlah' => 'required|integer|min:0',
+            'judul_kajian_rekomendasi' => ['required', 'string'],
+            'persentase' => 'required|integer|min:0',
         ]);
 
         if ($validator->fails()) {
@@ -88,16 +88,10 @@ class JumlahKajianRekomendasiController extends Controller
                          ->with('success', 'Data Jumlah Kajian dan Rekomendasi berhasil ditambahkan.');
     }
 
-    // public function show(JumlahKajianRekomendasi $jumlahKajianRekomendasi)
-    // {
-    //     return view('jumlah_kajian_rekomendasi.show', compact('jumlahKajianRekomendasi'));
-    // }
-
     public function edit(JumlahKajianRekomendasi $jumlahKajianRekomendasi)
     {
         $substansiOptions = JumlahKajianRekomendasi::getSubstansiOptions();
-        $jenisOutputOptions = JumlahKajianRekomendasi::getJenisOutputOptions();
-        return view('jumlah_kajian_rekomendasi.edit', compact('jumlahKajianRekomendasi', 'substansiOptions', 'jenisOutputOptions'));
+        return view('jumlah_kajian_rekomendasi.edit', compact('jumlahKajianRekomendasi', 'substansiOptions'));
     }
 
     public function update(Request $request, JumlahKajianRekomendasi $jumlahKajianRekomendasi)
@@ -106,8 +100,8 @@ class JumlahKajianRekomendasiController extends Controller
             'tahun' => 'required|integer|digits:4|min:2000|max:' . (date('Y') + 5),
             'bulan' => 'required|integer|min:1|max:12',
             'substansi' => ['required', 'integer', Rule::in(array_keys(JumlahKajianRekomendasi::getSubstansiOptions()))],
-            'jenis_output' => ['required', 'integer', Rule::in(array_keys(JumlahKajianRekomendasi::getJenisOutputOptions()))],
-            'jumlah' => 'required|integer|min:0',
+            'judul_kajian_rekomendasi' => ['required', 'string'],
+            'persentase' => 'required|integer|min:0',
         ]);
 
         if ($validator->fails()) {
@@ -167,5 +161,13 @@ class JumlahKajianRekomendasiController extends Controller
             return redirect()->route($this->routeNamePrefix . 'index')
                              ->with('error', 'Terjadi kesalahan saat mengimpor data: ' . $e->getMessage());
         }
+    }
+    
+    public function downloadTemplate(Request $request) {
+        $filePath = 'template_import_kajian_rekomendasi.xlsx';
+        if (Storage::disk('public')->exists($filePath)) {
+            return Storage::disk('public')->download($filePath);
+        }
+        abort(404, 'File not found.');
     }
 }

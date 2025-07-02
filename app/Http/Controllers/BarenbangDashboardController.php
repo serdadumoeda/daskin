@@ -70,16 +70,16 @@ class BarenbangDashboardController extends Controller
         $months = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Ags', 'Sep', 'Okt', 'Nov', 'Des'];
         
         // --- Data untuk Kartu Ringkasan ---
-        $totalKajian = JumlahKajianRekomendasi::query()
-            ->where('jenis_output', 1) // 1: Kajian
-            ->when($selectedYearMain, fn($q) => $q->where('tahun', $selectedYearMain))
-            ->when($selectedMonthMain, fn($q) => $q->where('bulan', $selectedMonthMain))
-            ->sum('jumlah');
-        $totalRekomendasi = JumlahKajianRekomendasi::query()
-            ->where('jenis_output', 2) // 2: Rekomendasi
-            ->when($selectedYearMain, fn($q) => $q->where('tahun', $selectedYearMain))
-            ->when($selectedMonthMain, fn($q) => $q->where('bulan', $selectedMonthMain))
-            ->sum('jumlah');
+        // $totalKajian = JumlahKajianRekomendasi::query()
+        //     ->where('jenis_output', 1) // 1: Kajian
+        //     ->when($selectedYearMain, fn($q) => $q->where('tahun', $selectedYearMain))
+        //     ->when($selectedMonthMain, fn($q) => $q->where('bulan', $selectedMonthMain))
+        //     ->sum('jumlah');
+        // $totalRekomendasi = JumlahKajianRekomendasi::query()
+        //     ->where('jenis_output', 2) // 2: Rekomendasi
+        //     ->when($selectedYearMain, fn($q) => $q->where('tahun', $selectedYearMain))
+        //     ->when($selectedMonthMain, fn($q) => $q->where('bulan', $selectedMonthMain))
+        //     ->sum('jumlah');
         $totalAplikasiTerintegrasi = AplikasiIntegrasiSiapkerja::query()
             ->where('status_integrasi', 1) // 1: Terintegrasi
             ->when($selectedYearMain, fn($q) => $q->where('tahun', $selectedYearMain))
@@ -99,11 +99,11 @@ class BarenbangDashboardController extends Controller
         $chartLabelsMain = $selectedMonthMain ? [$months[(int)$selectedMonthMain - 1]] : $months;
 
         // 1. Chart Jumlah Kajian
-        $kajianBulanan = $this->getMonthlyDataRegular(new JumlahKajianRekomendasi, 'tahun', 'bulan', 'jumlah', $selectedYearMain, $selectedMonthMain, 'SUM', ['jenis_output' => 1]);
+        $kajianBulanan = $this->getMonthlyDataRegular(new JumlahKajianRekomendasi, 'tahun', 'bulan', 'persentase', $selectedYearMain, $selectedMonthMain, 'SUM', ['judul_kajian_rekomendasi' => 'Judul Kajian']);
         $kajianKumulatif = $this->calculateCumulative($kajianBulanan);
 
         // 2. Chart Jumlah Rekomendasi
-        $rekomendasiBulanan = $this->getMonthlyDataRegular(new JumlahKajianRekomendasi, 'tahun', 'bulan', 'jumlah', $selectedYearMain, $selectedMonthMain, 'SUM', ['jenis_output' => 2]);
+        $rekomendasiBulanan = $this->getMonthlyDataRegular(new JumlahKajianRekomendasi, 'tahun', 'bulan', 'persentase', $selectedYearMain, $selectedMonthMain, 'SUM', ['judul_kajian_rekomendasi' => 'Judul Kajian']);
         $rekomendasiKumulatif = $this->calculateCumulative($rekomendasiBulanan);
 
         // 3. Chart Jumlah Aplikasi Terintegrasi
@@ -168,14 +168,14 @@ class BarenbangDashboardController extends Controller
         }
         
         $viewData = compact(
-            'totalKajian', 'totalRekomendasi', 'totalAplikasiTerintegrasi', 'latestSakernasData',
+            'totalAplikasiTerintegrasi', 'latestSakernasData',
             'availableYearsMain', 'selectedYearMain', 'selectedMonthMain', 'chartLabelsMain',
             'availableYearsSakernas', 'selectedYearSakernas', 'selectedPeriodeSakernas'
         );
 
         $chartData = [
-            'kajian' => ['labels' => $chartLabelsMain, 'bulanan' => $kajianBulanan, 'kumulatif' => $kajianKumulatif],
-            'rekomendasi' => ['labels' => $chartLabelsMain, 'bulanan' => $rekomendasiBulanan, 'kumulatif' => $rekomendasiKumulatif],
+            // 'kajian' => ['labels' => $chartLabelsMain, 'bulanan' => $kajianBulanan, 'kumulatif' => $kajianKumulatif],
+            // 'rekomendasi' => ['labels' => $chartLabelsMain, 'bulanan' => $rekomendasiBulanan, 'kumulatif' => $rekomendasiKumulatif],
             'aplikasi' => ['labels' => $chartLabelsMain, 'bulanan' => $aplikasiBulanan, 'kumulatif' => $aplikasiKumulatif],
             'sakernas' => [
                 'labels' => $sakernasLabels,
