@@ -12,6 +12,18 @@ use Illuminate\Support\Facades\DB;
 
 class BinalavotasDashboardController extends Controller
 {
+    public $months;
+    // Fungsi helper untuk menghitung kumulatif jumlah
+    public $lastMonths;
+    public $monthFilter;
+    public $isMonthFilter;
+    public function __construct() {
+        $this->isMonthFilter = true;
+        $this->months =  ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Ags', 'Sep', 'Okt', 'Nov', 'Des'];
+        $this->lastMonths = array_slice($this->months, 0, intval(date('m')) - 1);
+        
+    }
+    
     private function calculateCumulative(array $data): array
     {
         $cumulative = [];
@@ -28,8 +40,10 @@ class BinalavotasDashboardController extends Controller
         $currentYear = date('Y');
         // Menggunakan 'tahun' dan 'bulan' sesuai standar filter kita
         $selectedYear = $request->input('tahun', $currentYear);
-        $selectedMonth = $request->input('bulan'); // Bisa null
+        $selectedMonthInput = $request->get('bulan');
+        $selectedMonth = !empty($selectedMonthInput) ? (int)$selectedMonthInput : null;
 
+        
         // --- Data untuk Kartu Ringkasan ---
         $totalPesertaPelatihan = JumlahKepesertaanPelatihan::query()
             ->when($selectedYear, fn($q) => $q->where('tahun', $selectedYear))
@@ -48,9 +62,24 @@ class BinalavotasDashboardController extends Controller
             ->sum('jumlah_sertifikasi');
 
         // --- Logika Chart ---
-        $months = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Ags', 'Sep', 'Okt', 'Nov', 'Des'];
         
         $chartLabels = []; 
+        $this->monthFilter = $selectedMonth;
+        $months = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Ags', 'Sep', 'Okt', 'Nov', 'Des'];
+        $lastMonths = array_slice($months, 0, intval(date('m')) - 1);
+        $yearNow = date('Y');
+        $chartLabels = $selectedMonth ? [$months[$selectedMonth - 1]] : $lastMonths;
+        $this->isMonthFilter = false;
+
+        if($selectedMonth && $selectedYear == $yearNow){
+            $this->isMonthFilter = true;
+            $chartLabels = $selectedMonth ? [$months[$selectedMonth - 1]] : $lastMonths;
+        }elseif($selectedMonth && $selectedYear != $yearNow){
+            $this->isMonthFilter = true;
+            $chartLabels = $selectedMonth ? [$months[$selectedMonth - 1]] : $months;
+        }elseif($selectedYear != $yearNow){
+            $chartLabels = $selectedMonth ? [$months[$selectedMonth - 1]] : $months;
+        }
         // Inisialisasi array data untuk chart
         $pesertaPelatihanBulanan = []; $pesertaPelatihanKumulatif = [];
         $lulusPelatihanBulanan = []; $lulusPelatihanKumulatif = [];
@@ -58,7 +87,8 @@ class BinalavotasDashboardController extends Controller
 
         if ($selectedMonth) {
             // === JIKA BULAN DIPILIH ===
-            $chartLabels = [$months[(int)$selectedMonth - 1]];
+            // $chartLabels = [$months[(int)$selectedMonth - 1]];
+
 
             // Data Peserta Pelatihan (Total)
             $jumlahPeserta = (int)JumlahKepesertaanPelatihan::query()
@@ -84,7 +114,7 @@ class BinalavotasDashboardController extends Controller
 
         } else {
             // === JIKA SEMUA BULAN (TAHUNAN) ===
-            $chartLabels = $months;
+            // $chartLabels = $months;
 
             // Fungsi helper untuk mengambil data bulanan tahunan
             $getAnnualMonthlyData = function ($model, $yearColumnName, $monthColumnName, $valueColumnName, $filter = null) use ($selectedYear) {
@@ -104,6 +134,11 @@ class BinalavotasDashboardController extends Controller
                 
                 $monthlyValues = [];
                 for ($m = 1; $m <= 12; $m++) {
+                    if($this->isMonthFilter){
+                        if($m != $this->monthFilter){
+                            continue;
+                        }
+                    }
                     $monthlyValues[] = (int)($data->get($m) ?? 0);
                 }
                 return $monthlyValues;
@@ -135,10 +170,17 @@ class BinalavotasDashboardController extends Controller
             $availableYears->push($currentYear);
             $availableYears = $availableYears->sortDesc()->values(); // Pastikan diurutkan lagi setelah push
         }
+
+        $monthsForFilter = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
+
+        if($selectedYear == $yearNow){
+            $lastMonths = array_slice($monthsForFilter, 0, intval(date('m')) - 1);
+            $monthsForFilter = $lastMonths;
+        }
         
         $viewData = compact(
             'totalPesertaPelatihan', 'totalLulusPelatihan', 'totalSertifikasi',
-            'availableYears', 'selectedYear', 'selectedMonth'
+            'availableYears', 'selectedYear', 'selectedMonth', 'monthsForFilter'
             // 'chartLabels' tidak perlu dikirim terpisah jika setiap chart_data sudah punya labels
         );
 
@@ -180,5 +222,20 @@ class BinalavotasDashboardController extends Controller
         ];
 
         return view('dashboards.binalavotas', array_merge($viewData, ['chartData' => $chartData], ['pieChartData' => $pieChartData]));
+    }
+    
+    public function filterBulan(Request $request){
+        $get_tahun = $request->post('tahun');
+        $monthsForFilter = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
+        $data = null;
+        if($get_tahun == date('Y')){
+             $lastMonths = array_slice($monthsForFilter, 0, intval(date('m')) - 1);
+            $data = array('month' => $lastMonths);
+        }else{
+            $data = array('month' => $monthsForFilter);
+        }
+        
+
+        return $data;
     }
 }

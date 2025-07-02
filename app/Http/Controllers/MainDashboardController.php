@@ -36,8 +36,9 @@ class MainDashboardController extends Controller
         $this->isMonthFilter = true;
         $this->months =  ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Ags', 'Sep', 'Okt', 'Nov', 'Des'];
         $this->lastMonths = array_slice($this->months, 0, intval(date('m')) - 1);
-        
+
     }
+    
     private function calculateCumulative(array $data): array
     {
         $cumulative = [];
@@ -119,7 +120,7 @@ class MainDashboardController extends Controller
     {
         $currentYear = Carbon::now()->year;
         $selectedYear = $request->input('tahun', $currentYear);
-        $selectedMonthInput = $request->input('bulan');
+        $selectedMonthInput = $request->get('bulan');
         $selectedMonth = !empty($selectedMonthInput) ? (int)$selectedMonthInput : null;
 
         $this->monthFilter = $selectedMonth;
@@ -375,13 +376,17 @@ class MainDashboardController extends Controller
         
         $monthsForFilter = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
 
-             $lastMonths = array_slice($monthsForFilter, 0, intval(date('m')) - 1);
+        if($selectedYear == $yearNow){
+            $lastMonths = array_slice($monthsForFilter, 0, intval(date('m')) - 1);
             $monthsForFilter = $lastMonths;
+        }
+
         //  $viewData = compact(
         //     'persenSelesaiBpk', 'persenSelesaiInternal', 'totalPenempatanKemenaker',
         //     'totalPesertaPelatihan', 'totalLulusanBekerja', 'totalRekomendasiKebijakan', 'avgIkpaKementerian',
         //     'availableYears', 'selectedYear', 'selectedMonth', 'totalPerusahaanSusu', 'totalWlkpReported', 'totalLowonganPasker', 'totalRegulasi', 'monthsForFilter'
         // );
+
 
         $viewData = compact('totalPenempatanKemenaker',
             'totalPesertaPelatihan', 'totalLulusanBekerja', 'totalRekomendasiKebijakan', 'avgIkpaKementerian',
@@ -394,10 +399,15 @@ class MainDashboardController extends Controller
     public function filterBulan(Request $request){
         $get_tahun = $request->post('tahun');
         $monthsForFilter = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
+        $data = null;
         if($get_tahun == date('Y')){
              $lastMonths = array_slice($monthsForFilter, 0, intval(date('m')) - 1);
-            return array('month' => $lastMonths);
+            $data = array('month' => $lastMonths);
+        }else{
+            $data = array('month' => $monthsForFilter);
         }
-        return array('month' => $monthsForFilter);
+        
+
+        return $data;
     }
 }

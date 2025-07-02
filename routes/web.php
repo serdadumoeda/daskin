@@ -43,6 +43,7 @@ use App\Http\Controllers\BinalavotasDashboardController;
 use App\Http\Controllers\BinwasnakerDashboardController;
 use App\Http\Controllers\PhiDashboardController;
 use App\Http\Controllers\BarenbangDashboardController;
+use App\Http\Controllers\Helpers\helperController;
 use App\Http\Controllers\IKPAController;
 use App\Http\Controllers\MainDashboardController;
 
@@ -87,7 +88,6 @@ Route::get('/', function () {
 Route::middleware(['auth', 'role:' . $readOnlyRoles . ',' . $crudRolesItjen . ',' . $crudRolesSekjen . ',' . $crudRolesBinapenta . ',' . $crudRolesBinalavotas . ',' . $crudRolesBinwasnaker . ',' . $crudRolesPhi . ',' . $crudRolesBarenbang])
     ->group(function () {
         // This middleware now applies to all routes inside this group
-
         Route::get('/dashboard', [MainDashboardController::class, 'index'])->name('dashboard');
         Route::post('/dashboard/filter_bulan', [MainDashboardController::class, 'filterBulan'])->name('filterBulanDashboard');
         // Note: You might want to adjust the filter_bulan URL.
