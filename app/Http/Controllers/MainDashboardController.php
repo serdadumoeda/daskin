@@ -171,8 +171,7 @@ class MainDashboardController extends Controller
         // 5. Jumlah Lulusan Pelatihan yang Bekerja/Wirausaha (Sekjen - Polteknaker)
         $totalLulusanBekerja = $helper->totalSummary('sum','jumlah_lulusan_bekerja',LulusanPolteknakerBekerja::class, $s_y, $s_m);
         // 6. Jumlah Rekomendasi Kebijakan (Barenbang - Jenis Output Rekomendasi)
-        $totalRekomendasiKebijakan = $helper->totalSummary('sum','jumlah',JumlahKajianRekomendasi::class, $s_y, $s_m);
-        $totalRekomendasiKebijakan = $helper->totalSummary('sum','jumlah',JumlahKajianRekomendasi::class, $s_y, $s_m);
+        $totalRekomendasiKebijakan = $helper->totalSummary('sum','persentase',JumlahKajianRekomendasi::class, $s_y, $s_m);
         // 7. Rata-rata IKPA (Sekjen)
         $avgIkpaKementerian = $helper->totalSummary('avg','nilai_akhir',IKPA::class, $s_y, $s_m);
 
@@ -295,8 +294,8 @@ class MainDashboardController extends Controller
         $queryRekomendasi = JumlahKajianRekomendasi::query()
         ->when($selectedYear, fn($q) => $q->where('tahun', $selectedYear))
         ->when($selectedMonth, fn($q) => $q->where('bulan', $selectedMonth))
-        ->where('jenis_output', 2);
-        $rekomendasiBulanan = $this->getMonthlyTrendData(clone $queryRekomendasi, 'bulan', 'jumlah');
+        ->where('judul_kajian_rekomendasi', 2);
+        $rekomendasiBulanan = $this->getMonthlyTrendData(clone $queryRekomendasi, 'bulan', 'persentase');
         $chartData['rekomendasi_kebijakan'] = [
             'labels' => $chartLabels,
             'bulanan' => $rekomendasiBulanan,
@@ -359,7 +358,7 @@ class MainDashboardController extends Controller
         $distinctYearsQueries = [
             JumlahPenempatanKemnaker::select('tahun')->distinct(), JumlahKepesertaanPelatihan::select('tahun')->distinct(),
             LulusanPolteknakerBekerja::select('tahun')->distinct(), 
-            JumlahKajianRekomendasi::select('tahun')->where('jenis_output', 2)->distinct()  // 2: Rekomendasi,
+            JumlahKajianRekomendasi::select('tahun')->where('judul_kajian_rekomendasi', 2)->distinct()  // 2: Rekomendasi,
             ,Ikpa::select('tahun')->distinct(),
         ];
         
