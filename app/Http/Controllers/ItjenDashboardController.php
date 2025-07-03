@@ -136,8 +136,8 @@ class ItjenDashboardController extends Controller
         $persentaseSelesaiInternalAdmin = ($summaryInternal->total_temuan_admin_kasus > 0) ? round(($summaryInternal->total_tl_admin_kasus / $summaryInternal->total_temuan_admin_kasus) * 100, 2) : 0;
 
         // --- Logika Chart ---
-        $months = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Ags', 'Sep', 'Okt', 'Nov', 'Des'];
-        $chartLabels = $selectedMonth ? [$months[(int)$selectedMonth - 1]] : $months;
+        // $months = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Ags', 'Sep', 'Okt', 'Nov', 'Des'];
+        // $chartLabels = $selectedMonth ? [$months[(int)$selectedMonth - 1]] : $months;
 
         // Data untuk Chart Temuan BPK
         $bpkValueColumns = [
