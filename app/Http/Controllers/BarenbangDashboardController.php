@@ -121,13 +121,14 @@ class BarenbangDashboardController extends Controller
             ->first();
 
         // --- Logika Chart ---
-        $chartLabelsMain = $selectedMonthMain ? [$months[(int)$selectedMonthMain - 1]] : $months;
+        $chartLabelsMain = $selectedMonthMain ? [$months[(int)$selectedMonthMain - 1]] : $lastMonths;
+
         $this->isMonthFilter = false;
 
-        if($selectedMonth && $selectedYearMain == $yearNow){
+        if($selectedMonthMain && $selectedYearMain == $yearNow){
             $this->isMonthFilter = true;
             $chartLabelsMain = $selectedMonthMain ? [$months[$selectedMonthMain - 1]] : $lastMonths;
-        }elseif($selectedMonth && $selectedYearMain != $yearNow){
+        }elseif($selectedMonthMain && $selectedYearMain != $yearNow){
             $this->isMonthFilter = true;
             $chartLabelsMain = $selectedMonthMain ? [$months[$selectedMonthMain - 1]] : $months;
         }elseif($selectedYearMain != $yearNow){

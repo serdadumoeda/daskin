@@ -10,12 +10,9 @@
         <div class="flex-1 w-full sm:w-auto">
             <label for="tahun" class="sr-only">Tahun</label>
             <select name="tahun" id="tahun" class="form-input w-full px-3 py-2 border border-gray-300 rounded-md text-sm shadow-sm focus:border-primary focus:ring focus:ring-primary focus:ring-opacity-50 filter_dashboard_tahun">
-                @php
-                    $currentLoopYear = date('Y');
-                @endphp
-                @for ($yearOption = $currentLoopYear + 1; $yearOption >= $currentLoopYear - 4; $yearOption--)
+                 @foreach ($availableYears as $yearOption)
                     <option value="{{ $yearOption }}" {{ $selectedYear == $yearOption ? 'selected' : '' }}>{{ $yearOption }}</option>
-                @endfor
+                @endforeach
             </select>
         </div>
 
