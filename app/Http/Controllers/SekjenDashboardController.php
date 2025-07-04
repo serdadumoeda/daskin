@@ -27,7 +27,7 @@ class SekjenDashboardController extends Controller
         $this->isMonthFilter = true;
         $this->months =  ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Ags', 'Sep', 'Okt', 'Nov', 'Des'];
         $this->lastMonths = array_slice($this->months, 0, intval(date('m')) - 1);
-        
+
     }
 
     private function calculateCumulative(array $data): array
@@ -71,14 +71,17 @@ class SekjenDashboardController extends Controller
                     ->orderBy($monthColumn, 'asc')
                     ->get()
                     ->pluck('total_value', $monthColumn);
-            }            
+            }
 
             $result = [];
+            $lastMonths = intval(date('m')) - 1;
             for ($m = 1; $m <= 12; $m++) {
                 if($this->isMonthFilter){
                     if($m != $this->monthFilter){
                         continue;
                     }
+                }elseif($m > $lastMonths){
+                    continue;
                 }
                 $result[] = ($aggregationType === 'AVG' ? (float)($monthlyData->get($m) ?? 0) : (int)($monthlyData->get($m) ?? 0) );
             }
@@ -102,18 +105,19 @@ class SekjenDashboardController extends Controller
         $months = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Ags', 'Sep', 'Okt', 'Nov', 'Des'];
         $lastMonths = array_slice($months, 0, intval(date('m')) - 1);
         $yearNow = date('Y');
-        $chartLabels = $selectedMonth ? [$months[$selectedMonth - 1]] : $lastMonths;
         $this->isMonthFilter = false;
+        $chartLabels = $selectedMonth ? [$months[$selectedMonth - 1]] : $months;
+        // $chartLabels = $selectedMonth ? [$months[$selectedMonth - 1]] : $lastMonths;
 
-        if($selectedMonth && $selectedYear == $yearNow){
-            $this->isMonthFilter = true;
-            $chartLabels = $selectedMonth ? [$months[$selectedMonth - 1]] : $lastMonths;
-        }elseif($selectedMonth && $selectedYear != $yearNow){
-            $this->isMonthFilter = true;
-            $chartLabels = $selectedMonth ? [$months[$selectedMonth - 1]] : $months;
-        }elseif($selectedYear != $yearNow){
-            $chartLabels = $selectedMonth ? [$months[$selectedMonth - 1]] : $months;
-        }
+        // if($selectedMonth && $selectedYear == $yearNow){
+        //     $this->isMonthFilter = true;
+        //     $chartLabels = $selectedMonth ? [$months[$selectedMonth - 1]] : $lastMonths;
+        // }elseif($selectedMonth && $selectedYear != $yearNow){
+        //     $this->isMonthFilter = true;
+        //     $chartLabels = $selectedMonth ? [$months[$selectedMonth - 1]] : $months;
+        // }elseif($selectedYear != $yearNow){
+        //     $chartLabels = $selectedMonth ? [$months[$selectedMonth - 1]] : $months;
+        // }
 
         // --- Data untuk Kartu Ringkasan ---
         $totalIkpa = IKPA::query()->when($selectedYear, fn($q) => $q->where('tahun', $selectedYear))->when($selectedMonth, fn($q) => $q->where('bulan', $selectedMonth))->avg('nilai_akhir'); // Rata-rata IKPA

@@ -74,6 +74,8 @@ class ItjenDashboardController extends Controller
                 ->keyBy($monthColumn);
 
             $result = [];
+            $lastMonths = intval(date('m')) - 1;
+
             foreach($valueColumns as $alias => $valueColumnName) {
                 $monthlyValues = [];
                 for ($m = 1; $m <= 12; $m++) {
@@ -81,6 +83,8 @@ class ItjenDashboardController extends Controller
                         if($m != $this->monthFilter){
                             continue;
                         }
+                    }elseif($m > $lastMonths){
+                        continue;
                     }
                     $monthlyValues[] = (int)($monthlyDataGrouped->get($m)->$alias ?? 0);
                 }
@@ -101,7 +105,9 @@ class ItjenDashboardController extends Controller
         $months = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Ags', 'Sep', 'Okt', 'Nov', 'Des'];
         $lastMonths = array_slice($months, 0, intval(date('m')) - 1);
         $yearNow = date('Y');
-        $chartLabels = $selectedMonth ? [$months[$selectedMonth - 1]] : $lastMonths;
+        // $chartLabels = $selectedMonth ? [$months[$selectedMonth - 1]] : $lastMonths;
+        $chartLabels = $selectedMonth ? [$months[$selectedMonth - 1]] : $months;
+
         $this->isMonthFilter = false;
 
         if($selectedMonth && $selectedYear == $yearNow){

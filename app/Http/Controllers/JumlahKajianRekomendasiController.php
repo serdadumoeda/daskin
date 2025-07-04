@@ -44,7 +44,7 @@ class JumlahKajianRekomendasiController extends Controller
 
         $jumlahKajianRekomendasis = $query->paginate(10)->appends($request->except('page'));
         $availableYears = JumlahKajianRekomendasi::select('tahun')->distinct()->orderBy('tahun', 'desc')->pluck('tahun');
-        
+
         $substansiOptions = JumlahKajianRekomendasi::getSubstansiOptions();
         $jenisOutputOptions = JumlahKajianRekomendasi::getJenisOutputOptions();
 
@@ -142,7 +142,7 @@ class JumlahKajianRekomendasiController extends Controller
         ]);
 
         if ($validator->fails()) {
-            return redirect()->route($this->routeNamePrefix . 'index') 
+            return redirect()->route($this->routeNamePrefix . 'index')
                         ->withErrors($validator)
                         ->with('error', 'Gagal mengimpor data. Pastikan file valid.');
         }
