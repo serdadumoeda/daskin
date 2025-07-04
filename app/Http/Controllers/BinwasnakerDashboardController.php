@@ -20,7 +20,7 @@ class BinwasnakerDashboardController extends Controller
         $this->isMonthFilter = true;
         $this->months =  ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Ags', 'Sep', 'Okt', 'Nov', 'Des'];
         $this->lastMonths = array_slice($this->months, 0, intval(date('m')) - 1);
-        
+
     }
 
     private function calculateCumulative(array $data): array
@@ -68,7 +68,8 @@ class BinwasnakerDashboardController extends Controller
         $months = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Ags', 'Sep', 'Okt', 'Nov', 'Des'];
         $lastMonths = array_slice($months, 0, intval(date('m')) - 1);
         $yearNow = date('Y');
-        $chartLabels = $selectedMonth ? [$months[$selectedMonth - 1]] : $lastMonths;
+        // $chartLabels = $selectedMonth ? [$months[$selectedMonth - 1]] : $lastMonths;
+        $chartLabels = $selectedMonth ? [$months[$selectedMonth - 1]] : $months;
         $this->isMonthFilter = false;
 
         $chartWlkpLabels = []; $wlkpDataBulanan = []; $wlkpDataKumulatif = [];
@@ -77,24 +78,25 @@ class BinwasnakerDashboardController extends Controller
         $saChartLabels = []; $saDataBulanan = []; $saDataKumulatif = []; // Inisialisasi untuk SA
 
         // $singleMonthLabel = [$months[$selectedMonth - 1]];
-        $singleMonthLabel = $selectedMonth ? [$months[$selectedMonth - 1]] : $lastMonths;
+        // $singleMonthLabel = $selectedMonth ? [$months[$selectedMonth - 1]] : $lastMonths;
+        $singleMonthLabel = $selectedMonth ? [$months[$selectedMonth - 1]] : $months;
 
 
-        if($selectedMonth && $selectedYear == $yearNow){
-            $this->isMonthFilter = true;
-            $singleMonthLabel = $selectedMonth ? [$months[$selectedMonth - 1]] : $lastMonths;
-        }elseif($selectedMonth && $selectedYear != $yearNow){
-            $this->isMonthFilter = true;
-            $singleMonthLabel = $selectedMonth ? [$months[$selectedMonth - 1]] : $months;
-        }elseif($selectedYear != $yearNow){
-            $singleMonthLabel = $selectedMonth ? [$months[$selectedMonth - 1]] : $months;
-        }
+        // if($selectedMonth && $selectedYear == $yearNow){
+        //     $this->isMonthFilter = true;
+        //     $singleMonthLabel = $selectedMonth ? [$months[$selectedMonth - 1]] : $lastMonths;
+        // }elseif($selectedMonth && $selectedYear != $yearNow){
+        //     $this->isMonthFilter = true;
+        //     $singleMonthLabel = $selectedMonth ? [$months[$selectedMonth - 1]] : $months;
+        // }elseif($selectedYear != $yearNow){
+        //     $singleMonthLabel = $selectedMonth ? [$months[$selectedMonth - 1]] : $months;
+        // }
 
         // WLKP
 
         if ($selectedMonth) {
             // === JIKA BULAN DIPILIH ===
-            
+
             $chartWlkpLabels = $singleMonthLabel;
             $jumlahWlkp = PelaporanWlkpOnline::query()->where('tahun', $selectedYear)->where('bulan', $selectedMonth)->sum('jumlah_perusahaan_melapor');
             $wlkpDataBulanan = [$jumlahWlkp];
@@ -136,11 +138,14 @@ class BinwasnakerDashboardController extends Controller
                     ->pluck('total_value', $monthColumn);
 
                 $monthlyValues = [];
+                $lastMonths = intval(date('m')) - 1;
                 for ($m = 1; $m <= 12; $m++) {
                     if($this->isMonthFilter){
                         if($m != $this->monthFilter){
                             continue;
                         }
+                    }elseif($m > $lastMonths){
+                        continue;
                     }
                     $monthlyValues[] = $data->get($m, 0);
                 }
@@ -224,7 +229,7 @@ class BinwasnakerDashboardController extends Controller
         }else{
             $data = array('month' => $monthsForFilter);
         }
-        
+
 
         return $data;
     }

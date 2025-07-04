@@ -38,7 +38,7 @@ class MainDashboardController extends Controller
         $this->lastMonths = array_slice($this->months, 0, intval(date('m')) - 1);
 
     }
-    
+
     private function calculateCumulative(array $data): array
     {
         $cumulative = [];
@@ -60,12 +60,12 @@ class MainDashboardController extends Controller
                 $percentage[] = min($percentageValue, 100); // Pastikan tidak lebih dari 100%
             } else {
                 // Jika tidak ada temuan, dan TL juga 0, anggap 100% selesai. Jika ada TL tapi tidak ada temuan, ini anomali, anggap 0.
-                $percentage[] = ($cumulativeTl[$i] == 0) ? 100 : 0; 
+                $percentage[] = ($cumulativeTl[$i] == 0) ? 100 : 0;
             }
         }
         return $percentage;
     }
-    
+
     // Fungsi helper generik untuk mengambil data bulanan (SUM, COUNT, AVG)
     private function getMonthlyTrendData($modelOrQueryBuilder, string $monthColumn, string $valueColumn, string $aggregationType = 'SUM', array $extraConditions = [])
     {
@@ -83,7 +83,7 @@ class MainDashboardController extends Controller
                 $queryBuilder->where($column, $value);
             }
         }
-        
+
         $selectExpr = '';
         if ($aggregationType === 'COUNT') {
             // Jika valueColumn adalah '*', count all. Jika spesifik, count distinct.
@@ -101,15 +101,19 @@ class MainDashboardController extends Controller
             ->orderBy($monthColumn, 'asc')
             ->get()
             ->pluck('total_value', $monthColumn);
-        
+
         $result = [];
+        $lastMonths = intval(date('m')) - 1;
         for ($m = 1; $m <= 12; $m++) {
             if($this->isMonthFilter){
                  if($m != $this->monthFilter){
                     continue;
                 }
+            }elseif($m > $lastMonths){
+                continue;
             }
-           
+
+
             $result[] = ($aggregationType === 'AVG' ? (float)($monthlyDataGrouped->get($m) ?? 0) : (int)($monthlyDataGrouped->get($m) ?? 0) );
         }
         return $result;
@@ -127,18 +131,19 @@ class MainDashboardController extends Controller
         $months = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Ags', 'Sep', 'Okt', 'Nov', 'Des'];
         $lastMonths = array_slice($months, 0, intval(date('m')) - 1);
         $yearNow = date('Y');
-        $chartLabels = $selectedMonth ? [$months[$selectedMonth - 1]] : $lastMonths;
+        // $chartLabels = $selectedMonth ? [$months[$selectedMonth - 1]] : $lastMonths;
+        $chartLabels = $selectedMonth ? [$months[$selectedMonth - 1]] : $months;
         $this->isMonthFilter = false;
 
-        if($selectedMonth && $selectedYear == $yearNow){
-            $this->isMonthFilter = true;
-            $chartLabels = $selectedMonth ? [$months[$selectedMonth - 1]] : $lastMonths;
-        }elseif($selectedMonth && $selectedYear != $yearNow){
-            $this->isMonthFilter = true;
-            $chartLabels = $selectedMonth ? [$months[$selectedMonth - 1]] : $months;
-        }elseif($selectedYear != $yearNow){
-            $chartLabels = $selectedMonth ? [$months[$selectedMonth - 1]] : $months;
-        }
+        // if($selectedMonth && $selectedYear == $yearNow){
+        //     $this->isMonthFilter = true;
+        //     $chartLabels = $selectedMonth ? [$months[$selectedMonth - 1]] : $lastMonths;
+        // }elseif($selectedMonth && $selectedYear != $yearNow){
+        //     $this->isMonthFilter = true;
+        //     $chartLabels = $selectedMonth ? [$months[$selectedMonth - 1]] : $months;
+        // }elseif($selectedYear != $yearNow){
+        //     $chartLabels = $selectedMonth ? [$months[$selectedMonth - 1]] : $months;
+        // }
 
         // --- Data untuk Kartu Ringkasan Utama Kementerian (IKU dari Permenaker) ---
         // 1. Tingkat Penyelesaian Tindak Lanjut Hasil Pemeriksaan BPK (Itjen)
@@ -175,12 +180,12 @@ class MainDashboardController extends Controller
         // 7. Rata-rata IKPA (Sekjen)
         $avgIkpaKementerian = $helper->totalSummary('avg','nilai_akhir',IKPA::class, $s_y, $s_m);
 
-        
+
         $totalWlkpReported = PelaporanWlkpOnline::query()->when($selectedYear, fn($q) => $q->where('tahun', $selectedYear))->when($selectedMonth, fn($q) => $q->where('bulan', $selectedMonth))->sum('jumlah_perusahaan_melapor');
         $totalPerusahaanSusu = PerusahaanMenerapkanSusu::query()->when($selectedYear, fn($q) => $q->where('tahun', $selectedYear))->when($selectedMonth, fn($q) => $q->where('bulan', $selectedMonth))->sum('jumlah_perusahaan_susu');
         $totalLowonganPasker = JumlahLowonganPasker::query()->when($selectedYear, fn($q) => $q->where('tahun', $selectedYear))->when($selectedMonth, fn($q) => $q->where('bulan', $selectedMonth))->sum('jumlah_lowongan');
         $totalRegulasi = JumlahRegulasiBaru::query()->when($selectedYear, fn($q) => $q->where('tahun', $selectedYear))->when($selectedMonth, fn($q) => $q->where('bulan', $selectedMonth))->sum('jumlah_regulasi');
-       
+
         // $totalPenempatanKemenaker = JumlahPenempatanKemnaker::query()
         //     ->when($selectedYear, fn($q) => $q->where('tahun', $selectedYear))
         //     ->when($selectedMonth, fn($q) => $q->where('bulan', $selectedMonth))
@@ -191,18 +196,18 @@ class MainDashboardController extends Controller
         //     ->when($selectedYear, fn($q) => $q->where('tahun', $selectedYear))
         //     ->when($selectedMonth, fn($q) => $q->where('bulan', $selectedMonth))
         //     ->sum('jumlah');
-        
+
         // $totalLulusanBekerja = LulusanPolteknakerBekerja::query()
         //     ->when($selectedYear, fn($q) => $q->where('tahun', $selectedYear))
         //     ->when($selectedMonth, fn($q) => $q->where('bulan', $selectedMonth))
         //     ->sum('jumlah_lulusan_bekerja');
-        
+
         // $totalRekomendasiKebijakan = JumlahKajianRekomendasi::query()
         //     ->where('jenis_output', 2) // 2 untuk Rekomendasi
         //     ->when($selectedYear, fn($q) => $q->where('tahun', $selectedYear))
         //     ->when($selectedMonth, fn($q) => $q->where('bulan', $selectedMonth))
         //     ->sum('jumlah');
-            
+
         // $avgIkpaKementerian = IKPA::query()
         //     ->when($selectedYear, fn($q) => $q->where('tahun', $selectedYear))
         //     ->when($selectedMonth, fn($q) => $q->where('bulan', $selectedMonth))
@@ -211,7 +216,7 @@ class MainDashboardController extends Controller
         // --- Data untuk Chart Tren Utama Kementerian ---
         $chartData = [];
 
-        
+
         // Chart 1: Tren Penyelesaian Temuan BPK (Persentase Kumulatif)
         // $queryBpkChart = ProgressTemuanBpk::query()->where('tahun', $selectedYear);
         // $bpkTemuanBulanan = $this->getMonthlyTrendData(clone $queryBpkChart, 'bulan', 'temuan_administratif_kasus');
@@ -237,7 +242,7 @@ class MainDashboardController extends Controller
         //     'bulanan_tl' => $internalTlBulanan,
         //     'persentase_kumulatif' => $this->calculateCumulativePercentage($kumulatifTlInternal, $kumulatifTemuanInternal)
         // ];
-        
+
         // Chart 3: Tren Penempatan Tenaga Kerja (Binapenta)
         $queryPenempatan = JumlahPenempatanKemnaker::query()
         ->when($selectedYear, fn($q) => $q->where('tahun', $selectedYear))
@@ -260,7 +265,7 @@ class MainDashboardController extends Controller
             'bulanan' => $pesertaPelatihanBulanan,
             'kumulatif' => $this->calculateCumulative($pesertaPelatihanBulanan)
         ];
-        
+
         // Chart 5: Tren Lulusan Polteknaker Bekerja (Sekjen)
         $queryLulusanBekerja = LulusanPolteknakerBekerja::query()
          ->when($selectedYear, fn($q) => $q->where('tahun', $selectedYear))
@@ -301,7 +306,7 @@ class MainDashboardController extends Controller
             'bulanan' => $rekomendasiBulanan,
             'kumulatif' => $this->calculateCumulative($rekomendasiBulanan)
         ];
-        
+
         // Chart 7: Tren Rata-rata IKPA (Sekjen)
         $queryIkpa = Ikpa::query()
         ->when($selectedYear, fn($q) => $q->where('tahun', $selectedYear))
@@ -357,12 +362,12 @@ class MainDashboardController extends Controller
         // ];
         $distinctYearsQueries = [
             JumlahPenempatanKemnaker::select('tahun')->distinct(), JumlahKepesertaanPelatihan::select('tahun')->distinct(),
-            LulusanPolteknakerBekerja::select('tahun')->distinct(), 
+            LulusanPolteknakerBekerja::select('tahun')->distinct(),
             JumlahKajianRekomendasi::select('tahun')->where('judul_kajian_rekomendasi', 2)->distinct()  // 2: Rekomendasi,
             ,Ikpa::select('tahun')->distinct(),
         ];
-        
-        $availableYearsQuery = array_shift($distinctYearsQueries); 
+
+        $availableYearsQuery = array_shift($distinctYearsQueries);
         foreach ($distinctYearsQueries as $query) {
             if($query) $availableYearsQuery->union($query); // Pastikan query tidak null
         }
@@ -372,7 +377,7 @@ class MainDashboardController extends Controller
             $availableYears->push($currentYear);
             $availableYears = $availableYears->sortDesc()->values();
         }
-        
+
         $monthsForFilter = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
 
         if($selectedYear == $yearNow){
@@ -391,7 +396,7 @@ class MainDashboardController extends Controller
             'totalPesertaPelatihan', 'totalLulusanBekerja', 'totalRekomendasiKebijakan', 'avgIkpaKementerian',
             'availableYears', 'selectedYear', 'selectedMonth', 'totalPerusahaanSusu', 'totalWlkpReported', 'totalLowonganPasker', 'totalRegulasi', 'monthsForFilter'
         );
-        
+
         return view('dashboards.main', array_merge($viewData, ['chartData' => $chartData]));
     }
 
@@ -405,7 +410,7 @@ class MainDashboardController extends Controller
         }else{
             $data = array('month' => $monthsForFilter);
         }
-        
+
 
         return $data;
     }

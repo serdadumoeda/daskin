@@ -8,28 +8,25 @@
         {{-- Tahun --}}
         <div class="flex-1 w-full sm:w-auto">
             <label for="tahun" class="sr-only">Tahun</label>
-            <select name="tahun" id="tahun" class="form-input w-full px-3 py-2 border border-gray-300 rounded-md text-sm shadow-sm focus:border-primary focus:ring focus:ring-primary focus:ring-opacity-50">
-                @php
-                    $currentLoopYear = date('Y');
-                @endphp
-                @for ($yearOption = $currentLoopYear + 1; $yearOption >= $currentLoopYear - 4; $yearOption--)
+            <select name="tahun" id="tahun" class="form-input w-full px-3 py-2 border border-gray-300 rounded-md text-sm shadow-sm focus:border-primary focus:ring focus:ring-primary focus:ring-opacity-50 filter_dashboard_tahun">
+                @foreach ($availableYears as $yearOption)
                     <option value="{{ $yearOption }}" {{ $selectedYear == $yearOption ? 'selected' : '' }}>{{ $yearOption }}</option>
-                @endfor
+                @endforeach
             </select>
         </div>
 
         {{-- Bulan --}}
         <div class="flex-1 w-full sm:w-auto">
             <label for="bulan" class="sr-only">Bulan</label>
-            <select name="bulan" id="bulan" class="form-input w-full px-3 py-2 border border-gray-300 rounded-md text-sm shadow-sm focus:border-primary focus:ring focus:ring-primary focus:ring-opacity-50">
+            <select name="bulan" id="bulan" class="form-input w-full px-3 py-2 border border-gray-300 rounded-md text-sm shadow-sm focus:border-primary focus:ring focus:ring-primary focus:ring-opacity-50 filter_dashboard_bulan">
                 <option value="">Semua Bulan (Tahunan)</option>
                 {{-- Pastikan array ini ditulis dengan benar --}}
-                @foreach (['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'] as $monthKey => $monthName)
-                    <option value="{{ $monthKey + 1 }}" {{ $selectedMonth == ($monthKey + 1) ? 'selected' : '' }}>{{ $monthName }}</option>
+               @foreach ($monthsForFilter as $monthKey => $monthName)
+                    <option value="{{ $monthKey + 1 }}" {{ ($selectedMonth != null) && $selectedMonth == ($monthKey + 1) ? 'selected' : '' }}>{{ $monthName }}</option>
                 @endforeach
             </select>
         </div>
-        
+
         <div class="flex items-center gap-2 w-full sm:w-auto">
             <button type="submit" class="w-full sm:w-auto text-sm font-medium text-filter-btn-apply-text bg-filter-btn-apply-bg border border-filter-btn-apply-border hover:bg-blue-700 focus:ring-4 focus:outline-none focus:ring-blue-300 rounded-md px-4 py-2 transition-colors duration-200">
                 Terapkan
@@ -65,14 +62,14 @@
     {{-- Kartu Statistik Binapenta --}}
     {{-- Pastikan variabel total dan rute sesuai dengan yang ada di BinapentaDashboardController --}}
     {{-- <section class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-       
+
     </section> --}}
 
     {{-- Bagian Grafik --}}
     {{-- Pastikan ID chart dan variabel data chart sesuai dengan yang ada di BinapentaDashboardController --}}
     <div class="grid grid-cols-1 lg:grid-cols-1 gap-6 mb-6">
         {{-- <div class="bg-white p-6 rounded-xl shadow-md"> --}}
-        
+
     </section>
 
     {{-- Bagian Grafik --}}
@@ -133,14 +130,45 @@
         </div>
     </div>
 
-    
+
 @endsection
 
 @push('scripts')
 <script src="https://cdn.jsdelivr.net/npm/echarts@5.5.0/dist/echarts.min.js"></script>
 <script>
+    $(document).ready(function(){
+       $(".filter_dashboard_tahun").change(function(){
+        const csrfToken = $('meta[name="csrf-token"]').attr('content');
+         $.ajax({
+             headers: {
+                'X-CSRF-TOKEN': csrfToken
+            },
+            url : "{{ url('/') . '/dashboard/filter_bulan' }}",
+            data : {
+                tahun : $('.filter_dashboard_tahun').val()
+            },
+            type: 'POST',
+            success : function(param){
+                $('.filter_dashboard_bulan').html('');
+                $('.filter_dashboard_bulan').append($('<option>', {
+                        text: 'Semua Bulan (Tahunan)'
+                    }));
+                param.month.map(function(k,v){
+
+                    $('.filter_dashboard_bulan').append($('<option>', {
+                        value: parseInt(v + 1),
+                        text: k
+                    }));
+                })
+
+
+
+            }
+        })
+       })
+    })
     document.addEventListener("DOMContentLoaded", function () {
-        
+
         // Fungsi untuk membuat chart tren bulanan & kumulatif
         function createMultiSeriesChart(elementId, labels, seriesConfig) {
             const chartDom = document.getElementById(elementId);
@@ -148,7 +176,7 @@
             let existingChart = echarts.getInstanceByDom(chartDom);
             if (existingChart) { existingChart.dispose(); }
             const myChart = echarts.init(chartDom);
-            
+
             const series = seriesConfig.map(s => ({
                 name: s.name, type: s.type, yAxisIndex: s.yAxisIndex || 0, stack: s.stack || null,
                 smooth: s.type === 'line', data: s.data, itemStyle: { color: s.color }, lineStyle: { color: s.color }
@@ -218,7 +246,7 @@
                 }
             }
         }
-        
+
         // Fungsi render helper untuk pie chart
         function renderPieChart(chartId, dataKey, title) {
             const chartEl = document.getElementById(chartId);
@@ -237,13 +265,13 @@
 
         // 1. Render Chart Tren Penempatan oleh Kemnaker
         renderTrendChart('echart-binapenta-penempatan-trend', 'penempatan', 'Penempatan Kemnaker', '#3b82f6', '#1e40af');
-        
+
         // 2. Render Chart Tren Lowongan Kerja Pasker
         renderTrendChart('echart-binapenta-lowongan-pasker-trend', 'lowongan_pasker', 'Lowongan Pasker', '#10b981', '#059669');
 
         // 3. Render Chart Tren TKA Disetujui (RPTKA)
         renderTrendChart('echart-binapenta-tka-disetujui-trend', 'tka_disetujui', 'TKA Disetujui (RPTKA)', '#f59e0b', '#d97706');
-        
+
         // 4. Render Pie Chart (Opsional) - Penempatan berdasarkan Jenis Kelamin
         renderPieChart('echart-binapenta-penempatan-jk-pie', 'penempatan_jk', 'Penempatan berdasarkan Jenis Kelamin');
 
