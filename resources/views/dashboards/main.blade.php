@@ -136,7 +136,7 @@
                     </div>
                     <div class="stat-card-info">
                         <p class="stat-card-title">Rekomendasi Kebijakan</p>
-                        <p class="stat-card-value">{{ number_format($totalRekomendasiKebijakan ?? 0) }} </p> 
+                        <p class="stat-card-value">{{ number_format($totalKajian ?? 0) }} </p> 
                     </div>
                 </div>
             </a>
