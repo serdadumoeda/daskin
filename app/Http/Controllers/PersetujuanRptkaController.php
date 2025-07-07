@@ -14,7 +14,7 @@ use Illuminate\Validation\Rule;
 
 class PersetujuanRptkaController extends Controller
 {
-    private string $routeNamePrefix = 'binapenta.persetujuan-rptka.'; 
+    private string $routeNamePrefix = 'binapenta.persetujuan-rptka.';
 
     public function getRouteNamePrefix(): string
     {
@@ -26,9 +26,6 @@ class PersetujuanRptkaController extends Controller
         return [
             'jenisKelaminOptions' => PersetujuanRptka::JENIS_KELAMIN_OPTIONS,
             'jabatanOptions' => PersetujuanRptka::JABATAN_OPTIONS,
-            // Hapus lapanganUsahaKbliOptions
-            // 'lapanganUsahaKbliOptions' => PersetujuanRptka::LAPANGAN_USAHA_KBLI_OPTIONS,
-            'statusPengajuanOptions' => PersetujuanRptka::STATUS_PENGAJUAN_OPTIONS,
         ];
     }
 
@@ -64,13 +61,13 @@ class PersetujuanRptkaController extends Controller
 
 
         $persetujuanRptkas = $query->paginate(10)->appends($request->except('page'));
-        
+
         $availableYears = PersetujuanRptka::select('tahun')->distinct()->orderBy('tahun', 'desc')->pluck('tahun');
         if ($availableYears->isEmpty() && !$availableYears->contains(date('Y'))) {
             $availableYears->push(date('Y'));
             $availableYears = $availableYears->sortDesc();
         }
-        
+
         $options = $this->getOptions(); // lapanganUsahaKbliOptions tidak ada lagi
         $routeNamePrefix = $this->routeNamePrefix;
 
@@ -101,23 +98,19 @@ class PersetujuanRptkaController extends Controller
             'jenis_kelamin' => ['required', 'integer', Rule::in(array_keys($options['jenisKelaminOptions']))],
             'negara_asal' => 'required|string|max:100',
             'jabatan' => ['required', 'integer', Rule::in(array_keys($options['jabatanOptions']))],
-            // Validasi lapangan_usaha_kbli sebagai string
-            'lapangan_usaha_kbli' => 'required|string|max:255', 
             'provinsi_penempatan' => 'required|string|max:100',
-            'status_pengajuan' => ['required', 'integer', Rule::in(array_keys($options['statusPengajuanOptions']))],
-            'jumlah' => 'required|integer|min:0',
         ]);
 
         if ($validator->fails()) {
             return redirect()->route($this->routeNamePrefix . 'create')
-                        ->withErrors($validator)
-                        ->withInput();
+                ->withErrors($validator)
+                ->withInput();
         }
-        
+
         PersetujuanRptka::create($validator->validated());
 
         return redirect()->route($this->routeNamePrefix . 'index')
-                         ->with('success', 'Data Persetujuan RPTKA berhasil ditambahkan.');
+            ->with('success', 'Data Persetujuan RPTKA berhasil ditambahkan.');
     }
 
     public function show(PersetujuanRptka $persetujuanRptka)
@@ -142,23 +135,19 @@ class PersetujuanRptkaController extends Controller
             'jenis_kelamin' => ['required', 'integer', Rule::in(array_keys($options['jenisKelaminOptions']))],
             'negara_asal' => 'required|string|max:100',
             'jabatan' => ['required', 'integer', Rule::in(array_keys($options['jabatanOptions']))],
-            // Validasi lapangan_usaha_kbli sebagai string
-            'lapangan_usaha_kbli' => 'required|string|max:255',
             'provinsi_penempatan' => 'required|string|max:100',
-            'status_pengajuan' => ['required', 'integer', Rule::in(array_keys($options['statusPengajuanOptions']))],
-            'jumlah' => 'required|integer|min:0',
         ]);
 
         if ($validator->fails()) {
             return redirect()->route($this->routeNamePrefix . 'edit', $persetujuanRptka->id)
-                        ->withErrors($validator)
-                        ->withInput();
+                ->withErrors($validator)
+                ->withInput();
         }
 
         $persetujuanRptka->update($validator->validated());
 
         return redirect()->route($this->routeNamePrefix . 'index')
-                         ->with('success', 'Data Persetujuan RPTKA berhasil diperbarui.');
+            ->with('success', 'Data Persetujuan RPTKA berhasil diperbarui.');
     }
 
     // ... (destroy dan importExcel tetap sama, pastikan import class disesuaikan) ...
@@ -167,11 +156,11 @@ class PersetujuanRptkaController extends Controller
         try {
             $persetujuanRptka->delete();
             return redirect()->route($this->routeNamePrefix . 'index')
-                             ->with('success', 'Data Persetujuan RPTKA berhasil dihapus.');
+                ->with('success', 'Data Persetujuan RPTKA berhasil dihapus.');
         } catch (Exception $e) {
             Log::error("Error deleting PersetujuanRptka: {$e->getMessage()}");
             return redirect()->route($this->routeNamePrefix . 'index')
-                             ->with('error', 'Gagal menghapus data.');
+                ->with('error', 'Gagal menghapus data.');
         }
     }
 
@@ -182,34 +171,36 @@ class PersetujuanRptkaController extends Controller
         ]);
 
         if ($validator->fails()) {
-            return redirect()->route($this->routeNamePrefix . 'index') 
-                        ->withErrors($validator)
-                        ->with('error', 'Gagal mengimpor data. Pastikan file valid.');
+            return redirect()->route($this->routeNamePrefix . 'index')
+                ->withErrors($validator)
+                ->with('error', 'Gagal mengimpor data. Pastikan file valid.');
         }
 
         $file = $request->file('excel_file');
+        $content = Excel::toArray(null, $file)[0][0];
 
         try {
             Excel::import(new PersetujuanRptkaImport, $file); // Pastikan PersetujuanRptkaImport disesuaikan
             return redirect()->route($this->routeNamePrefix . 'index')
-                             ->with('success', 'Data Persetujuan RPTKA berhasil diimpor dari Excel.');
+                ->with('success', 'Data Persetujuan RPTKA berhasil diimpor dari Excel.');
         } catch (\Maatwebsite\Excel\Validators\ValidationException $e) {
-             $failures = $e->failures();
-             $errorMessages = [];
-             foreach ($failures as $failure) {
-                 $errorMessages[] = "Baris {$failure->row()}: " . implode(", ", $failure->errors()) . " (Nilai yang diberikan: " . implode(", ", array_values($failure->values())) . ")";
-             }
-             return redirect()->route($this->routeNamePrefix . 'index')
-                              ->with('error', 'Gagal mengimpor data karena validasi gagal.')
-                              ->with('import_errors', $errorMessages);
+            $failures = $e->failures();
+            $errorMessages = [];
+            foreach ($failures as $failure) {
+                $errorMessages[] = "Baris {$failure->row()}: " . implode(", ", $failure->errors()) . " (Nilai yang diberikan: " . implode(", ", array_values($failure->values())) . ")";
+            }
+            return redirect()->route($this->routeNamePrefix . 'index')
+                ->with('error', 'Gagal mengimpor data karena validasi gagal.')
+                ->with('import_errors', $errorMessages);
         } catch (Exception $e) {
             Log::error("Error importing Persetujuan RPTKA Excel: {$e->getMessage()}");
             return redirect()->route($this->routeNamePrefix . 'index')
-                             ->with('error', 'Terjadi kesalahan saat mengimpor data: ' . $e->getMessage());
+                ->with('error', 'Terjadi kesalahan saat mengimpor data: ' . $e->getMessage());
         }
     }
 
-    public function downloadTemplate(Request $request) {
+    public function downloadTemplate(Request $request)
+    {
         $filePath = 'template_import_rptka.xlsx';
         if (Storage::disk('public')->exists($filePath)) {
             return Storage::disk('public')->download($filePath);
