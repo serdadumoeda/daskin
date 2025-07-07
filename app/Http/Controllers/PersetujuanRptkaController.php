@@ -37,21 +37,26 @@ class PersetujuanRptkaController extends Controller
         if ($request->filled('jabatan_filter')) {
             $query->where('jabatan', $request->jabatan_filter);
         }
-        // Filter untuk lapangan_usaha_kbli sekarang menggunakan like
-        if ($request->filled('lapangan_usaha_kbli_filter')) {
-            $query->where('lapangan_usaha_kbli', 'like', '%' . $request->lapangan_usaha_kbli_filter . '%');
+        if ($request->filled('tahun_filter')) {
+            $query->where('tahun', $request->tahun_filter);
+        }
+        if ($request->filled('bulan_filter')) {
+            $query->where('bulan', $request->bulan_filter);
+        }
+        if ($request->filled('jenis_kelamin_filter')) {
+            $query->where('jenis_kelamin', $request->jenis_kelamin_filter);
         }
         if ($request->filled('provinsi_penempatan_filter')) {
-            $query->where('provinsi_penempatan', 'like', '%' . $request->provinsi_penempatan_filter . '%');
+            $query->whereRaw('provinsi_penempatan ilike ?', ['%' . $request->provinsi_penempatan_filter . '%']);
         }
-        if ($request->filled('status_pengajuan_filter')) {
-            $query->where('status_pengajuan', $request->status_pengajuan_filter);
+        if ($request->filled('negara_asal_filter')) {
+            $query->whereRaw('negara_asal ilike ?', ['%' . $request->negara_asal_filter . '%']);
         }
 
         // ... (sorting tetap sama) ...
         $sortBy = $request->input('sort_by', 'tahun');
         $sortDirection = $request->input('sort_direction', 'desc');
-        $sortableColumns = ['tahun', 'bulan', 'jenis_kelamin', 'negara_asal', 'jabatan', 'lapangan_usaha_kbli', 'provinsi_penempatan', 'status_pengajuan', 'jumlah'];
+        $sortableColumns = ['tahun', 'bulan', 'jenis_kelamin', 'negara_asal', 'jabatan', 'provinsi_penempatan',];
 
         if (in_array($sortBy, $sortableColumns) && in_array(strtolower($sortDirection), ['asc', 'desc'])) {
             $query->orderBy($sortBy, $sortDirection);
