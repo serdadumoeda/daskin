@@ -146,8 +146,8 @@
         <div class="bg-white p-5 rounded-lg shadow">
             <a href="{{ route('binapenta.jumlah-lowongan-pasker.index') }}" class="stat-card-link-wrapper-include">
                 <div class="stat-card">
-                    <div class="stat-card-icon-wrapper bg-green-100 mr-4">
-                        <i class="ri-briefcase-4-line text-green-500 text-2xl"></i>
+                    <div class="stat-card-icon-wrapper bg-orange-100 mr-4">
+                        <i class="ri-briefcase-4-line text-orange-500 text-2xl"></i>
                     </div>
                     <div class="stat-card-info">
                         <p class="stat-card-title">Jumlah Lowongan Kerja</p>
@@ -357,13 +357,13 @@
         }
 
         // Render Charts
-        renderMainChart('main-chart-penempatan-kemnaker', 'penempatan_kemnaker', 'Penempatan', '#8b5cf6', '#6d28d9');
-        renderMainChart('main-chart-peserta-pelatihan', 'peserta_pelatihan', 'Peserta Pelatihan', '#f59e0b', '#d97706');
+        renderMainChart('main-chart-penempatan-kemnaker', 'penempatan_kemnaker', 'Penempatan', '#8b5cf6', '#10b981');
+        renderMainChart('main-chart-peserta-pelatihan', 'peserta_pelatihan', 'Peserta Pelatihan', '#FACC15', '#FB923C');
         renderMainChart('main-chart-rekomendasi-kebijakan', 'rekomendasi_kebijakan', 'Rekomendasi Kebijakan', '#ec4899', '#be185d');
         renderSusuMainChart('echart-phi-susu-trend', 'susu', 'Perusahaan Terapkan SUSU', '#3b82f6', '#ef4444');
         renderWLKPChart('echart-binwasnaker-wlkp-trend', 'wlkp', 'Perusahaan Melapor WLKP', '#3b82f6', '#10b981', 'Test', 'Kumulatif Perusahaan');
-        renderRegulasiChart('echart-sekjen-regulasi-trend', 'regulasi', 'Regulasi Baru', '#10b981', '#059669');
-        renderLoker('echart-binapenta-lowongan-pasker-trend', 'lowongan_pasker', 'Lowongan Pasker', '#10b981', '#059669');
+        renderRegulasiChart('echart-sekjen-regulasi-trend', 'regulasi', 'Regulasi Baru', '#10b981', '#3b82f6');
+        renderLoker('echart-binapenta-lowongan-pasker-trend', 'lowongan_pasker', 'Lowongan Pasker', '#FDBA74', '#b91c1c');
 
     });
 </script>

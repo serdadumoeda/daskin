@@ -102,8 +102,8 @@
         <div class="bg-white p-6 rounded-xl shadow-md">
             <a href="{{ route('sekretariat-jenderal.jumlah-penanganan-kasus.index') }}">
                 <div class="stat-card">
-                     <div class="stat-card-icon-wrapper bg-purple-100 mr-4">
-                        <i class="ri-scales-2-line text-purple-500 text-2xl"></i>
+                     <div class="stat-card-icon-wrapper bg-red-100 mr-4">
+                        <i class="ri-scales-2-line text-red-500 text-2xl"></i>
                     </div>
                     <div class="stat-card-info">
                         <p class="stat-card-title">Perkara</p>
@@ -139,8 +139,8 @@
         <div class="bg-white p-6 rounded-xl shadow-md">
             <a href="{{ route('sekretariat-jenderal.persentase-kehadiran.index') }}">
                 <div class="stat-card">
-                    <div class="stat-card-icon-wrapper bg-yellow-100 mr-4">
-                        <i class="ri-user-follow-line text-yellow-500 text-2xl"></i>
+                    <div class="stat-card-icon-wrapper bg-pink-100 mr-4">
+                        <i class="ri-user-follow-line text-pink-500 text-2xl"></i>
                     </div>
                     <div class="stat-card-info">
                         <p class="stat-card-title">Kehadiran</p>
@@ -156,8 +156,8 @@
         <div class="bg-white p-6 rounded-xl shadow-md">
             <a href="{{ route('sekretariat-jenderal.monev-monitoring-media.index') }}">
                 <div class="stat-card">
-                     <div class="stat-card-icon-wrapper bg-teal-100 mr-4">
-                        <i class="ri-rss-line text-teal-500 text-2xl"></i>
+                     <div class="stat-card-icon-wrapper bg-purple-100 mr-4">
+                        <i class="ri-rss-line text-purple-500 text-2xl"></i>
                     </div>
                     <div class="stat-card-info">
                         <p class="stat-card-title">Monitoring Media</p>
@@ -176,8 +176,8 @@
         <div class="bg-white p-6 rounded-xl shadow-md">
             <a href="{{ route('sekretariat-jenderal.lulusan-polteknaker-bekerja.index') }}">
                 <div class="stat-card">
-                     <div class="stat-card-icon-wrapper bg-indigo-100 mr-4">
-                        <i class="ri-user-star-line text-indigo-500 text-2xl"></i>
+                     <div class="stat-card-icon-wrapper bg-green-100 mr-4">
+                        <i class="ri-user-star-line text-green-500 text-2xl"></i>
                     </div>
                     <div class="stat-card-info">
                         <p class="stat-card-title">Polteknaker Bekerja</p>
@@ -193,8 +193,8 @@
         <div class="bg-white p-6 rounded-xl shadow-md">
             <a href="{{ route('sekretariat-jenderal.sdm-mengikuti-pelatihan.index') }}">
                 <div class="stat-card">
-                     <div class="stat-card-icon-wrapper bg-pink-100 mr-4">
-                        <i class="ri-team-line text-pink-500 text-2xl"></i>
+                     <div class="stat-card-icon-wrapper bg-blue-100 mr-4">
+                        <i class="ri-team-line text-blue-500 text-2xl"></i>
                     </div>
                     <div class="stat-card-info">
                         <p class="stat-card-title">Pelatihan Kemnaker</p>
@@ -330,15 +330,15 @@
         }
 
         // Render semua chart tren
-        renderTrendChart('echart-sekjen-ikpa-trend', 'ikpa', 'IKPA', '#8b5cf6', '#6d28d9', 'Nilai Rata-rata'); // IKPA mungkin perlu nama sumbu Y berbeda
-        renderTrendChart('echart-sekjen-mou-trend', 'mou', 'MOU Baru', '#3b82f6', '#1e40af');
-        renderTrendChart('echart-sekjen-regulasi-trend', 'regulasi', 'Regulasi Baru', '#10b981', '#059669');
-        renderTrendChart('echart-sekjen-penanganan-kasus-trend', 'penanganan_kasus', 'Penanganan Kasus', '#ef4444', '#b91c1c');
-        renderTrendChart('echart-sekjen-penyelesaian-bmn-trend', 'penyelesaian_bmn', 'Penyelesaian BMN (Kuantitas)', '#f59e0b', '#d97706');
-        renderTrendChart('echart-sekjen-kehadiran-wfo-trend', 'kehadiran_wfo', 'Kehadiran WFO', '#ec4899', '#be185d');
-        renderTrendChart('echart-sekjen-monev-media-trend', 'monev_media', 'Berita Monev Media', '#6366f1', '#4338ca');
-        renderTrendChart('echart-sekjen-lulusan-bekerja-trend', 'lulusan_bekerja', 'Lulusan Polteknaker Bekerja', '#22c55e', '#15803d');
-        renderTrendChart('echart-sekjen-sdm-pelatihan-trend', 'sdm_pelatihan', 'SDM Mengikuti Pelatihan', '#06b6d4', '#0e7490');
+        renderTrendChart('echart-sekjen-ikpa-trend', 'ikpa', 'IKPA', '#5EEAD4', '#d97706', 'Nilai Rata-rata'); // IKPA mungkin perlu nama sumbu Y berbeda
+        renderTrendChart('echart-sekjen-mou-trend', 'mou', 'MOU Baru', '#3b82f6', '#059669');
+        renderTrendChart('echart-sekjen-regulasi-trend', 'regulasi', 'Regulasi Baru', '#10b981', '#1e40af');
+        renderTrendChart('echart-sekjen-penanganan-kasus-trend', 'penanganan_kasus', 'Penanganan Kasus', '#ef4444', '#FCD34D');
+        renderTrendChart('echart-sekjen-penyelesaian-bmn-trend', 'penyelesaian_bmn', 'Penyelesaian BMN (Kuantitas)', '#f59e0b', '#b91c1c');
+        renderTrendChart('echart-sekjen-kehadiran-wfo-trend', 'kehadiran_wfo', 'Kehadiran WFO', '#ec4899', '#4338ca');
+        renderTrendChart('echart-sekjen-monev-media-trend', 'monev_media', 'Berita Monev Media', '#6366f1', '#be185d');
+        renderTrendChart('echart-sekjen-lulusan-bekerja-trend', 'lulusan_bekerja', 'Lulusan Polteknaker Bekerja', '#22c55e', '#0e7490');
+        renderTrendChart('echart-sekjen-sdm-pelatihan-trend', 'sdm_pelatihan', 'SDM Mengikuti Pelatihan', '#06b6d4', '#15803d');
 
     });
 </script>

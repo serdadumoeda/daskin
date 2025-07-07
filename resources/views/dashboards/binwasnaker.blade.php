@@ -258,8 +258,8 @@
         if (saChartEl) { // Pastikan elemen HTML ada
             if (chartData.sa && chartData.sa.labels && Array.isArray(chartData.sa.bulanan) && Array.isArray(chartData.sa.kumulatif)) {
                  createMultiSeriesChart('echart-binwasnaker-sa-trend', chartData.sa.labels, [
-                    { name: 'Self Assessment Norma (Bulanan)', type: 'bar', yAxisIndex: 0, data: chartData.sa.bulanan, color: '#f59e0b' },
-                    { name: 'Kumulatif Self Assessment', type: 'line', yAxisIndex: 1, data: chartData.sa.kumulatif, color: '#8b5cf6' }
+                    { name: 'Self Assessment Norma (Bulanan)', type: 'bar', yAxisIndex: 0, data: chartData.sa.bulanan, color: '#FDE047' },
+                    { name: 'Kumulatif Self Assessment', type: 'line', yAxisIndex: 1, data: chartData.sa.kumulatif, color: '#F97316' }
                 ]);
             } else {
                 console.warn('Data untuk chart Self Assessment (SA) tidak lengkap atau tidak tersedia. Data diterima:', chartData.sa);

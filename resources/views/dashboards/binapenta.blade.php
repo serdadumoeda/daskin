@@ -264,13 +264,13 @@
         }
 
         // 1. Render Chart Tren Penempatan oleh Kemnaker
-        renderTrendChart('echart-binapenta-penempatan-trend', 'penempatan', 'Penempatan Kemnaker', '#3b82f6', '#1e40af');
+        renderTrendChart('echart-binapenta-penempatan-trend', 'penempatan', 'Penempatan Kemnaker', '#3b82f6', '#d97706');
 
         // 2. Render Chart Tren Lowongan Kerja Pasker
-        renderTrendChart('echart-binapenta-lowongan-pasker-trend', 'lowongan_pasker', 'Lowongan Pasker', '#10b981', '#059669');
+        renderTrendChart('echart-binapenta-lowongan-pasker-trend', 'lowongan_pasker', 'Lowongan Pasker', '#10b981', '#1e40af');
 
         // 3. Render Chart Tren TKA Disetujui (RPTKA)
-        renderTrendChart('echart-binapenta-tka-disetujui-trend', 'tka_disetujui', 'TKA Disetujui (RPTKA)', '#f59e0b', '#d97706');
+        renderTrendChart('echart-binapenta-tka-disetujui-trend', 'tka_disetujui', 'TKA Disetujui (RPTKA)', '#f59e0b', '#059669');
 
         // 4. Render Pie Chart (Opsional) - Penempatan berdasarkan Jenis Kelamin
         renderPieChart('echart-binapenta-penempatan-jk-pie', 'penempatan_jk', 'Penempatan berdasarkan Jenis Kelamin');

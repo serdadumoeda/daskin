@@ -101,8 +101,8 @@
                 {{-- Kartu Jumlah Sertifikasi Kompetensi --}}
                 <a href="{{ route('binalavotas.jumlah-sertifikasi-kompetensi.index') }}" class="stat-card-link-wrapper">
                     <div class="stat-card">
-                        <div class="stat-card-icon-wrapper bg-green-100 mr-4">
-                            <i class="ri-shield-star-line text-green-500 text-2xl"></i>
+                        <div class="stat-card-icon-wrapper bg-orange-100 mr-4">
+                            <i class="ri-shield-star-line text-orange-500 text-2xl"></i>
                         </div>
                         <div class="stat-card-info">
                             <p class="stat-card-title">Sertifikasi</p>
@@ -263,13 +263,13 @@
         }
 
         // 1. Render Chart Tren Peserta Pelatihan
-        renderTrendChart('echart-binalavotas-peserta-pelatihan-trend', 'peserta_pelatihan', 'Peserta Pelatihan', '#3b82f6', '#1e40af');
+        renderTrendChart('echart-binalavotas-peserta-pelatihan-trend', 'peserta_pelatihan', 'Peserta Pelatihan', '#3b82f6', '#d97706');
 
         // 2. Render Chart Tren Lulus Pelatihan
-        renderTrendChart('echart-binalavotas-lulus-pelatihan-trend', 'lulus_pelatihan', 'Lulus Pelatihan', '#10b981', '#059669');
+        renderTrendChart('echart-binalavotas-lulus-pelatihan-trend', 'lulus_pelatihan', 'Lulus Pelatihan', '#D8B4FE', '#1e40af');
 
         // 3. Render Chart Tren Sertifikasi Kompetensi
-        renderTrendChart('echart-binalavotas-sertifikasi-trend', 'sertifikasi', 'Sertifikasi Kompetensi', '#f59e0b', '#d97706');
+        renderTrendChart('echart-binalavotas-sertifikasi-trend', 'sertifikasi', 'Sertifikasi Kompetensi', '#f59e0b', '#A855F7');
 
         // 4. Render Pie Charts (Opsional)
         renderPieChart('echart-binalavotas-peserta-penyelenggara-pie', 'peserta_penyelenggara', 'Peserta by Penyelenggara');
