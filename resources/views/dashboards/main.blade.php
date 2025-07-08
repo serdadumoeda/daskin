@@ -163,39 +163,37 @@
 
 @push('scripts')
 <script src="https://cdn.jsdelivr.net/npm/echarts@5.5.0/dist/echarts.min.js"></script>
-<script>
 
+<script>
     $(document).ready(function(){
-       $(".filter_dashboard_tahun").change(function(){
-        const csrfToken = $('meta[name="csrf-token"]').attr('content');
-         $.ajax({
-             headers: {
-                'X-CSRF-TOKEN': csrfToken
-            },
-            url : "{{ url('/') . '/dashboard/filter_bulan' }}",
-            data : {
-                tahun : $('.filter_dashboard_tahun').val()
-            },
-            type: 'POST',
-            success : function(param){
-                $('.filter_dashboard_bulan').html('');
-                $('.filter_dashboard_bulan').append($('<option>', {
-                        text: 'Semua Bulan (Tahunan)'
-                    }));
-                param.month.map(function(k,v){
-                    
+        $(".filter_dashboard_tahun").change(function(){
+            const csrfToken = $('meta[name="csrf-token"]').attr('content');
+            $.ajax({
+                headers: {
+                    'X-CSRF-TOKEN': csrfToken
+                },
+                url : "{{ url('/') . '/dashboard/filter_bulan' }}",
+                data : {
+                    tahun : $('.filter_dashboard_tahun').val()
+                },
+                type: 'POST',
+                success : function(param){
+                    $('.filter_dashboard_bulan').html('');
                     $('.filter_dashboard_bulan').append($('<option>', {
-                        value: parseInt(v + 1),
-                        text: k
-                    }));
-                })
-                
-                
-                
-            }
+                            text: 'Semua Bulan (Tahunan)'
+                        }));
+                    param.month.map(function(k,v){
+                        
+                        $('.filter_dashboard_bulan').append($('<option>', {
+                            value: parseInt(v + 1),
+                            text: k
+                        }));
+                    })
+                }
+            })
         })
-       })
     })
+    
     document.addEventListener("DOMContentLoaded", function () {
         // Fungsi untuk membuat chart dengan banyak seri (batang/garis)
         function createMainMultiSeriesChart(elementId, labels, seriesConfig, yAxisNames = ['Jumlah', 'Persentase (%)']) {
@@ -222,6 +220,33 @@
 
                     { type: 'value', name: 'Jumlah', min: 0, position: 'left', axisLabel: { formatter: '{value}' } },
                     { type: 'value', name: 'Kumulatif', min: 0, max: yAxisNames[1].includes('%') ? 100 : undefined, position: 'right', splitLine: { show: false }, axisLabel: { formatter: yAxisNames[1].includes('%') ? '{value}%' : '{value}' } }
+                ],
+                series: series
+            };
+            myChart.setOption(option);
+            window.addEventListener('resize', () => myChart.resize());
+        }
+
+        function createMultiSeriesChart(elementId, labels, seriesConfig) {
+            const chartDom = document.getElementById(elementId);
+            if (!chartDom) { return; }
+            let existingChart = echarts.getInstanceByDom(chartDom);
+            if (existingChart) { existingChart.dispose(); }
+            const myChart = echarts.init(chartDom);
+
+            const series = seriesConfig.map(s => ({
+                name: s.name, type: s.type, yAxisIndex: s.yAxisIndex || 0, stack: s.stack || null,
+                smooth: s.type === 'line', data: s.data, itemStyle: { color: s.color }, lineStyle: { color: s.color }
+            }));
+            const legendData = series.map(s => s.name);
+            const option = {
+                tooltip: { trigger: 'axis', axisPointer: { type: 'cross' } },
+                legend: { data: legendData, bottom: 0, type: 'scroll' },
+                grid: { left: '3%', right: '4%', bottom: '15%', containLabel: true },
+                xAxis: [{ type: 'category', data: labels, axisPointer: { type: 'shadow' } }],
+                yAxis: [
+                    { type: 'value', name: 'Jumlah', min: 0, position: 'left', axisLabel: { formatter: '{value}' } },
+                    { type: 'value', name: 'Kumulatif', min: 0, position: 'right', splitLine: { show: false }, axisLabel: { formatter: '{value}' } }
                 ],
                 series: series
             };
@@ -335,14 +360,14 @@
             }
         }
 
-        // Fungsi render Loker 
+        // Fungsi render Loker
         function renderLoker(chartId, dataKey, seriesName, barColor, lineColor) {
             const chartEl = document.getElementById(chartId);
             if (chartEl) {
                 if (chartData[dataKey] && chartData[dataKey].labels && Array.isArray(chartData[dataKey].bulanan) && Array.isArray(chartData[dataKey].kumulatif)) {
                     const isDataEffectivelyEmpty = chartData[dataKey].bulanan.every(val => val === 0);
                     if (chartData[dataKey].labels.length > 0 && !isDataEffectivelyEmpty) {
-                        createMainMultiSeriesChart(chartId, chartData[dataKey].labels, [
+                        createMultiSeriesChart(chartId, chartData[dataKey].labels, [
                             { name: `${seriesName} (Bulanan)`, type: 'bar', yAxisIndex: 0, data: chartData[dataKey].bulanan, color: barColor },
                             { name: `Kumulatif ${seriesName}`, type: 'line', yAxisIndex: 1, data: chartData[dataKey].kumulatif, color: lineColor }
                         ]);
@@ -363,8 +388,9 @@
         renderSusuMainChart('echart-phi-susu-trend', 'susu', 'Perusahaan Terapkan SUSU', '#3b82f6', '#ef4444');
         renderWLKPChart('echart-binwasnaker-wlkp-trend', 'wlkp', 'Perusahaan Melapor WLKP', '#3b82f6', '#10b981', 'Test', 'Kumulatif Perusahaan');
         renderRegulasiChart('echart-sekjen-regulasi-trend', 'regulasi', 'Regulasi Baru', '#10b981', '#3b82f6');
-        renderLoker('echart-binapenta-lowongan-pasker-trend', 'lowongan_pasker', 'Lowongan Pasker', '#FDBA74', '#b91c1c');
+        renderLoker('echart-binapenta-lowongan-pasker-trend', 'lowongan_pasker', 'Lowongan Pasker', '#FDBA74', '#F97316');
 
     });
+
 </script>
 @endpush
