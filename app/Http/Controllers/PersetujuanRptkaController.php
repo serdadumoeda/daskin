@@ -206,7 +206,7 @@ class PersetujuanRptkaController extends Controller
 
     public function downloadTemplate(Request $request)
     {
-        $filePath = 'template_import_rptka.xlsx';
+        $filePath = 'template_import_persetujuan_rptka.xlsx';
         if (Storage::disk('public')->exists($filePath)) {
             return Storage::disk('public')->download($filePath);
         }
