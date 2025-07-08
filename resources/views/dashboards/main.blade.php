@@ -18,7 +18,7 @@
             <select name="bulan" id="bulan" class="form-input w-full px-3 py-2 border border-gray-300 rounded-md text-sm shadow-sm focus:border-primary focus:ring focus:ring-primary focus:ring-opacity-50 filter_dashboard_bulan">
                 <option value="">Semua Bulan (Tahunan)</option>
                 @foreach ($monthsForFilter as $monthKey => $monthName)
-                    <option value="{{ $monthKey + 1 }}" {{ $selectedMonth == ($monthKey + 1) ? 'selected' : '' }}>{{ $monthName }}</option>
+                    <option value="{{ $monthKey + 1 }}" {{ ($selectedMonth != null) && $selectedMonth == ($monthKey + 1) ? 'selected' : '' }}>{{ $monthName }}</option>
                 @endforeach
             </select>
         </div>
@@ -136,7 +136,7 @@
                     </div>
                     <div class="stat-card-info">
                         <p class="stat-card-title">Rekomendasi Kebijakan</p>
-                        <p class="stat-card-value">{{ number_format($totalRekomendasiKebijakan ?? 0) }} </p> 
+                        <p class="stat-card-value">{{ number_format($totalKajian ?? 0) }} </p> 
                     </div>
                 </div>
             </a>
@@ -146,8 +146,8 @@
         <div class="bg-white p-5 rounded-lg shadow">
             <a href="{{ route('binapenta.jumlah-lowongan-pasker.index') }}" class="stat-card-link-wrapper-include">
                 <div class="stat-card">
-                    <div class="stat-card-icon-wrapper bg-green-100 mr-4">
-                        <i class="ri-briefcase-4-line text-green-500 text-2xl"></i>
+                    <div class="stat-card-icon-wrapper bg-orange-100 mr-4">
+                        <i class="ri-briefcase-4-line text-orange-500 text-2xl"></i>
                     </div>
                     <div class="stat-card-info">
                         <p class="stat-card-title">Jumlah Lowongan Kerja</p>
@@ -163,8 +163,8 @@
 
 @push('scripts')
 <script src="https://cdn.jsdelivr.net/npm/echarts@5.5.0/dist/echarts.min.js"></script>
-<script>
 
+<script>
     $(document).ready(function(){
         $(".filter_dashboard_tahun").change(function(){
             const csrfToken = $('meta[name="csrf-token"]').attr('content');
@@ -178,21 +178,22 @@
                 },
                 type: 'POST',
                 success : function(param){
-                    console.log(param);
                     $('.filter_dashboard_bulan').html('');
                     $('.filter_dashboard_bulan').append($('<option>', {
                             text: 'Semua Bulan (Tahunan)'
                         }));
                     param.month.map(function(k,v){
+                        
                         $('.filter_dashboard_bulan').append($('<option>', {
-                            value: k,
+                            value: parseInt(v + 1),
                             text: k
                         }));
                     })
                 }
             })
-       })
+        })
     })
+    
     document.addEventListener("DOMContentLoaded", function () {
         // Fungsi untuk membuat chart dengan banyak seri (batang/garis)
         function createMainMultiSeriesChart(elementId, labels, seriesConfig, yAxisNames = ['Jumlah', 'Persentase (%)']) {
@@ -219,6 +220,33 @@
 
                     { type: 'value', name: 'Jumlah', min: 0, position: 'left', axisLabel: { formatter: '{value}' } },
                     { type: 'value', name: 'Kumulatif', min: 0, max: yAxisNames[1].includes('%') ? 100 : undefined, position: 'right', splitLine: { show: false }, axisLabel: { formatter: yAxisNames[1].includes('%') ? '{value}%' : '{value}' } }
+                ],
+                series: series
+            };
+            myChart.setOption(option);
+            window.addEventListener('resize', () => myChart.resize());
+        }
+
+        function createMultiSeriesChart(elementId, labels, seriesConfig) {
+            const chartDom = document.getElementById(elementId);
+            if (!chartDom) { return; }
+            let existingChart = echarts.getInstanceByDom(chartDom);
+            if (existingChart) { existingChart.dispose(); }
+            const myChart = echarts.init(chartDom);
+
+            const series = seriesConfig.map(s => ({
+                name: s.name, type: s.type, yAxisIndex: s.yAxisIndex || 0, stack: s.stack || null,
+                smooth: s.type === 'line', data: s.data, itemStyle: { color: s.color }, lineStyle: { color: s.color }
+            }));
+            const legendData = series.map(s => s.name);
+            const option = {
+                tooltip: { trigger: 'axis', axisPointer: { type: 'cross' } },
+                legend: { data: legendData, bottom: 0, type: 'scroll' },
+                grid: { left: '3%', right: '4%', bottom: '15%', containLabel: true },
+                xAxis: [{ type: 'category', data: labels, axisPointer: { type: 'shadow' } }],
+                yAxis: [
+                    { type: 'value', name: 'Jumlah', min: 0, position: 'left', axisLabel: { formatter: '{value}' } },
+                    { type: 'value', name: 'Kumulatif', min: 0, position: 'right', splitLine: { show: false }, axisLabel: { formatter: '{value}' } }
                 ],
                 series: series
             };
@@ -332,14 +360,14 @@
             }
         }
 
-        // Fungsi render Loker 
+        // Fungsi render Loker
         function renderLoker(chartId, dataKey, seriesName, barColor, lineColor) {
             const chartEl = document.getElementById(chartId);
             if (chartEl) {
                 if (chartData[dataKey] && chartData[dataKey].labels && Array.isArray(chartData[dataKey].bulanan) && Array.isArray(chartData[dataKey].kumulatif)) {
                     const isDataEffectivelyEmpty = chartData[dataKey].bulanan.every(val => val === 0);
                     if (chartData[dataKey].labels.length > 0 && !isDataEffectivelyEmpty) {
-                        createMainMultiSeriesChart(chartId, chartData[dataKey].labels, [
+                        createMultiSeriesChart(chartId, chartData[dataKey].labels, [
                             { name: `${seriesName} (Bulanan)`, type: 'bar', yAxisIndex: 0, data: chartData[dataKey].bulanan, color: barColor },
                             { name: `Kumulatif ${seriesName}`, type: 'line', yAxisIndex: 1, data: chartData[dataKey].kumulatif, color: lineColor }
                         ]);
@@ -354,14 +382,15 @@
         }
 
         // Render Charts
-        renderMainChart('main-chart-penempatan-kemnaker', 'penempatan_kemnaker', 'Penempatan', '#8b5cf6', '#6d28d9');
-        renderMainChart('main-chart-peserta-pelatihan', 'peserta_pelatihan', 'Peserta Pelatihan', '#f59e0b', '#d97706');
+        renderMainChart('main-chart-penempatan-kemnaker', 'penempatan_kemnaker', 'Penempatan', '#8b5cf6', '#10b981');
+        renderMainChart('main-chart-peserta-pelatihan', 'peserta_pelatihan', 'Peserta Pelatihan', '#FACC15', '#FB923C');
         renderMainChart('main-chart-rekomendasi-kebijakan', 'rekomendasi_kebijakan', 'Rekomendasi Kebijakan', '#ec4899', '#be185d');
         renderSusuMainChart('echart-phi-susu-trend', 'susu', 'Perusahaan Terapkan SUSU', '#3b82f6', '#ef4444');
         renderWLKPChart('echart-binwasnaker-wlkp-trend', 'wlkp', 'Perusahaan Melapor WLKP', '#3b82f6', '#10b981', 'Test', 'Kumulatif Perusahaan');
-        renderRegulasiChart('echart-sekjen-regulasi-trend', 'regulasi', 'Regulasi Baru', '#10b981', '#059669');
-        renderLoker('echart-binapenta-lowongan-pasker-trend', 'lowongan_pasker', 'Lowongan Pasker', '#10b981', '#059669');
+        renderRegulasiChart('echart-sekjen-regulasi-trend', 'regulasi', 'Regulasi Baru', '#10b981', '#3b82f6');
+        renderLoker('echart-binapenta-lowongan-pasker-trend', 'lowongan_pasker', 'Lowongan Pasker', '#FDBA74', '#F97316');
 
     });
+
 </script>
 @endpush

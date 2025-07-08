@@ -34,22 +34,17 @@
 
 <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
     <div>
-        <label for="jenis_output_kajian" class="block text-sm font-medium text-gray-700 mb-1">Jenis Output <span class="text-red-500">*</span></label>
-        <select name="jenis_output" id="jenis_output_kajian" required class="form-input w-full pr-8">
-            <option value="">Pilih Jenis</option>
-            @foreach($jenisOutputOptions as $key => $value)
-                <option value="{{ $key }}" {{ old('jenis_output', $jumlahKajianRekomendasi->jenis_output ?? '') == $key ? 'selected' : '' }}>
-                    {{ $value }}
-                </option>
-            @endforeach
-        </select>
-        @error('jenis_output') <span class="text-xs text-red-500 mt-1">{{ $message }}</span> @enderror
+        <label for="judul_kajian_rekomendasi" class="block text-sm font-medium text-gray-700 mb-1">Judul Kajian/Rekomendasi <span class="text-red-500">*</span></label>
+        <input type="text" name="judul_kajian_rekomendasi" id="judul_kajian_rekomendasi" 
+            value="{{ old('judul_kajian_rekomendasi', $jumlahKajianRekomendasi->judul_kajian_rekomendasi ?? '') }}" required
+            class="form-input w-full" maxlength="255" placeholder="Masukkan deskripsi Lapangan Usaha (KBLI)">
+        @error('judul_kajian_rekomendasi') <span class="text-xs text-red-500 mt-1">{{ $message }}</span> @enderror
     </div>
     <div>
-        <label for="jumlah_kajian_input" class="block text-sm font-medium text-gray-700 mb-1">Jumlah <span class="text-red-500">*</span></label>
-        <input type="number" name="jumlah" id="jumlah_kajian_input" value="{{ old('jumlah', $jumlahKajianRekomendasi->jumlah ?? 0) }}" required 
+        <label for="persentase" class="block text-sm font-medium text-gray-700 mb-1">Persentase <span class="text-red-500">*</span></label>
+        <input type="number" name="persentase" id="persentase" value="{{ old('persentase', $jumlahKajianRekomendasi->persentase ?? 0) }}" required 
                class="form-input w-full" min="0">
-        @error('jumlah') <span class="text-xs text-red-500 mt-1">{{ $message }}</span> @enderror
+        @error('persentase') <span class="text-xs text-red-500 mt-1">{{ $message }}</span> @enderror
     </div>
 </div>
 

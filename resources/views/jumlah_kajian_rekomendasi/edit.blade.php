@@ -15,8 +15,7 @@
         @method('PUT')
         @include('jumlah_kajian_rekomendasi._form', [
             'jumlahKajianRekomendasi' => $jumlahKajianRekomendasi,
-            'substansiOptions' => $substansiOptions,
-            'jenisOutputOptions' => $jenisOutputOptions
+            'substansiOptions' => $substansiOptions
         ])
     </form>
 </div>

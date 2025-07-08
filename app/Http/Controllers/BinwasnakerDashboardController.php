@@ -11,6 +11,18 @@ use Illuminate\Support\Facades\DB;
 
 class BinwasnakerDashboardController extends Controller
 {
+    public $months;
+    // Fungsi helper untuk menghitung kumulatif jumlah
+    public $lastMonths;
+    public $monthFilter;
+    public $isMonthFilter;
+    public function __construct() {
+        $this->isMonthFilter = true;
+        $this->months =  ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Ags', 'Sep', 'Okt', 'Nov', 'Des'];
+        $this->lastMonths = array_slice($this->months, 0, intval(date('m')) - 1);
+
+    }
+
     private function calculateCumulative(array $data): array
     {
         $cumulative = [];
@@ -26,7 +38,8 @@ class BinwasnakerDashboardController extends Controller
     {
         $currentYear = date('Y');
         $selectedYear = $request->input('tahun', $currentYear);
-        $selectedMonth = $request->input('bulan');
+        $selectedMonthInput = $request->get('bulan');
+        $selectedMonth = !empty($selectedMonthInput) ? (int)$selectedMonthInput : null;
 
         // --- Data untuk Kartu Ringkasan ---
         $totalWlkpReported = PelaporanWlkpOnline::query()
@@ -50,18 +63,40 @@ class BinwasnakerDashboardController extends Controller
             ->sum('jumlah_perusahaan'); // Menggunakan kolom yang benar
 
         // --- Logika Chart ---
+
+        $this->monthFilter = $selectedMonth;
         $months = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Ags', 'Sep', 'Okt', 'Nov', 'Des'];
+        $lastMonths = array_slice($months, 0, intval(date('m')) - 1);
+        $yearNow = date('Y');
+        // $chartLabels = $selectedMonth ? [$months[$selectedMonth - 1]] : $lastMonths;
+        $chartLabels = $selectedMonth ? [$months[$selectedMonth - 1]] : $months;
+        $this->isMonthFilter = false;
 
         $chartWlkpLabels = []; $wlkpDataBulanan = []; $wlkpDataKumulatif = [];
         $pengaduanChartLabels = []; $pengaduanDataBulanan = []; $pengaduanDataKumulatif = [];
         $smk3ChartLabels = []; $smk3DataBulanan = []; $smk3DataKumulatif = [];
         $saChartLabels = []; $saDataBulanan = []; $saDataKumulatif = []; // Inisialisasi untuk SA
 
+        // $singleMonthLabel = [$months[$selectedMonth - 1]];
+        // $singleMonthLabel = $selectedMonth ? [$months[$selectedMonth - 1]] : $lastMonths;
+        $singleMonthLabel = $selectedMonth ? [$months[$selectedMonth - 1]] : $months;
+
+
+        // if($selectedMonth && $selectedYear == $yearNow){
+        //     $this->isMonthFilter = true;
+        //     $singleMonthLabel = $selectedMonth ? [$months[$selectedMonth - 1]] : $lastMonths;
+        // }elseif($selectedMonth && $selectedYear != $yearNow){
+        //     $this->isMonthFilter = true;
+        //     $singleMonthLabel = $selectedMonth ? [$months[$selectedMonth - 1]] : $months;
+        // }elseif($selectedYear != $yearNow){
+        //     $singleMonthLabel = $selectedMonth ? [$months[$selectedMonth - 1]] : $months;
+        // }
+
+        // WLKP
+
         if ($selectedMonth) {
             // === JIKA BULAN DIPILIH ===
-            $singleMonthLabel = [$months[$selectedMonth - 1]];
 
-            // WLKP
             $chartWlkpLabels = $singleMonthLabel;
             $jumlahWlkp = PelaporanWlkpOnline::query()->where('tahun', $selectedYear)->where('bulan', $selectedMonth)->sum('jumlah_perusahaan_melapor');
             $wlkpDataBulanan = [$jumlahWlkp];
@@ -87,10 +122,10 @@ class BinwasnakerDashboardController extends Controller
 
         } else {
             // === JIKA SEMUA BULAN (TAHUNAN) ===
-            $chartWlkpLabels = $months;
-            $pengaduanChartLabels = $months;
-            $smk3ChartLabels = $months;
-            $saChartLabels = $months; // Label untuk SA
+            $chartWlkpLabels = $chartLabels;
+            $pengaduanChartLabels = $chartLabels;
+            $smk3ChartLabels = $chartLabels;
+            $saChartLabels = $chartLabels; // Label untuk SA
 
             // Fungsi helper untuk mengambil data bulanan tahunan
             $getAnnualMonthlyData = function ($model, $year, $yearColumn, $monthColumn, $valueColumn) {
@@ -103,7 +138,15 @@ class BinwasnakerDashboardController extends Controller
                     ->pluck('total_value', $monthColumn);
 
                 $monthlyValues = [];
+                $lastMonths = intval(date('m')) - 1;
                 for ($m = 1; $m <= 12; $m++) {
+                    if($this->isMonthFilter){
+                        if($m != $this->monthFilter){
+                            continue;
+                        }
+                    }elseif($m > $lastMonths){
+                        continue;
+                    }
                     $monthlyValues[] = $data->get($m, 0);
                 }
                 return $monthlyValues;
@@ -144,9 +187,16 @@ class BinwasnakerDashboardController extends Controller
             $availableYears = $availableYears->sortDesc()->values();
         }
 
+        $monthsForFilter = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
+
+        if($selectedYear == $yearNow){
+            $lastMonths = array_slice($monthsForFilter, 0, intval(date('m')) - 1);
+            $monthsForFilter = $lastMonths;
+        }
+
         $viewData = compact(
             'totalWlkpReported', 'totalPengaduanNorma', 'totalPenerapanSmk3', 'totalSelfAssessment',
-            'availableYears', 'selectedYear', 'selectedMonth'
+            'availableYears', 'selectedYear', 'selectedMonth', 'monthsForFilter'
         );
 
         $chartData = [
@@ -167,5 +217,20 @@ class BinwasnakerDashboardController extends Controller
         // ========================================
 
         return view('dashboards.binwasnaker', array_merge($viewData, ['chartData' => $chartData]));
+    }
+
+    public function filterBulan(Request $request){
+        $get_tahun = $request->post('tahun');
+        $monthsForFilter = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
+        $data = null;
+        if($get_tahun == date('Y')){
+             $lastMonths = array_slice($monthsForFilter, 0, intval(date('m')) - 1);
+            $data = array('month' => $lastMonths);
+        }else{
+            $data = array('month' => $monthsForFilter);
+        }
+
+
+        return $data;
     }
 }
