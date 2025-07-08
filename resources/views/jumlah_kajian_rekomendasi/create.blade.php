@@ -14,8 +14,7 @@
     <form action="{{ route('barenbang.jumlah-kajian-rekomendasi.store') }}" method="POST">
         @include('jumlah_kajian_rekomendasi._form', [
             'jumlahKajianRekomendasi' => $jumlahKajianRekomendasi,
-            'substansiOptions' => $substansiOptions,
-            'jenisOutputOptions' => $jenisOutputOptions
+            'substansiOptions' => $substansiOptions
         ])
     </form>
 </div>
