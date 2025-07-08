@@ -46,6 +46,7 @@ use App\Http\Controllers\BarenbangDashboardController;
 use App\Http\Controllers\Helpers\helperController;
 use App\Http\Controllers\IKPAController;
 use App\Http\Controllers\MainDashboardController;
+use App\Http\Controllers\RptkaController;
 
 /*
 |--------------------------------------------------------------------------
@@ -308,7 +309,7 @@ Route::prefix('binapenta')->name('binapenta.')->middleware(['auth'])->group(func
             Route::get('/{jumlahTkaDisetujui}/edit', [JumlahTkaDisetujuiController::class, 'edit'])->name('edit');
             Route::put('/{jumlahTkaDisetujui}', [JumlahTkaDisetujuiController::class, 'update'])->name('update');
             Route::delete('/{jumlahTkaDisetujui}', [JumlahTkaDisetujuiController::class, 'destroy'])->name('destroy');
-            Route::get("/downloadTemplate", [PersetujuanRptkaController::class, 'downloadTemplate'])->name('downloadTemplate');
+            Route::get("/download-template", [JumlahTkaDisetujuiController::class, 'downloadTemplate'])->name('download-template');
         });
         Route::get('/{jumlahTkaDisetujui}', [JumlahTkaDisetujuiController::class, 'show'])->name('show')->middleware('role:' . $crudRolesBinapenta . ',' . $readOnlyRoles);
     });
@@ -322,8 +323,17 @@ Route::prefix('binapenta')->name('binapenta.')->middleware(['auth'])->group(func
         Route::get('persetujuan-rptka/{persetujuan_rptka}/edit', [PersetujuanRptkaController::class, 'edit'])->name('persetujuan-rptka.edit');
         Route::put('persetujuan-rptka/{persetujuan_rptka}', [PersetujuanRptkaController::class, 'update'])->name('persetujuan-rptka.update');
         Route::delete('persetujuan-rptka/{persetujuan_rptka}', [PersetujuanRptkaController::class, 'destroy'])->name('persetujuan-rptka.destroy');
+        Route::get("persetujuan-rptka/download-template", [PersetujuanRptkaController::class, 'downloadTemplate'])->name('persetujuan-rptka.download-template');
     });
     Route::get('persetujuan-rptka/{persetujuan_rptka}', [PersetujuanRptkaController::class, 'show'])->name('persetujuan-rptka.show')->middleware('role:' . $crudRolesBinapenta . ',' . $readOnlyRoles);
+
+    Route::middleware('role:' . $crudRolesBinapenta)->group(function() {
+        Route::get("rptka/download-template", [RptkaController::class, 'downloadTemplate'])->name('rptka.download-template');
+        Route::post('rptka/import', [RptkaController::class, 'importExcel'])->name('rptka.import');
+        Route::resource('rptka', RptkaController::class)->except(['index','show']);
+    });
+    Route::get('rptka', [RptkaController::class, 'index'])->name('rptka.index')->middleware('role:' . $crudRolesBinapenta . ',' . $readOnlyRoles);
+    Route::get('rptka/{rptka}', [RptkaController::class, 'show'])->name('rptka.show')->middleware('role:' . $crudRolesBinapenta . ',' . $readOnlyRoles);
 });
 
 // Binalavotas
