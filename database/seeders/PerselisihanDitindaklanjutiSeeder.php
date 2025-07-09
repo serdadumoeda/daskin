@@ -26,26 +26,24 @@ class PerselisihanDitindaklanjutiSeeder extends Seeder
             'Maluku', 'Maluku Utara', 'Papua Barat', 'Papua'
         ];
 
-        // Mengambil opsi dari model
-        $jenisPerselisihanOptions = PerselisihanDitindaklanjuti::getJenisPerselisihanOptions();
-        $caraPenyelesaianOptions = PerselisihanDitindaklanjuti::getCaraPenyelesaianOptions();
-
         $tahunSekarang = (int) $now->year;
 
         for ($i = 0; $i < 20; $i++) {
             $tahun = rand($tahunSekarang - 2, $tahunSekarang); // Data untuk 3 tahun terakhir
             $bulan = rand(1, 12);
-            $jumlahPerselisihan = rand(1, 25);
-            $jumlahDitindaklanjuti = rand(0, $jumlahPerselisihan); // Pastikan tidak lebih besar dari jumlah perselisihan
 
             $newData[] = [
                 'tahun' => $tahun,
                 'bulan' => $bulan,
                 'provinsi' => $faker->randomElement($daftarProvinsi),
-                'jenis_perselisihan' => $faker->randomElement($jenisPerselisihanOptions),
-                'cara_penyelesaian' => $faker->randomElement($caraPenyelesaianOptions),
-                'jumlah_perselisihan' => $jumlahPerselisihan,
-                'jumlah_ditindaklanjuti' => $jumlahDitindaklanjuti,
+                'jumlah_perselisihan' => rand(0, 12),
+                'bipartit' => rand(0, 12),
+                'mediasi' => rand(0, 12),
+                'konsiliasi_hi' => rand(0, 12),
+                'arbitrase_hi' => rand(0, 12),
+                'hakim_hi' => rand(0, 12),
+                'jumlah_perselisihan_selesai' => rand(0, 12),
+                'sisa_kasus' => rand(0, 12),
                 'created_at' => $now,
                 'updated_at' => $now,
             ];
