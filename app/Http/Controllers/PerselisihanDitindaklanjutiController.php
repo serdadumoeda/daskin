@@ -30,15 +30,15 @@ class PerselisihanDitindaklanjutiController extends Controller
         if ($bulan === 'januari') {
             $query->where('tahun', (int)$data['tahun'] - 1)->where('bulan', 12);
         } else {
-            $query->where('tahun', $data['tahun'])->where('bulan', $data['bulan']);
+            $query->where('tahun', $data['tahun'])->where('bulan', (int)$data['bulan'] - 1);
         }
         $lastData = $query->get();
-        $totalKasus = $lastData[0]['sisa_kasus'] + $data['jumlah_perselisihan'];
+        $totalKasus = ($lastData[0]['sisa_kasus'] ?? 0) + $data['jumlah_perselisihan'];
         if ($data['jumlah_perselisihan_selesai'] > $totalKasus) {
             return null;
         }
 
-        $data['sisa_kasus'] = ($lastData[0]['sisa_kasus'] ?? 0) - $data['jumlah_perselisihan_selesai'];
+        $data['sisa_kasus'] = $totalKasus - $data['jumlah_perselisihan_selesai'];
         return $data;
     }
 
