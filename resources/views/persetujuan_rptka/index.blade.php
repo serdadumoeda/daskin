@@ -22,7 +22,7 @@ if (!function_exists('sortableLinkRptka')) {
 }
 $sortBy = $currentSortBy ?? request('sort_by', 'id');
 $sortDirection = $currentSortDirection ?? request('sort_direction', 'desc');
-$requestFilters = request()->only(['tahun_filter', 'bulan_filter', 'jenis_kelamin_filter', 'negara_asal_filter', 'jabatan_filter', 'lapangan_usaha_kbli_filter', 'provinsi_penempatan_filter', 'status_pengajuan_filter']);
+$requestFilters = request()->only(['tahun_filter', 'bulan_filter', 'jenis_kelamin_filter', 'negara_asal_filter', 'jabatan_filter', 'provinsi_penempatan_filter']);
 @endphp
 
 
@@ -71,25 +71,10 @@ $requestFilters = request()->only(['tahun_filter', 'bulan_filter', 'jenis_kelami
                 </select>
             </div>
             <div class="lg:col-span-1">
-                <label for="lapangan_usaha_kbli_filter_rptka" class="text-sm text-gray-600 whitespace-nowrap">Lap. Usaha (KBLI):</label>
-                <input type="text" name="lapangan_usaha_kbli_filter" id="lapangan_usaha_kbli_filter_rptka" 
-                       value="{{ request('lapangan_usaha_kbli_filter') }}" placeholder="Cari KBLI..." 
-                       class="form-input mt-1 w-full bg-white">
-            </div>
-            <div class="lg:col-span-1">
                 <label for="provinsi_penempatan_filter_rptka" class="text-sm text-gray-600 whitespace-nowrap">Prov. Penempatan:</label>
                 <input type="text" name="provinsi_penempatan_filter" id="provinsi_penempatan_filter_rptka" 
                        value="{{ request('provinsi_penempatan_filter') }}" placeholder="Cari provinsi..." 
                        class="form-input mt-1 w-full bg-white">
-            </div>
-            <div class="lg:col-span-1">
-                <label for="status_pengajuan_filter_rptka" class="text-sm text-gray-600 whitespace-nowrap">Status Pengajuan:</label>
-                <select name="status_pengajuan_filter" id="status_pengajuan_filter_rptka" class="form-input mt-1 w-full bg-white">
-                    <option value="">Semua</option>
-                    @foreach($options['statusPengajuanOptions'] as $key => $value)
-                        <option value="{{ $key }}" {{ request('status_pengajuan_filter') == $key ? 'selected' : '' }}>{{ $value }}</option>
-                    @endforeach
-                </select>
             </div>
              <div class="flex items-center space-x-2 self-end col-span-full sm:col-span-auto lg:col-start-5 xl:col-start-auto pt-5">
                 @if(request()->filled('sort_by')) <input type="hidden" name="sort_by" value="{{ request('sort_by') }}"> @endif
@@ -123,7 +108,7 @@ $requestFilters = request()->only(['tahun_filter', 'bulan_filter', 'jenis_kelami
                         <i class="ri-upload-2-line mr-1"></i> Impor Data
                     </button>
                 </form>
-                <a href="{{route('binapenta.jumlah-tka-disetujui.downloadTemplate')}}" target="_blank"
+                <a href="{{route($routeNamePrefix . 'download-template')}}" target="_blank"
                    class="btn-primary">
                     <i class="ri-download-2-line mr-1"></i> Unduh Format
                 </a>
@@ -152,16 +137,12 @@ $requestFilters = request()->only(['tahun_filter', 'bulan_filter', 'jenis_kelami
             <thead>
                 {{-- TIDAK DIUBAH: Header tabel asli yang berfungsi --}}
                 <tr>
-                    
                     <th>{!! sortableLinkRptka('tahun', 'Tahun', $sortBy, $sortDirection, $requestFilters, $routeNamePrefix) !!}</th>
                     <th>{!! sortableLinkRptka('bulan', 'Bulan', $sortBy, $sortDirection, $requestFilters, $routeNamePrefix) !!}</th>
                     <th>{!! sortableLinkRptka('jenis_kelamin', 'Jenis Kelamin', $sortBy, $sortDirection, $requestFilters, $routeNamePrefix) !!}</th>
                     <th>{!! sortableLinkRptka('negara_asal', 'Negara Asal', $sortBy, $sortDirection, $requestFilters, $routeNamePrefix) !!}</th>
                     <th>{!! sortableLinkRptka('jabatan', 'Jabatan', $sortBy, $sortDirection, $requestFilters, $routeNamePrefix) !!}</th>
-                    <th>{!! sortableLinkRptka('lapangan_usaha_kbli', 'Lap. Usaha (KBLI)', $sortBy, $sortDirection, $requestFilters, $routeNamePrefix) !!}</th>
                     <th>{!! sortableLinkRptka('provinsi_penempatan', 'Prov. Penempatan', $sortBy, $sortDirection, $requestFilters, $routeNamePrefix) !!}</th>
-                    <th>{!! sortableLinkRptka('status_pengajuan', 'Status', $sortBy, $sortDirection, $requestFilters, $routeNamePrefix) !!}</th>
-                    <th class="text-right">{!! sortableLinkRptka('jumlah', 'Jumlah', $sortBy, $sortDirection, $requestFilters, $routeNamePrefix) !!}</th>
                     <th class="text-center">Aksi</th>
                 </tr>
             </thead>
@@ -175,14 +156,7 @@ $requestFilters = request()->only(['tahun_filter', 'bulan_filter', 'jenis_kelami
                         <td>{{ $item->jenis_kelamin_text }}</td>
                         <td>{{ $item->negara_asal }}</td>
                         <td class="max-w-[150px] truncate" title="{{ $item->jabatan_text }}">{{ Str::limit($item->jabatan_text, 20) }}</td>
-                        <td class="max-w-[150px] truncate" title="{{ $item->lapangan_usaha_kbli }}">{{ Str::limit($item->lapangan_usaha_kbli, 20) }}</td>
                         <td class="max-w-[150px] truncate" title="{{ $item->provinsi_penempatan }}">{{ Str::limit($item->provinsi_penempatan, 20) }}</td>
-                        <td>
-                            <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full {{ $item->status_pengajuan == 1 ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800' }}">
-                                {{ $item->status_pengajuan_text }}
-                            </span>
-                        </td>
-                        <td class="text-right">{{ number_format($item->jumlah) }}</td>
                         <td class="text-center">
                             {{-- DITERAPKAN: Gaya terpusat untuk grup aksi --}}
                             <div class="table-actions justify-center">
