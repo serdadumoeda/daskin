@@ -79,7 +79,7 @@
                             <i class="ri-lightbulb-flash-line text-purple-500 text-2xl"></i>
                         </div>
                         <div class="stat-card-info">
-                            <p class="stat-card-title">Kajian</p>
+                            <p class="stat-card-title">Jumlah Kajian</p>
                             <p class="stat-card-value">{{ number_format($totalKajian ?? 0) }}</p>
                         </div>
                     </div>
