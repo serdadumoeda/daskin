@@ -436,6 +436,7 @@ Route::prefix('phi')->name('phi.')->middleware(['auth'])->group(function () use 
         Route::get('perselisihan-ditindaklanjuti/{perselisihan_ditindaklanjuti}/edit', [PerselisihanDitindaklanjutiController::class, 'edit'])->name('perselisihan-ditindaklanjuti.edit');
         Route::put('perselisihan-ditindaklanjuti/{perselisihan_ditindaklanjuti}', [PerselisihanDitindaklanjutiController::class, 'update'])->name('perselisihan-ditindaklanjuti.update');
         Route::delete('perselisihan-ditindaklanjuti/{perselisihan_ditindaklanjuti}', [PerselisihanDitindaklanjutiController::class, 'destroy'])->name('perselisihan-ditindaklanjuti.destroy');
+        Route::get('perselisihan-ditindaklanjuti/downloadTemplate', [PerselisihanDitindaklanjutiController::class, 'downloadTemplate'])->name('perselisihan-ditindaklanjuti.downloadTemplate');
     });
 
     // MediasiBerhasilController

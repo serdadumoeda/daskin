@@ -15,11 +15,14 @@ class PerselisihanDitindaklanjuti extends Model
         'tahun', // Tahun pengaduan/pencatatan
         'bulan', // Bulan pengaduan/pencatatan
         'provinsi',
-        'kbli',
-        'jenis_perselisihan', // Teks: Perselisihan Hak, Kepentingan, PHK, SP/SB
-        'cara_penyelesaian',  // Teks: Bipartit, Mediasi, Konsoliasi, Arbitrasi
-        'jumlah_perselisihan',
-        'jumlah_ditindaklanjuti',
+        'jumlah_perselisihan', // Teks: Perselisihan Hak, Kepentingan, PHK, SP/SB
+        'bipartit',
+        'mediasi',
+        'konsiliasi_hi',
+        'arbitrase_hi',
+        'hakim_hi',
+        'jumlah_perselisihan_selesai',
+        'sisa_kasus'
     ];
 
     /**
@@ -30,8 +33,14 @@ class PerselisihanDitindaklanjuti extends Model
     protected $casts = [
         'tahun' => 'integer',
         'bulan' => 'integer',
-        'jumlah_perselisihan' => 'integer',
-        'jumlah_ditindaklanjuti' => 'integer',
+        'jumlah_perselisihan' => 'integer', // Teks: Perselisihan Hak, Kepentingan, PHK, SP/SB
+        'bipartit' => 'integer',
+        'mediasi' => 'integer',
+        'konsiliasi_hi' => 'integer',
+        'arbitrase_hi' => 'integer',
+        'hakim_hi' => 'integer',
+        'jumlah_perselisihan_selesai' => 'integer',
+        'sisa_kasus' => 'integer',
         'created_at' => 'datetime',
         'updated_at' => 'datetime',
     ];
