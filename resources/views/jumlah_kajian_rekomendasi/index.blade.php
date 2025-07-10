@@ -1,7 +1,7 @@
 @extends('layouts.app')
 
 @section('title', 'Jumlah Kajian dan Rekomendasi')
-@section('page_title', 'Manajemen Jumlah Kajian dan Rekomendasi')
+@section('page_title', 'Manajemen Jumlah Kajian dan Rekomendasi Kebijakan')
 
 {{-- TIDAK DIUBAH: Blok PHP dan fungsi sortableLink asli Anda dipertahankan --}}
 @php
