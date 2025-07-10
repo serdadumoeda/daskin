@@ -32,43 +32,46 @@
 
 <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
     <div>
-        <label for="jenis_perselisihan_perselisihan" class="block text-sm font-medium text-gray-700 mb-1">Jenis Perselisihan <span class="text-red-500">*</span></label>
-        <select name="jenis_perselisihan" id="jenis_perselisihan_perselisihan" required class="form-input w-full pr-8">
-            <option value="">Pilih Jenis Perselisihan</option>
-            @foreach($jenisPerselisihanOptions as $key => $value)
-                <option value="{{ $key }}" {{ old('jenis_perselisihan', $perselisihanDitindaklanjuti->jenis_perselisihan ?? '') == $key ? 'selected' : '' }}>
-                    {{ $value }}
-                </option>
-            @endforeach
-        </select>
-        @error('jenis_perselisihan') <span class="text-xs text-red-500 mt-1">{{ $message }}</span> @enderror
-    </div>
-    <div>
-        <label for="cara_penyelesaian_perselisihan" class="block text-sm font-medium text-gray-700 mb-1">Cara Penyelesaian <span class="text-red-500">*</span></label>
-        <select name="cara_penyelesaian" id="cara_penyelesaian_perselisihan" required class="form-input w-full pr-8">
-            <option value="">Pilih Cara Penyelesaian</option>
-             @foreach($caraPenyelesaianOptions as $key => $value)
-                <option value="{{ $key }}" {{ old('cara_penyelesaian', $perselisihanDitindaklanjuti->cara_penyelesaian ?? '') == $key ? 'selected' : '' }}>
-                    {{ $value }}
-                </option>
-            @endforeach
-        </select>
-        @error('cara_penyelesaian') <span class="text-xs text-red-500 mt-1">{{ $message }}</span> @enderror
-    </div>
-</div>
-
-<div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
-    <div>
         <label for="jumlah_perselisihan_input" class="block text-sm font-medium text-gray-700 mb-1">Jumlah Perselisihan <span class="text-red-500">*</span></label>
         <input type="number" name="jumlah_perselisihan" id="jumlah_perselisihan_input" value="{{ old('jumlah_perselisihan', $perselisihanDitindaklanjuti->jumlah_perselisihan ?? 0) }}" required
                class="form-input w-full" min="0">
         @error('jumlah_perselisihan') <span class="text-xs text-red-500 mt-1">{{ $message }}</span> @enderror
     </div>
     <div>
-        <label for="jumlah_ditindaklanjuti_input" class="block text-sm font-medium text-gray-700 mb-1">Jumlah Penyelesaian Perselisihan <span class="text-red-500">*</span></label>
-        <input type="number" name="jumlah_ditindaklanjuti" id="jumlah_ditindaklanjuti_input" value="{{ old('jumlah_ditindaklanjuti', $perselisihanDitindaklanjuti->jumlah_ditindaklanjuti ?? 0) }}" required
+        <label for="bipartit_input" class="block text-sm font-medium text-gray-700 mb-1">Penyelesaian Bipartit <span class="text-red-500">*</span></label>
+        <input type="number" name="bipartit" id="bipartit_input" value="{{ old('bipartit', $perselisihanDitindaklanjuti->bipartit ?? 0) }}" required
                class="form-input w-full" min="0">
-        @error('jumlah_ditindaklanjuti') <span class="text-xs text-red-500 mt-1">{{ $message }}</span> @enderror
+        @error('bipartit') <span class="text-xs text-red-500 mt-1">{{ $message }}</span> @enderror
+    </div>
+</div>
+
+<div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
+    <div>
+        <label for="mediasi_input" class="block text-sm font-medium text-gray-700 mb-1">Penyelesaian Mediasi <span class="text-red-500">*</span></label>
+        <input type="number" name="mediasi" id="mediasi_input" value="{{ old('mediasi', $perselisihanDitindaklanjuti->mediasi ?? 0) }}" required
+               class="form-input w-full" min="0">
+        @error('mediasi') <span class="text-xs text-red-500 mt-1">{{ $message }}</span> @enderror
+    </div>
+    <div>
+        <label for="konsiliasi_hi_input" class="block text-sm font-medium text-gray-700 mb-1">Penyelesaian Konsiliasi HI <span class="text-red-500">*</span></label>
+        <input type="number" name="konsiliasi_hi" id="konsiliasi_hi_input" value="{{ old('konsiliasi_hi', $perselisihanDitindaklanjuti->konsiliasi_hi ?? 0) }}" required
+               class="form-input w-full" min="0">
+        @error('konsiliasi_hi') <span class="text-xs text-red-500 mt-1">{{ $message }}</span> @enderror
+    </div>
+</div>
+
+<div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
+    <div>
+        <label for="arbitrase_input" class="block text-sm font-medium text-gray-700 mb-1">Penyelesaian Arbitrase HI <span class="text-red-500">*</span></label>
+        <input type="number" name="arbitrase_hi" id="arbitrase_input" value="{{ old('arbitrase', $perselisihanDitindaklanjuti->arbitrase ?? 0) }}" required
+               class="form-input w-full" min="0">
+        @error('arbitrase') <span class="text-xs text-red-500 mt-1">{{ $message }}</span> @enderror
+    </div>
+    <div>
+        <label for="hakim_hi_input" class="block text-sm font-medium text-gray-700 mb-1">Penyelesaian Hakim HI <span class="text-red-500">*</span></label>
+        <input type="number" name="hakim_hi" id="hakim_hi_input" value="{{ old('hakim_hi', $perselisihanDitindaklanjuti->hakim_hi ?? 0) }}" required
+               class="form-input w-full" min="0">
+        @error('hakim_hi') <span class="text-xs text-red-500 mt-1">{{ $message }}</span> @enderror
     </div>
 </div>
 

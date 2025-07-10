@@ -15,8 +15,6 @@
         @method('PUT')
         @include('perselisihan_ditindaklanjuti._form', [
             'perselisihanDitindaklanjuti' => $perselisihanDitindaklanjuti,
-            'jenisPerselisihanOptions' => $jenisPerselisihanOptions,
-            'caraPenyelesaianOptions' => $caraPenyelesaianOptions
         ])
     </form>
 </div>
