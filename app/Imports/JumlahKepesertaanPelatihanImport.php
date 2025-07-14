@@ -9,8 +9,9 @@ use Maatwebsite\Excel\Concerns\WithValidation;
 use Maatwebsite\Excel\Concerns\Importable;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Validation\Rule;
+use Maatwebsite\Excel\Concerns\WithCalculatedFormulas;
 
-class JumlahKepesertaanPelatihanImport implements ToModel, WithHeadingRow, WithValidation
+class JumlahKepesertaanPelatihanImport implements ToModel, WithHeadingRow, WithValidation, WithCalculatedFormulas
 {
     use Importable;
 
