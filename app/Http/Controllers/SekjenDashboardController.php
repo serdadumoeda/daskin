@@ -122,7 +122,7 @@ class SekjenDashboardController extends Controller
         // --- Data untuk Kartu Ringkasan ---
         $totalIkpa = IKPA::query()->when($selectedYear, fn($q) => $q->where('tahun', $selectedYear))->when($selectedMonth, fn($q) => $q->where('bulan', $selectedMonth))->avg('nilai_akhir'); // Rata-rata IKPA
         $totalMouBaru = ProgressMou::query()->when($selectedYear, fn($q) => $q->where('tahun', $selectedYear))->when($selectedMonth, fn($q) => $q->where('bulan', $selectedMonth))->count();
-        $totalRegulasiBaru = JumlahRegulasiBaru::query()->when($selectedYear, fn($q) => $q->where('tahun', $selectedYear))->when($selectedMonth, fn($q) => $q->where('bulan', $selectedMonth))->sum('jumlah_regulasi');
+        $totalRegulasiBaru = JumlahRegulasiBaru::query()->when($selectedYear, fn($q) => $q->where('tahun', $selectedYear))->when($selectedMonth, fn($q) => $q->where('bulan', $selectedMonth))->count('judul_regulasi');
         $totalPenangananKasus = JumlahPenangananKasus::query()->when($selectedYear, fn($q) => $q->where('tahun', $selectedYear))->when($selectedMonth, fn($q) => $q->where('bulan', $selectedMonth))->sum('jumlah_perkara');
         $totalKuantitasBmn = PenyelesaianBmn::query()->when($selectedYear, fn($q) => $q->where('tahun', $selectedYear))->when($selectedMonth, fn($q) => $q->where('bulan', $selectedMonth))->sum('kuantitas');
         // Untuk persentase kehadiran, kartu mungkin lebih kompleks (rata-rata persentase WFO)
@@ -146,7 +146,7 @@ class SekjenDashboardController extends Controller
         $mouKumulatif = $this->calculateCumulative($mouBulanan);
 
         // 3. Jumlah Regulasi Baru
-        $regulasiBulanan = $this->getMonthlyData(new JumlahRegulasiBaru, 'tahun', 'bulan', 'jumlah_regulasi', $selectedYear, $selectedMonth);
+        $regulasiBulanan = $this->getMonthlyData(new JumlahRegulasiBaru, 'tahun', 'bulan', 'judul_regulasi', $selectedYear, $selectedMonth, 'COUNT');
         $regulasiKumulatif = $this->calculateCumulative($regulasiBulanan);
 
         // 4. Jumlah Penanganan Kasus

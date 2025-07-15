@@ -43,6 +43,13 @@ class PersetujuanRptka extends Model
         5 => 'Profesional',
     ];
 
+    public const STATUS_PENGAJUAN_OPTIONS = [
+        1 => 'Pengajuan',
+        2 => 'Diterima',
+        3 => 'Ditolak',
+        4 => 'Dikembalikan'
+    ];
+
     public function getJenisKelaminTextAttribute(): string
     {
         return self::JENIS_KELAMIN_OPTIONS[$this->jenis_kelamin] ?? 'Tidak Diketahui';

@@ -15,7 +15,7 @@ class JumlahRegulasiBaruSeeder extends Seeder
     public function run(): void
     {
         // Opsional: Hapus data lama jika diperlukan.
-        // JumlahRegulasiBaru::truncate(); 
+        // JumlahRegulasiBaru::truncate();
 
         $faker = Faker::create(); // Inisialisasi Faker
         $now = Carbon::now();
@@ -23,10 +23,10 @@ class JumlahRegulasiBaruSeeder extends Seeder
 
         // Opsi untuk substansi dan jenis_regulasi (berdasarkan model/migrasi)
         // Keterangan Substansi: 1-8
-        $substansiOptions = range(1, 8); 
+        $substansiOptions = range(1, 8);
         // Keterangan Jenis Regulasi: 1-10
-        $jenisRegulasiOptions = range(1, 10); 
-        
+        $jenisRegulasiOptions = range(1, 10);
+
         $tahunSekarang = (int) $now->year;
 
         for ($i = 0; $i < 20; $i++) {
@@ -38,7 +38,9 @@ class JumlahRegulasiBaruSeeder extends Seeder
                 'bulan' => $bulan,
                 'substansi' => $faker->randomElement($substansiOptions),
                 'jenis_regulasi' => $faker->randomElement($jenisRegulasiOptions),
-                'jumlah_regulasi' => rand(1, 7), // Jumlah regulasi baru per record
+                // 'jumlah_regulasi' => rand(1, 7), // Jumlah regulasi baru per record
+                'judul_regulasi' => 'Judul '.$i,
+                'keterangan' => null,
                 'created_at' => $now,
                 'updated_at' => $now,
             ];

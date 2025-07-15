@@ -2,6 +2,7 @@
 
 namespace App\Imports;
 
+use App\Http\Controllers\JumlahRegulasiBaruController;
 use App\Models\JumlahRegulasiBaru;
 use App\Models\SatuanKerja; // Untuk validasi kode_satuan_kerja
 use Maatwebsite\Excel\Concerns\ToModel;
@@ -9,16 +10,44 @@ use Maatwebsite\Excel\Concerns\WithHeadingRow;
 use Maatwebsite\Excel\Concerns\WithValidation;
 use Maatwebsite\Excel\Concerns\Importable;
 use Illuminate\Support\Facades\Log;
+use Maatwebsite\Excel\Concerns\WithCalculatedFormulas;
 
-class JumlahRegulasiBaruImport implements ToModel, WithHeadingRow, WithValidation
+class JumlahRegulasiBaruImport implements ToModel, WithHeadingRow, WithValidation, WithCalculatedFormulas
 {
     use Importable;
 
-    private $satuanKerjaKodes;
-
     public function __construct()
     {
-        $this->satuanKerjaKodes = SatuanKerja::pluck('kode_sk')->toArray();
+    }
+
+    private function getJenisRegulasiOptions()
+    {
+        return [
+            1 => 'Undang-Undang',
+            2 => 'Peraturan Pemerintah',
+            3 => 'Peraturan Presiden',
+            4 => 'Keputusan Presiden',
+            5 => 'Instruksi Presiden',
+            6 => 'Peraturan Menteri',
+            7 => 'Keputusan Menteri',
+            8 => 'SE/Instruksi Menteri',
+            9 => 'Peraturan/Keputusan Pejabat Eselon I',
+            10 => 'Peraturan Terkait',
+        ];
+    }
+
+    private function getSubstansiOptions()
+    {
+        return [
+            1 => 'Perencanaan dan Pengembangan',
+            2 => 'Pelatihan Vokasi dan Produktivitas',
+            3 => 'Penempatan Tenaga Kerja dan Perluasan Kesempatan Kerja',
+            4 => 'Hubungan Industrial dan Jaminan Sosial',
+            5 => 'Pengawasan Ketenagakerjaan dan K3',
+            6 => 'Pengawasan Internal',
+            7 => 'Kesekretariatan',
+            8 => 'Lainnya',
+        ];
     }
 
     /**
@@ -28,12 +57,6 @@ class JumlahRegulasiBaruImport implements ToModel, WithHeadingRow, WithValidatio
     */
     public function model(array $row)
     {
-        $kodeSk = $row['kode_satuan_kerja'] ?? null;
-        if (empty($kodeSk) || !in_array($kodeSk, $this->satuanKerjaKodes)) {
-            Log::warning("Import JumlahRegulasiBaru: Kode Satuan Kerja '{$kodeSk}' tidak valid atau tidak ditemukan. Baris dilewati: " . json_encode($row));
-            return null;
-        }
-
         $bulanInput = $row['bulan'] ?? null;
         $bulan = null;
         if (is_numeric($bulanInput) && $bulanInput >= 1 && $bulanInput <= 12) {
@@ -49,24 +72,57 @@ class JumlahRegulasiBaruImport implements ToModel, WithHeadingRow, WithValidatio
             ];
             $bulan = $bulanMap[strtolower(trim($bulanInput))] ?? null;
         }
-        
+
         if ($bulan === null && !empty($bulanInput)) {
             Log::warning("Import JumlahRegulasiBaru: Format bulan '{$row['bulan']}' tidak valid. Baris dilewati: " . json_encode($row));
             return null;
         }
-        
-        $jenisRegulasi = (int)($row['jenis_regulasi'] ?? 0);
-        if ($jenisRegulasi < 1 || $jenisRegulasi > 4) { 
-            Log::warning("Import JumlahRegulasiBaru: Jenis Regulasi '{$jenisRegulasi}' tidak valid. Baris dilewati: " . json_encode($row));
+
+        $jenisRegulasi = $row['jenis_regulasi'];
+        if (!$jenisRegulasi) {
+            Log::warning("Import JumlahRegulasiBaru: Jenis Regulasi tidak boleh kosong. Baris dilewati: " . json_encode($row));
             return null;
+        } else {
+            if (is_string($jenisRegulasi)) {
+                if (!in_array($row['jenis_regulasi'], $this->getJenisRegulasiOptions())) {
+                    Log::warning("Import JumlahRegulasiBaru: Jenis Regulasi '{$jenisRegulasi}' tidak valid. Baris dilewati: " . json_encode($row));
+                    return null;
+                }
+                $jenisRegulasi = array_search($jenisRegulasi, $this->getJenisRegulasiOptions());
+            } else {
+                if (!array_key_exists($row['jenis_regulasi'], $this->getJenisRegulasiOptions())) {
+                    Log::warning("Import JumlahRegulasiBaru: Jenis Regulasi '{$jenisRegulasi}' tidak valid. Baris dilewati: " . json_encode($row));
+                    return null;
+                }
+            }
+        }
+
+        $substansi = $row['substansi'];
+        if (!$substansi) {
+            Log::warning("Import JumlahRegulasiBaru: Substansi tidak boleh kosong. Baris dilewati: " . json_encode($row));
+            return null;
+        } else {
+            if (is_string($substansi)) {
+                if (!in_array($row['substansi'], $this->getSubstansiOptions())) {
+                    Log::warning("Import JumlahRegulasiBaru: Substansi '{$substansi}' tidak valid. Baris dilewati: " . json_encode($row));
+                    return null;
+                }
+                $substansi = array_search($substansi, $this->getSubstansiOptions());
+            } else {
+                if (!array_key_exists($row['substansi'], $this->getSubstansiOptions())) {
+                    Log::warning("Import JumlahRegulasiBaru: Substansi '{$substansi}' tidak valid. Baris dilewati: " . json_encode($row));
+                    return null;
+                }
+            }
         }
 
         return new JumlahRegulasiBaru([
             'tahun'             => $row['tahun'],
             'bulan'             => $bulan,
-            'kode_satuan_kerja' => $kodeSk,
             'jenis_regulasi'    => $jenisRegulasi,
-            'jumlah_regulasi'   => (int)($row['jumlah_regulasi'] ?? 0),
+            'judul_regulasi'    => $row['judul_regulasi'],
+            'substansi'         => $substansi,
+            'keterangan'        => $row['keterangan'],
         ]);
     }
 
@@ -75,9 +131,10 @@ class JumlahRegulasiBaruImport implements ToModel, WithHeadingRow, WithValidatio
         return [
             '*.tahun' => 'required|integer|digits:4|min:1900|max:' . (date('Y') + 5),
             '*.bulan' => 'required',
-            '*.kode_satuan_kerja' => 'required|string',
-            '*.jenis_regulasi' => 'required|integer|min:1|max:4', 
-            '*.jumlah_regulasi' => 'required|integer|min:0',
+            '*.jenis_regulasi' => 'required',
+            '*.judul_regulasi' => 'required|string',
+            '*.substansi' => 'required',
+            '*.keterangan' => 'string',
         ];
     }
 
@@ -86,18 +143,14 @@ class JumlahRegulasiBaruImport implements ToModel, WithHeadingRow, WithValidatio
         return [
             '*.tahun.required' => 'Kolom tahun wajib diisi.',
             '*.bulan.required' => 'Kolom bulan wajib diisi atau formatnya tidak valid.',
-            '*.kode_satuan_kerja.required' => 'Kolom kode_satuan_kerja wajib diisi.',
             '*.jenis_regulasi.required' => 'Kolom jenis_regulasi wajib diisi.',
-            '*.jenis_regulasi.integer' => 'Kolom jenis_regulasi harus berupa angka (1-4).',
-            '*.jenis_regulasi.min' => 'Kolom jenis_regulasi minimal 1.',
-            '*.jenis_regulasi.max' => 'Kolom jenis_regulasi maksimal 4.',
-            '*.jumlah_regulasi.required' => 'Kolom jumlah_regulasi wajib diisi.',
-            '*.jumlah_regulasi.integer' => 'Kolom jumlah_regulasi harus berupa angka.',
+            '*.judul_regulasi.required' => 'Kolom judul_regulasi wajib diisi.',
+            '*.substansi.required' => 'Kolom substansi wajib diisi.',
         ];
     }
 
     public function headingRow(): int
     {
-        return 1; 
+        return 1;
     }
 }

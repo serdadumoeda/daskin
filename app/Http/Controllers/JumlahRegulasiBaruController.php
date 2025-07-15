@@ -9,6 +9,7 @@ use App\Imports\JumlahRegulasiBaruImport;
 use Maatwebsite\Excel\Facades\Excel;
 use Exception;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Storage;
 
 class JumlahRegulasiBaruController extends Controller
 {
@@ -63,7 +64,7 @@ class JumlahRegulasiBaruController extends Controller
 
         $sortBy = $request->input('sort_by', 'tahun');
         $sortDirection = $request->input('sort_direction', 'desc');
-        $sortableColumns = ['tahun', 'bulan', 'substansi', 'jenis_regulasi', 'jumlah_regulasi'];
+        $sortableColumns = ['tahun', 'bulan', 'substansi', 'jenis_regulasi', 'judul_regulasi'];
 
         if (in_array($sortBy, $sortableColumns) && in_array(strtolower($sortDirection), ['asc', 'desc'])) {
             $query->orderBy($sortBy, $sortDirection);
@@ -73,7 +74,7 @@ class JumlahRegulasiBaruController extends Controller
 
         $jumlahRegulasiBarus = $query->paginate(10)->appends($request->except('page'));
         $availableYears = JumlahRegulasiBaru::select('tahun')->distinct()->orderBy('tahun', 'desc')->pluck('tahun');
-        
+
         $substansiOptions = $this->getSubstansiOptions();
         $jenisRegulasiOptions = $this->getJenisRegulasiOptions();
 
@@ -102,7 +103,8 @@ class JumlahRegulasiBaruController extends Controller
             'bulan' => 'required|integer|min:1|max:12',
             'substansi' => 'required|integer|in:' . implode(',', array_keys($this->getSubstansiOptions())),
             'jenis_regulasi' => 'required|integer|in:' . implode(',', array_keys($this->getJenisRegulasiOptions())),
-            'jumlah_regulasi' => 'required|integer|min:0',
+            'judul_regulasi' => 'required|string',
+            'keterangan' => 'required|string'
         ]);
 
         if ($validator->fails()) {
@@ -146,7 +148,8 @@ class JumlahRegulasiBaruController extends Controller
             'bulan' => 'required|integer|min:1|max:12',
             'substansi' => 'required|integer|in:' . implode(',', array_keys($this->getSubstansiOptions())),
             'jenis_regulasi' => 'required|integer|in:' . implode(',', array_keys($this->getJenisRegulasiOptions())),
-            'jumlah_regulasi' => 'required|integer|min:0',
+            'judul_regulasi' => 'required|string',
+            'keterangan' => 'required|string',
         ]);
 
         if ($validator->fails()) {
@@ -206,5 +209,13 @@ class JumlahRegulasiBaruController extends Controller
             return redirect()->route($this->routeNamePrefix . 'index')
                              ->with('error', 'Terjadi kesalahan saat mengimpor data: ' . $e->getMessage());
         }
+    }
+
+    public function downloadTemplate(Request $request) {
+        $filePath = 'template_input_regulasi_baru.xlsx';
+        if (Storage::disk('public')->exists($filePath)) {
+            return Storage::disk('public')->download($filePath);
+        }
+        abort(404, 'File not found.');
     }
 }
