@@ -177,6 +177,7 @@ Route::prefix('sekretariat-jenderal')->name('sekretariat-jenderal.')->middleware
         Route::get('jumlah-regulasi-baru/{jumlah_regulasi_baru}/edit', [JumlahRegulasiBaruController::class, 'edit'])->name('jumlah-regulasi-baru.edit');
         Route::put('jumlah-regulasi-baru/{jumlah_regulasi_baru}', [JumlahRegulasiBaruController::class, 'update'])->name('jumlah-regulasi-baru.update');
         Route::delete('jumlah-regulasi-baru/{jumlah_regulasi_baru}', [JumlahRegulasiBaruController::class, 'destroy'])->name('jumlah-regulasi-baru.destroy');
+        Route::get('jumlah-regulasi-baru/downloadTemplate', [JumlahRegulasiBaruController::class, 'downloadTemplate'])->name('jumlah-regulasi-baru.downloadTemplate');
     });
     Route::get('jumlah-regulasi-baru/{jumlah_regulasi_baru}', [JumlahRegulasiBaruController::class, 'show'])->name('jumlah-regulasi-baru.show')->middleware('role:' . $crudRolesSekjen . ',' . $readOnlyRoles);
 
