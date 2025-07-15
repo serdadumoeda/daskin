@@ -9,8 +9,9 @@ use Maatwebsite\Excel\Concerns\WithValidation;
 use Maatwebsite\Excel\Concerns\Importable;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Validation\Rule;
+use Maatwebsite\Excel\Concerns\WithCalculatedFormulas;
 
-class JumlahSertifikasiKompetensiImport implements ToModel, WithHeadingRow, WithValidation
+class JumlahSertifikasiKompetensiImport implements ToModel, WithHeadingRow, WithValidation, WithCalculatedFormulas
 {
     use Importable;
 
@@ -99,7 +100,7 @@ class JumlahSertifikasiKompetensiImport implements ToModel, WithHeadingRow, With
             '*.tahun' => 'required|integer|digits:4|min:1900|max:' . (date('Y') + 5),
             '*.bulan' => 'required',
             '*.jenis_lsp' => ['required', Rule::in(['P1', 'P2', 'P3'])],
-            '*.jenis_kelamin' => ['required', Rule::in(array_merge(array_keys($this->jenisKelaminTextToKey), array_values($this->jenisKelaminTextToKey)))],
+            '*.jenis_kelamin' => ['required'],
             '*.provinsi' => 'required|string|max:255',
             '*.lapangan_usaha_kbli' => 'nullable|string|max:255',
             '*.kbli' => 'nullable|string|max:255',
