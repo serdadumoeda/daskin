@@ -43,8 +43,10 @@ use App\Http\Controllers\BinalavotasDashboardController;
 use App\Http\Controllers\BinwasnakerDashboardController;
 use App\Http\Controllers\PhiDashboardController;
 use App\Http\Controllers\BarenbangDashboardController;
+use App\Http\Controllers\Helpers\helperController;
 use App\Http\Controllers\IKPAController;
 use App\Http\Controllers\MainDashboardController;
+use App\Http\Controllers\RptkaController;
 
 /*
 |--------------------------------------------------------------------------
@@ -87,7 +89,6 @@ Route::get('/', function () {
 Route::middleware(['auth', 'role:' . $readOnlyRoles . ',' . $crudRolesItjen . ',' . $crudRolesSekjen . ',' . $crudRolesBinapenta . ',' . $crudRolesBinalavotas . ',' . $crudRolesBinwasnaker . ',' . $crudRolesPhi . ',' . $crudRolesBarenbang])
     ->group(function () {
         // This middleware now applies to all routes inside this group
-
         Route::get('/dashboard', [MainDashboardController::class, 'index'])->name('dashboard');
         Route::post('/dashboard/filter_bulan', [MainDashboardController::class, 'filterBulan'])->name('filterBulanDashboard');
         // Note: You might want to adjust the filter_bulan URL.
@@ -176,6 +177,7 @@ Route::prefix('sekretariat-jenderal')->name('sekretariat-jenderal.')->middleware
         Route::get('jumlah-regulasi-baru/{jumlah_regulasi_baru}/edit', [JumlahRegulasiBaruController::class, 'edit'])->name('jumlah-regulasi-baru.edit');
         Route::put('jumlah-regulasi-baru/{jumlah_regulasi_baru}', [JumlahRegulasiBaruController::class, 'update'])->name('jumlah-regulasi-baru.update');
         Route::delete('jumlah-regulasi-baru/{jumlah_regulasi_baru}', [JumlahRegulasiBaruController::class, 'destroy'])->name('jumlah-regulasi-baru.destroy');
+        Route::get('jumlah-regulasi-baru/downloadTemplate', [JumlahRegulasiBaruController::class, 'downloadTemplate'])->name('jumlah-regulasi-baru.downloadTemplate');
     });
     Route::get('jumlah-regulasi-baru/{jumlah_regulasi_baru}', [JumlahRegulasiBaruController::class, 'show'])->name('jumlah-regulasi-baru.show')->middleware('role:' . $crudRolesSekjen . ',' . $readOnlyRoles);
 
@@ -278,6 +280,7 @@ Route::prefix('binapenta')->name('binapenta.')->middleware(['auth'])->group(func
             Route::get('/{jumlahPenempatanKemnaker}/edit', [JumlahPenempatanKemnakerController::class, 'edit'])->name('edit');
             Route::put('/{jumlahPenempatanKemnaker}', [JumlahPenempatanKemnakerController::class, 'update'])->name('update');
             Route::delete('/{jumlahPenempatanKemnaker}', [JumlahPenempatanKemnakerController::class, 'destroy'])->name('destroy');
+            Route::get("/downloadTemplate", [JumlahPenempatanKemnakerController::class, 'downloadTemplate'])->name('downloadTemplate');
         });
         Route::get('/{jumlahPenempatanKemnaker}', [JumlahPenempatanKemnakerController::class, 'show'])->name('show')->middleware('role:' . $crudRolesBinapenta . ',' . $readOnlyRoles);
     });
@@ -292,6 +295,7 @@ Route::prefix('binapenta')->name('binapenta.')->middleware(['auth'])->group(func
             Route::get('/{jumlahLowonganPasker}/edit', [JumlahLowonganPaskerController::class, 'edit'])->name('edit');
             Route::put('/{jumlahLowonganPasker}', [JumlahLowonganPaskerController::class, 'update'])->name('update');
             Route::delete('/{jumlahLowonganPasker}', [JumlahLowonganPaskerController::class, 'destroy'])->name('destroy');
+            Route::get("/downloadTemplate", [JumlahLowonganPaskerController::class, 'downloadTemplate'])->name('downloadTemplate');
         });
         Route::get('/{jumlahLowonganPasker}', [JumlahLowonganPaskerController::class, 'show'])->name('show')->middleware('role:' . $crudRolesBinapenta . ',' . $readOnlyRoles);
     });
@@ -306,6 +310,7 @@ Route::prefix('binapenta')->name('binapenta.')->middleware(['auth'])->group(func
             Route::get('/{jumlahTkaDisetujui}/edit', [JumlahTkaDisetujuiController::class, 'edit'])->name('edit');
             Route::put('/{jumlahTkaDisetujui}', [JumlahTkaDisetujuiController::class, 'update'])->name('update');
             Route::delete('/{jumlahTkaDisetujui}', [JumlahTkaDisetujuiController::class, 'destroy'])->name('destroy');
+            Route::get("/download-template", [JumlahTkaDisetujuiController::class, 'downloadTemplate'])->name('download-template');
         });
         Route::get('/{jumlahTkaDisetujui}', [JumlahTkaDisetujuiController::class, 'show'])->name('show')->middleware('role:' . $crudRolesBinapenta . ',' . $readOnlyRoles);
     });
@@ -319,8 +324,17 @@ Route::prefix('binapenta')->name('binapenta.')->middleware(['auth'])->group(func
         Route::get('persetujuan-rptka/{persetujuan_rptka}/edit', [PersetujuanRptkaController::class, 'edit'])->name('persetujuan-rptka.edit');
         Route::put('persetujuan-rptka/{persetujuan_rptka}', [PersetujuanRptkaController::class, 'update'])->name('persetujuan-rptka.update');
         Route::delete('persetujuan-rptka/{persetujuan_rptka}', [PersetujuanRptkaController::class, 'destroy'])->name('persetujuan-rptka.destroy');
+        Route::get("persetujuan-rptka/download-template", [PersetujuanRptkaController::class, 'downloadTemplate'])->name('persetujuan-rptka.download-template');
     });
     Route::get('persetujuan-rptka/{persetujuan_rptka}', [PersetujuanRptkaController::class, 'show'])->name('persetujuan-rptka.show')->middleware('role:' . $crudRolesBinapenta . ',' . $readOnlyRoles);
+
+    Route::middleware('role:' . $crudRolesBinapenta)->group(function() {
+        Route::get("rptka/download-template", [RptkaController::class, 'downloadTemplate'])->name('rptka.download-template');
+        Route::post('rptka/import', [RptkaController::class, 'importExcel'])->name('rptka.import');
+        Route::resource('rptka', RptkaController::class)->except(['index','show']);
+    });
+    Route::get('rptka', [RptkaController::class, 'index'])->name('rptka.index')->middleware('role:' . $crudRolesBinapenta . ',' . $readOnlyRoles);
+    Route::get('rptka/{rptka}', [RptkaController::class, 'show'])->name('rptka.show')->middleware('role:' . $crudRolesBinapenta . ',' . $readOnlyRoles);
 });
 
 // Binalavotas
@@ -337,6 +351,7 @@ Route::prefix('binalavotas')->name('binalavotas.')->middleware(['auth'])->group(
             Route::get('/{jumlahKepesertaanPelatihan}/edit', [JumlahKepesertaanPelatihanController::class, 'edit'])->name('edit');
             Route::put('/{jumlahKepesertaanPelatihan}', [JumlahKepesertaanPelatihanController::class, 'update'])->name('update');
             Route::delete('/{jumlahKepesertaanPelatihan}', [JumlahKepesertaanPelatihanController::class, 'destroy'])->name('destroy');
+            Route::get("/downloadTemplate", [JumlahKepesertaanPelatihanController::class, 'downloadTemplate'])->name('downloadTemplate');
         });
         Route::get('/{jumlahKepesertaanPelatihan}', [JumlahKepesertaanPelatihanController::class, 'show'])->name('show')->middleware('role:' . $crudRolesBinalavotas . ',' . $readOnlyRoles);
     });
@@ -432,6 +447,7 @@ Route::prefix('phi')->name('phi.')->middleware(['auth'])->group(function () use 
         Route::get('perselisihan-ditindaklanjuti/{perselisihan_ditindaklanjuti}/edit', [PerselisihanDitindaklanjutiController::class, 'edit'])->name('perselisihan-ditindaklanjuti.edit');
         Route::put('perselisihan-ditindaklanjuti/{perselisihan_ditindaklanjuti}', [PerselisihanDitindaklanjutiController::class, 'update'])->name('perselisihan-ditindaklanjuti.update');
         Route::delete('perselisihan-ditindaklanjuti/{perselisihan_ditindaklanjuti}', [PerselisihanDitindaklanjutiController::class, 'destroy'])->name('perselisihan-ditindaklanjuti.destroy');
+        Route::get('perselisihan-ditindaklanjuti/downloadTemplate', [PerselisihanDitindaklanjutiController::class, 'downloadTemplate'])->name('perselisihan-ditindaklanjuti.downloadTemplate');
     });
 
     // MediasiBerhasilController
@@ -470,6 +486,7 @@ Route::prefix('barenbang')->name('barenbang.')->middleware(['auth'])->group(func
             Route::get('/{jumlahKajianRekomendasi}/edit', [JumlahKajianRekomendasiController::class, 'edit'])->name('edit');
             Route::put('/{jumlahKajianRekomendasi}', [JumlahKajianRekomendasiController::class, 'update'])->name('update');
             Route::delete('/{jumlahKajianRekomendasi}', [JumlahKajianRekomendasiController::class, 'destroy'])->name('destroy');
+            Route::get("/downloadTemplate", [JumlahKajianRekomendasiController::class, 'downloadTemplate'])->name('downloadTemplate');
         });
         Route::get('/{jumlahKajianRekomendasi}', [JumlahKajianRekomendasiController::class, 'show'])->name('show')->middleware('role:' . $crudRolesBarenbang . ',' . $readOnlyRoles);
     });
@@ -484,6 +501,7 @@ Route::prefix('barenbang')->name('barenbang.')->middleware(['auth'])->group(func
             Route::get('/{aplikasiIntegrasiSiapkerja}/edit', [AplikasiIntegrasiSiapkerjaController::class, 'edit'])->name('edit');
             Route::put('/{aplikasiIntegrasiSiapkerja}', [AplikasiIntegrasiSiapkerjaController::class, 'update'])->name('update');
             Route::delete('/{aplikasiIntegrasiSiapkerja}', [AplikasiIntegrasiSiapkerjaController::class, 'destroy'])->name('destroy');
+            Route::get("/downloadTemplate", [AplikasiIntegrasiSiapkerjaController::class, 'downloadTemplate'])->name('downloadTemplate');
         });
         Route::get('/{aplikasiIntegrasiSiapkerja}', [AplikasiIntegrasiSiapkerjaController::class, 'show'])->name('show')->middleware('role:' . $crudRolesBarenbang . ',' . $readOnlyRoles);
     });
@@ -498,6 +516,7 @@ Route::prefix('barenbang')->name('barenbang.')->middleware(['auth'])->group(func
             Route::get('/{dataKetenagakerjaan}/edit', [DataKetenagakerjaanController::class, 'edit'])->name('edit');
             Route::put('/{dataKetenagakerjaan}', [DataKetenagakerjaanController::class, 'update'])->name('update');
             Route::delete('/{dataKetenagakerjaan}', [DataKetenagakerjaanController::class, 'destroy'])->name('destroy');
+            Route::get("/downloadTemplate", [DataKetenagakerjaanController::class, 'downloadTemplate'])->name('downloadTemplate');
         });
         Route::get('/{dataKetenagakerjaan}', [DataKetenagakerjaanController::class, 'show'])->name('show')->middleware('role:' . $crudRolesBarenbang . ',' . $readOnlyRoles);
     });

@@ -1,31 +1,28 @@
 @extends('layouts.app')
 
 @section('title', 'Dashboard PHI & Jamsos')
-@section('page_title', 'PHI & Jamsos')
+@section('page_title', 'PHI & JAMSOS')
 
 @section('header_filters')
     <form method="GET" action="{{ route('phi.dashboard') }}" class="flex flex-col sm:flex-row items-center gap-3 w-full">
         {{-- Tahun --}}
         <div class="flex-1 w-full sm:w-auto">
             <label for="tahun" class="sr-only">Tahun</label>
-            <select name="tahun" id="tahun" class="form-input w-full px-3 py-2 border border-gray-300 rounded-md text-sm shadow-sm focus:border-primary focus:ring focus:ring-primary focus:ring-opacity-50">
-                @php
-                    $currentLoopYear = date('Y');
-                @endphp
-                @for ($yearOption = $currentLoopYear + 1; $yearOption >= $currentLoopYear - 4; $yearOption--)
+            <select name="tahun" id="tahun" class="form-input w-full px-3 py-2 border border-gray-300 rounded-md text-sm shadow-sm focus:border-primary focus:ring focus:ring-primary focus:ring-opacity-50 filter_dashboard_tahun">
+               @foreach ($availableYears as $yearOption)
                     <option value="{{ $yearOption }}" {{ $selectedYear == $yearOption ? 'selected' : '' }}>{{ $yearOption }}</option>
-                @endfor
+                @endforeach
             </select>
         </div>
 
         {{-- Bulan --}}
         <div class="flex-1 w-full sm:w-auto">
             <label for="bulan" class="sr-only">Bulan</label>
-            <select name="bulan" id="bulan" class="form-input w-full px-3 py-2 border border-gray-300 rounded-md text-sm shadow-sm focus:border-primary focus:ring focus:ring-primary focus:ring-opacity-50">
+            <select name="bulan" id="bulan" class="form-input w-full px-3 py-2 border border-gray-300 rounded-md text-sm shadow-sm focus:border-primary focus:ring focus:ring-primary focus:ring-opacity-50 filter_dashboard_bulan">
                 <option value="">Semua Bulan (Tahunan)</option>
                 {{-- Pastikan array ini ditulis dengan benar --}}
-                @foreach (['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'] as $monthKey => $monthName)
-                    <option value="{{ $monthKey + 1 }}" {{ $selectedMonth == ($monthKey + 1) ? 'selected' : '' }}>{{ $monthName }}</option>
+                @foreach ($monthsForFilter as $monthKey => $monthName)
+                    <option value="{{ $monthKey + 1 }}" {{ ($selectedMonth != null) && $selectedMonth == ($monthKey + 1) ? 'selected' : '' }}>{{ $monthName }}</option>
                 @endforeach
             </select>
         </div>
@@ -141,6 +138,37 @@
 <script src="https://cdn.jsdelivr.net/npm/echarts@5.5.0/dist/echarts.min.js"></script>
 <script>
     document.addEventListener("DOMContentLoaded", function () {
+        $(document).ready(function(){
+            $(".filter_dashboard_tahun").change(function(){
+            const csrfToken = $('meta[name="csrf-token"]').attr('content');
+            $.ajax({
+                headers: {
+                    'X-CSRF-TOKEN': csrfToken
+                },
+                url : "{{ url('/') . '/dashboard/filter_bulan' }}",
+                data : {
+                    tahun : $('.filter_dashboard_tahun').val()
+                },
+                type: 'POST',
+                success : function(param){
+                    $('.filter_dashboard_bulan').html('');
+                    $('.filter_dashboard_bulan').append($('<option>', {
+                            text: 'Semua Bulan (Tahunan)'
+                        }));
+                    param.month.map(function(k,v){
+                        
+                        $('.filter_dashboard_bulan').append($('<option>', {
+                            value: parseInt(v + 1),
+                            text: k
+                        }));
+                    })
+                    
+                    
+                    
+                }
+            })
+        })
+    })
 
         function createMultiSeriesChart(elementId, labels, seriesConfig) {
             const chartDom = document.getElementById(elementId);

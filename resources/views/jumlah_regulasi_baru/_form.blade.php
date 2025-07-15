@@ -19,39 +19,47 @@
     </div>
 </div>
 
-{{-- Input Satuan Kerja diganti menjadi Substansi --}}
-<div class="mb-6">
-    <label for="substansi_regulasi" class="block text-sm font-medium text-gray-700 mb-1">Substansi <span class="text-red-500">*</span></label>
-    <select name="substansi" id="substansi_regulasi" required class="form-input w-full pr-8">
-        <option value="">Pilih Substansi</option>
-        @foreach($substansiOptions as $key => $value)
-            <option value="{{ $key }}"
-                    {{ old('substansi', $jumlahRegulasiBaru->substansi ?? '') == $key ? 'selected' : '' }}>
-                {{ $value }}
-            </option>
-        @endforeach
-    </select>
-    @error('substansi') <span class="text-xs text-red-500 mt-1">{{ $message }}</span> @enderror
+<div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
+    <div>
+        <label for="substansi_regulasi" class="block text-sm font-medium text-gray-700 mb-1">Substansi <span class="text-red-500">*</span></label>
+        <select name="substansi" id="substansi_regulasi" required class="form-input w-full pr-8">
+            <option value="">Pilih Substansi</option>
+            @foreach($substansiOptions as $key => $value)
+                <option value="{{ $key }}"
+                        {{ old('substansi', $jumlahRegulasiBaru->substansi ?? '') == $key ? 'selected' : '' }}>
+                    {{ $value }}
+                </option>
+            @endforeach
+        </select>
+        @error('substansi') <span class="text-xs text-red-500 mt-1">{{ $message }}</span> @enderror
+    </div>
+    <div>
+        <label for="jenis_regulasi_regulasi" class="block text-sm font-medium text-gray-700 mb-1">Jenis Regulasi <span class="text-red-500">*</span></label>
+        <select name="jenis_regulasi" id="jenis_regulasi_regulasi" required class="form-input w-full pr-8">
+            <option value="">Pilih Jenis Regulasi</option>
+            @foreach($jenisRegulasiOptions as $key => $value) {{-- Menggunakan $jenisRegulasiOptions yang sudah diupdate dari controller --}}
+                <option value="{{ $key }}" {{ old('jenis_regulasi', $jumlahRegulasiBaru->jenis_regulasi ?? '') == $key ? 'selected' : '' }}>
+                    {{ $value }}
+                </option>
+            @endforeach
+        </select>
+        @error('jenis_regulasi') <span class="text-xs text-red-500 mt-1">{{ $message }}</span> @enderror
+    </div>
 </div>
 
 <div class="mb-6">
-    <label for="jenis_regulasi_regulasi" class="block text-sm font-medium text-gray-700 mb-1">Jenis Regulasi <span class="text-red-500">*</span></label>
-    <select name="jenis_regulasi" id="jenis_regulasi_regulasi" required class="form-input w-full pr-8">
-        <option value="">Pilih Jenis Regulasi</option>
-        @foreach($jenisRegulasiOptions as $key => $value) {{-- Menggunakan $jenisRegulasiOptions yang sudah diupdate dari controller --}}
-            <option value="{{ $key }}" {{ old('jenis_regulasi', $jumlahRegulasiBaru->jenis_regulasi ?? '') == $key ? 'selected' : '' }}>
-                {{ $value }}
-            </option>
-        @endforeach
-    </select>
-    @error('jenis_regulasi') <span class="text-xs text-red-500 mt-1">{{ $message }}</span> @enderror
+    <label for="judul_regulasi" class="block text-sm font-medium text-gray-700 mb-1">Judul Regulasi <span class="text-red-500">*</span></label>
+    <input type="text" name="judul_regulasi" id="judul_regulasi"
+        value="{{ old('judul_regulasi', $jumlahRegulasiBaru->judul_regulasi ?? '') }}" required
+        class="form-input w-full" maxlength="255" placeholder="Masukkan judul regulasi">
+    @error('judul_regulasi') <span class="text-xs text-red-500 mt-1">{{ $message }}</span> @enderror
 </div>
 
 <div class="mb-6">
-    <label for="jumlah_regulasi_input" class="block text-sm font-medium text-gray-700 mb-1">Jumlah Regulasi <span class="text-red-500">*</span></label>
-    <input type="number" name="jumlah_regulasi" id="jumlah_regulasi_input" value="{{ old('jumlah_regulasi', $jumlahRegulasiBaru->jumlah_regulasi ?? 0) }}" required
-           class="form-input w-full" min="0">
-    @error('jumlah_regulasi') <span class="text-xs text-red-500 mt-1">{{ $message }}</span> @enderror
+    <label for="keterangan" class="block text-sm font-medium text-gray-700 mb-1">Keterangan <span class="text-red-500">*</span></label>
+    <textarea name="keterangan" id="keterangan" required
+        class="form-input w-full" rows="5" placeholder="Masukkan keterangan">{{ old('keterangan', $jumlahRegulasiBaru->keterangan ?? '') }}</textarea>
+    @error('keterangan') <span class="text-xs text-red-500 mt-1">{{ $message }}</span> @enderror
 </div>
 
 <div class="flex justify-end space-x-3 mt-8">

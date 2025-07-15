@@ -1,31 +1,28 @@
 @extends('layouts.app')
 
 @section('title', 'Dashboard Binalavotas')
-@section('page_title', 'Binalavotas')
+@section('page_title', 'BINALAVOTAS')
 
 @section('header_filters')
     <form method="GET" action="{{ route('binalavotas.dashboard') }}" class="flex flex-col sm:flex-row items-center gap-3 w-full">
         {{-- Tahun --}}
         <div class="flex-1 w-full sm:w-auto">
             <label for="tahun" class="sr-only">Tahun</label>
-            <select name="tahun" id="tahun" class="form-input w-full px-3 py-2 border border-gray-300 rounded-md text-sm shadow-sm focus:border-primary focus:ring focus:ring-primary focus:ring-opacity-50">
-                @php
-                    $currentLoopYear = date('Y');
-                @endphp
-                @for ($yearOption = $currentLoopYear + 1; $yearOption >= $currentLoopYear - 4; $yearOption--)
+            <select name="tahun" id="tahun" class="form-input w-full px-3 py-2 border border-gray-300 rounded-md text-sm shadow-sm focus:border-primary focus:ring focus:ring-primary focus:ring-opacity-50 filter_dashboard_tahun">
+                @foreach ($availableYears as $yearOption)
                     <option value="{{ $yearOption }}" {{ $selectedYear == $yearOption ? 'selected' : '' }}>{{ $yearOption }}</option>
-                @endfor
+                @endforeach
             </select>
         </div>
 
         {{-- Bulan --}}
         <div class="flex-1 w-full sm:w-auto">
             <label for="bulan" class="sr-only">Bulan</label>
-            <select name="bulan" id="bulan" class="form-input w-full px-3 py-2 border border-gray-300 rounded-md text-sm shadow-sm focus:border-primary focus:ring focus:ring-primary focus:ring-opacity-50">
+            <select name="bulan" id="bulan" class="form-input w-full px-3 py-2 border border-gray-300 rounded-md text-sm shadow-sm focus:border-primary focus:ring focus:ring-primary focus:ring-opacity-50 filter_dashboard_bulan">
                 <option value="">Semua Bulan (Tahunan)</option>
                 {{-- Pastikan array ini ditulis dengan benar --}}
-                @foreach (['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'] as $monthKey => $monthName)
-                    <option value="{{ $monthKey + 1 }}" {{ $selectedMonth == ($monthKey + 1) ? 'selected' : '' }}>{{ $monthName }}</option>
+                @foreach ($monthsForFilter as $monthKey => $monthName)
+                    <option value="{{ $monthKey + 1 }}" {{ ($selectedMonth != null) && $selectedMonth == ($monthKey + 1) ? 'selected' : '' }}>{{ $monthName }}</option>
                 @endforeach
             </select>
         </div>
@@ -44,7 +41,6 @@
 @section('content')
 <div class="space-y-8">
 
-    <!-- <h2 class="text-xl font-semibold text-gray-800 -mb-4">Kinerja Umum Binalavotas</h2> -->
     @php
         $currentSelectedYear = $selectedYear ?? date('Y'); // Menggunakan $selectedYear dari controller atau tahun ini
         $currentSelectedMonth = $selectedMonth ?? null; // Menggunakan $selectedMonth dari controller
@@ -105,8 +101,8 @@
                 {{-- Kartu Jumlah Sertifikasi Kompetensi --}}
                 <a href="{{ route('binalavotas.jumlah-sertifikasi-kompetensi.index') }}" class="stat-card-link-wrapper">
                     <div class="stat-card">
-                        <div class="stat-card-icon-wrapper bg-green-100 mr-4">
-                            <i class="ri-shield-star-line text-green-500 text-2xl"></i>
+                        <div class="stat-card-icon-wrapper bg-orange-100 mr-4">
+                            <i class="ri-shield-star-line text-orange-500 text-2xl"></i>
                         </div>
                         <div class="stat-card-info">
                             <p class="stat-card-title">Sertifikasi</p>
@@ -136,6 +132,38 @@
 @push('scripts')
 <script src="https://cdn.jsdelivr.net/npm/echarts@5.5.0/dist/echarts.min.js"></script>
 <script>
+    
+    $(document).ready(function(){
+       $(".filter_dashboard_tahun").change(function(){
+        const csrfToken = $('meta[name="csrf-token"]').attr('content');
+         $.ajax({
+             headers: {
+                'X-CSRF-TOKEN': csrfToken
+            },
+            url : "{{ url('/') . '/dashboard/filter_bulan' }}",
+            data : {
+                tahun : $('.filter_dashboard_tahun').val()
+            },
+            type: 'POST',
+            success : function(param){
+                $('.filter_dashboard_bulan').html('');
+                $('.filter_dashboard_bulan').append($('<option>', {
+                        text: 'Semua Bulan (Tahunan)'
+                    }));
+                param.month.map(function(k,v){
+                    
+                    $('.filter_dashboard_bulan').append($('<option>', {
+                        value: parseInt(v + 1),
+                        text: k
+                    }));
+                })
+                
+                
+                
+            }
+        })
+       })
+    })
     document.addEventListener("DOMContentLoaded", function () {
 
         // Fungsi untuk membuat chart tren bulanan & kumulatif
@@ -235,13 +263,13 @@
         }
 
         // 1. Render Chart Tren Peserta Pelatihan
-        renderTrendChart('echart-binalavotas-peserta-pelatihan-trend', 'peserta_pelatihan', 'Peserta Pelatihan', '#3b82f6', '#1e40af');
+        renderTrendChart('echart-binalavotas-peserta-pelatihan-trend', 'peserta_pelatihan', 'Peserta Pelatihan', '#3b82f6', '#d97706');
 
         // 2. Render Chart Tren Lulus Pelatihan
-        renderTrendChart('echart-binalavotas-lulus-pelatihan-trend', 'lulus_pelatihan', 'Lulus Pelatihan', '#10b981', '#059669');
+        renderTrendChart('echart-binalavotas-lulus-pelatihan-trend', 'lulus_pelatihan', 'Lulus Pelatihan', '#D8B4FE', '#1e40af');
 
         // 3. Render Chart Tren Sertifikasi Kompetensi
-        renderTrendChart('echart-binalavotas-sertifikasi-trend', 'sertifikasi', 'Sertifikasi Kompetensi', '#f59e0b', '#d97706');
+        renderTrendChart('echart-binalavotas-sertifikasi-trend', 'sertifikasi', 'Sertifikasi Kompetensi', '#f59e0b', '#A855F7');
 
         // 4. Render Pie Charts (Opsional)
         renderPieChart('echart-binalavotas-peserta-penyelenggara-pie', 'peserta_penyelenggara', 'Peserta by Penyelenggara');

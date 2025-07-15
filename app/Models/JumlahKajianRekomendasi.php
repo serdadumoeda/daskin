@@ -15,16 +15,16 @@ class JumlahKajianRekomendasi extends Model
         'tahun',
         'bulan',
         'substansi',
-        'jenis_output',
-        'jumlah',
+        'judul_kajian_rekomendasi',
+        'persentase',
     ];
 
     protected $casts = [
         'tahun' => 'integer',
         'bulan' => 'integer',
         'substansi' => 'integer',
-        'jenis_output' => 'integer',
-        'jumlah' => 'integer',
+        'judul_kajian_rekomendasi' => 'string',
+        'persentase' => 'integer',
         'created_at' => 'datetime',
         'updated_at' => 'datetime',
     ];

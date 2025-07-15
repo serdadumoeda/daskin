@@ -12,7 +12,7 @@
         </a>
     </div>
     <form action="{{ route('inspektorat.progress-temuan-internal.store') }}" method="POST">
-        @include('progress_temuan_internal._form', ['progressItem' => $progressItem, 'unitKerjaEselonIs' => $unitKerjaEselonIs, 'satuanKerjas' => $satuanKerjas])
+        @include('progress_temuan_internal._form', ['progressItem' => $progressItem, 'unitKerjaEselonIs' => $unitKerjaEselonIs])
     </form>
 </div>
 @endsection

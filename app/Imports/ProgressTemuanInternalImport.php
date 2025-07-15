@@ -18,13 +18,11 @@ class ProgressTemuanInternalImport implements ToModel, WithHeadingRow, WithValid
     use Importable;
 
     private $unitKerjaEselonIKodes;
-    private $satuanKerjaKodes;
 
     public function __construct()
     {
         // Mengambil kode yang valid untuk validasi 'exists' secara manual
         $this->unitKerjaEselonIKodes = UnitKerjaEselonI::pluck('kode_uke1')->toArray();
-        $this->satuanKerjaKodes = SatuanKerja::pluck('kode_sk')->toArray();
     }
 
     /**
@@ -43,72 +41,66 @@ class ProgressTemuanInternalImport implements ToModel, WithHeadingRow, WithValid
 
     public function model(array $row)
     {
-        // Validasi keberadaan kode_unit_kerja_eselon_i
-        // Pastikan header Excel 'kode_unit_kerja_eselon_i' ada dan tidak null
-        $kodeUke1 = $row['kode_unit_kerja_eselon_i'] ?? null;
-        if (empty($kodeUke1) || !in_array($kodeUke1, $this->unitKerjaEselonIKodes)) {
-            Log::warning("Import ProgressTemuanInternal: Kode Unit Kerja Eselon I '{$kodeUke1}' tidak valid atau tidak ditemukan. Baris dilewati: " . json_encode($row));
-            return null; 
-        }
-        
-        // Validasi keberadaan kode_satuan_kerja
-        // Pastikan header Excel 'kode_satuan_kerja' ada dan tidak null
-        $kodeSk = $row['kode_satuan_kerja'] ?? null;
-        if (empty($kodeSk) || !in_array($kodeSk, $this->satuanKerjaKodes)) {
-            Log::warning("Import ProgressTemuanInternal: Kode Satuan Kerja '{$kodeSk}' tidak valid atau tidak ditemukan. Baris dilewati: " . json_encode($row));
-            return null;
-        }
 
-        $temuanAdminKasus = (int)($row['temuan_administratif_kasus'] ?? 0);
-        $tindakLanjutAdminKasus = (int)($row['tindak_lanjut_administratif_kasus'] ?? 0);
-        $temuanKerugianRp = (float)($row['temuan_kerugian_negara_rp'] ?? 0);
-        $tindakLanjutKerugianRp = (float)($row['tindak_lanjut_kerugian_negara_rp'] ?? 0);
+        $rekomendasiAdministratif = (int)($row['rekomendasi_administratif_jumlah'] ?? 0);
+        $rekomendasiKeuangan = (int)($row['rekomendasi_keuangan_jumlah'] ?? 0);
+        $nilaiKeuangan = (int)($row['nilai_keuangan_rp'] ?? 0);
+        $rekomendasiAdministratifTL = (int)($row['rekomendasi_administratif_yang_ditindaklanjuti_jumlah'] ?? 0);
+        $rekomendasiKeuanganTL = (int)($row['rekomendasi_keuangan_yang_ditindaklanjuti_jumlah'] ?? 0);
+        $nilaiKeuanganTL = (int)($row['nilai_keuangan_yang_ditindaklanjuti_rp'] ?? 0);
 
-        $persentaseAdmin = ($temuanAdminKasus > 0)
-            ? round(($tindakLanjutAdminKasus / $temuanAdminKasus) * 100, 2)
-            : 0;
-        $persentaseKerugian = ($temuanKerugianRp > 0)
-            ? round(($tindakLanjutKerugianRp / $temuanKerugianRp) * 100, 2)
-            : 0;
-            
-        $bulanInput = $row['bulan'] ?? null;
-        $bulan = null;
-        if (is_numeric($bulanInput) && $bulanInput >= 1 && $bulanInput <= 12) {
-            $bulan = (int)$bulanInput;
-        } else if (is_string($bulanInput)) {
+        $persentaseRekomendasiAdministratifTL = $rekomendasiAdministratifTL ? round($rekomendasiAdministratifTL / $rekomendasiAdministratif, 2) : 0;
+        $persentaseRekomendasiKeuanganTL = $rekomendasiKeuanganTL ? round($rekomendasiKeuanganTL / $rekomendasiKeuangan, 2) : 0;
+        $persentaseNilaiKeuanganTL = $nilaiKeuanganTL ? round($nilaiKeuanganTL / $nilaiKeuangan, 2) : 0;
+
+        // Konversi bulan dari nama (jika di Excel berupa nama) atau pastikan angka 1-12
+        $bulan = $row['bulan'];
+        if (!is_numeric($bulan) || $bulan < 1 || $bulan > 12) {
+            // Coba konversi nama bulan ke angka, contoh sederhana:
             $bulanMap = [
-                'januari' => 1, 'jan' => 1,
-                'februari' => 2, 'feb' => 2,
-                'maret' => 3, 'mar' => 3,
-                'april' => 4, 'apr' => 4,
-                'mei' => 5,
-                'juni' => 6, 'jun' => 6,
-                'juli' => 7, 'jul' => 7,
-                'agustus' => 8, 'agu' => 8, 'ags' => 8,
-                'september' => 9, 'sep' => 9,
-                'oktober' => 10, 'okt' => 10,
-                'november' => 11, 'nov' => 11,
-                'desember' => 12, 'des' => 12,
+                'januari' => 1, 'februari' => 2, 'maret' => 3, 'april' => 4,
+                'mei' => 5, 'juni' => 6, 'juli' => 7, 'agustus' => 8,
+                'september' => 9, 'oktober' => 10, 'november' => 11, 'desember' => 12,
             ];
-            $bulan = $bulanMap[strtolower(trim($bulanInput))] ?? null;
+            $bulan = $bulanMap[strtolower(trim($bulan))] ?? null;
+            if ($bulan === null) {
+                 Log::warning("Import ProgressTemuanBPM: Format bulan '{$row['bulan']}' tidak valid. Baris dilewati: " . json_encode($row));
+                return null;
+            }
         }
-        
-        if ($bulan === null) {
-            Log::warning("Import ProgressTemuanInternal: Format bulan '{$row['bulan']}' tidak valid. Baris dilewati: " . json_encode($row));
+
+        $unitKerjaMap = [
+            "Sekretariat Jenderal" => "UKE1-001",
+            "Direktorat Jenderal Pembinaan Pelatihan Vokasi dan Produktivitas" => "UKE1-002",
+            "Direktorat Jenderal Pembinaan Penempatan Tenaga Kerja dan Perluasan Kesempatan Kerja" => "UKE1-003",
+            "Direktorat Jenderal Pembinaan Hubungan Industrial dan Jaminan Sosial Tenaga Kerja" => "UKE1-004",
+            "Direktorat Jenderal Pembinaan Pengawasan Ketenagakerjaan dan Keselamatan dan Kesehatan Kerja" => "UKE1-005",
+            "Badan Perencanaan dan Pengembangan Ketenagakerjaan" => "UKE1-006",
+            "Inspektorat Jenderal" => "UKE1-007",
+            "Staf Ahli Bidang Ekonomi Ketenagakerjaan" => "UKE1-008",
+            "Staf Ahli Bidang Hubungan Internasional" => "UKE1-009",
+            "Staf Ahli Bidang Hubungan Antar Lembaga" => "UKE1-010",
+            "Staf Ahli Bidang Sosial, Politik, dan Kebijakan Publik" => "UKE1-011",
+        ];
+        $unitKerja = $unitKerjaMap[$row['unit_kerja']] ?? null;
+        if ($unitKerja === null) {
+            Log::warning("Import ProgressTemuanBPM: Unit kerja '{$row['unit_kerja']}' tidak valid. Baris dilewati: " . json_encode($row));
             return null;
         }
 
         return new ProgressTemuanInternal([
             'tahun'                                 => $row['tahun'],
             'bulan'                                 => $bulan,
-            'kode_unit_kerja_eselon_i'              => $kodeUke1,
-            'kode_satuan_kerja'                     => $kodeSk,
-            'temuan_administratif_kasus'            => $temuanAdminKasus,
-            'temuan_kerugian_negara_rp'             => $temuanKerugianRp,
-            'tindak_lanjut_administratif_kasus'     => $tindakLanjutAdminKasus,
-            'tindak_lanjut_kerugian_negara_rp'      => $tindakLanjutKerugianRp,
-            'persentase_tindak_lanjut_administratif'=> $persentaseAdmin,
-            'persentase_tindak_lanjut_kerugian_negara' => $persentaseKerugian,
+            'kode_unit_kerja_eselon_i'              => $unitKerja,
+            'rekomendasi_administratif'             => $rekomendasiAdministratif,
+            'rekomendasi_keuangan'                  => $rekomendasiKeuangan,
+            'nilai_keuangan'                        => $nilaiKeuangan,
+            'rekomendasi_administratif_tl'          => $rekomendasiAdministratifTL,
+            'rekomendasi_keuangan_tl'               => $rekomendasiKeuanganTL,
+            'nilai_keuangan_tl'                     => $nilaiKeuanganTL,
+            'persentase_rekomendasi_administratif_tl'   => $persentaseRekomendasiAdministratifTL,
+            'persentase_rekomendasi_keuangan_tl'        => $persentaseRekomendasiKeuanganTL,
+            'persentase_nilai_keuangan_tl'              => $persentaseNilaiKeuanganTL,
         ]);
     }
 
@@ -116,33 +108,33 @@ class ProgressTemuanInternalImport implements ToModel, WithHeadingRow, WithValid
     {
         return [
             '*.tahun' => 'required|integer|digits:4|min:1900|max:' . (date('Y') + 5),
-            '*.bulan' => 'required', 
-            '*.kode_unit_kerja_eselon_i' => 'required|string',
-            '*.kode_satuan_kerja' => 'required|string',
-            '*.temuan_administratif_kasus' => 'required|integer|min:0',
-            '*.temuan_kerugian_negara_rp' => 'required|numeric|min:0',
-            '*.tindak_lanjut_administratif_kasus' => 'required|integer|min:0|lte:*.temuan_administratif_kasus',
-            '*.tindak_lanjut_kerugian_negara_rp' => 'required|numeric|min:0|lte:*.temuan_kerugian_negara_rp',
+            '*.bulan' => 'required',
+            '*.unit_kerja' => 'required|string',
+            '*.rekomendasi_administratif_jumlah' => 'required|integer|min:0',
+            '*.rekomendasi_keuangan_jumlah' => 'required|integer|min:0',
+            '*.nilai_keuangan_rp' => 'required|integer|min:0',
+            '*.rekomendasi_administratif_yang_ditindaklanjuti_jumlah' => 'required|integer|min:0|lte:*.rekomendasi_administratif_jumlah',
+            '*.rekomendasi_keuangan_yang_ditindaklanjuti_jumlah' => 'required|integer|min:0|lte:*.rekomendasi_keuangan_jumlah',
+            '*.nilai_keuangan_yang_ditindaklanjuti_rp' => 'required|integer|min:0|lte:*.nilai_keuangan_rp',
         ];
     }
 
     public function customValidationMessages()
     {
         return [
-            '*.tahun.required' => 'Kolom tahun wajib diisi untuk setiap baris.',
-            '*.bulan.required' => 'Kolom bulan wajib diisi atau formatnya tidak valid untuk setiap baris.',
-            '*.kode_unit_kerja_eselon_i.required' => 'Kolom kode_unit_kerja_eselon_i wajib diisi.',
-            '*.kode_satuan_kerja.required' => 'Kolom kode_satuan_kerja wajib diisi.',
-            '*.temuan_administratif_kasus.required' => 'Kolom temuan_administratif_kasus wajib diisi.',
-            '*.temuan_administratif_kasus.integer' => 'Kolom temuan_administratif_kasus harus berupa angka.',
-            '*.temuan_administratif_kasus.min' => 'Kolom temuan_administratif_kasus minimal 0.',
-            '*.tindak_lanjut_administratif_kasus.lte' => 'Tindak lanjut kasus admin tidak boleh melebihi temuan kasus admin.',
-            '*.tindak_lanjut_kerugian_negara_rp.lte' => 'Tindak lanjut kerugian negara tidak boleh melebihi temuan kerugian negara.',
+            '*.tahun.required' => 'Kolom Tahun wajib diisi untuk setiap baris.',
+            '*.bulan.required' => 'Kolom Bulan wajib diisi atau formatnya tidak valid untuk setiap baris.',
+            '*.unit_kerja.required' => 'Kolom Unit Kerja wajib diisi.',
+            '*.rekomendasi_administratif_jumlah.required' => 'Kolom Rekomendasi Administratif wajib diisi.',
+            '*.rekomendasi_administratif_jumlah.integer' => 'Kolom Rekomendasi Administratif harus berupa angka.',
+            '*.rekomendasi_administratif_jumlah.min' => 'Kolom Rekomendasi Administratif minimal 0.',
+            '*.rekomendasi_administratif_yang_ditindaklanjuti_jumlah.lte' => 'Rekomendasi Administrasi yang ditindaklanjut tidak boleh melebihi Rekomendasi Administrasi.',
+            '*.nilai_keuangan_yang_ditindaklanjuti_rp.lte' => 'Nilai Keuangan yang ditindaklanjuti tidak boleh melebihi Nilai Keuangan.',
         ];
     }
 
     public function headingRow(): int
     {
-        return 1; 
+        return 1;
     }
 }

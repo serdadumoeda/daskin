@@ -16,7 +16,8 @@ class JumlahRegulasiBaru extends Model
         'bulan',
         'substansi',         // Baru
         'jenis_regulasi',
-        'jumlah_regulasi',
+        'judul_regulasi',
+        'keterangan'
     ];
 
     /**
@@ -29,7 +30,8 @@ class JumlahRegulasiBaru extends Model
         'bulan' => 'integer',
         'substansi' => 'integer', // Baru
         'jenis_regulasi' => 'integer',
-        'jumlah_regulasi' => 'integer',
+        'judul_regulasi' => 'string',
+        'keterangan' => 'string',
         'created_at' => 'datetime',
         'updated_at' => 'datetime',
     ];

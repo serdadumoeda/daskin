@@ -17,10 +17,7 @@ class PersetujuanRptka extends Model
         'jenis_kelamin',
         'negara_asal',
         'jabatan',
-        'lapangan_usaha_kbli', // Tetap di fillable
         'provinsi_penempatan',
-        'status_pengajuan',
-        'jumlah',
     ];
 
     protected $casts = [
@@ -28,10 +25,7 @@ class PersetujuanRptka extends Model
         'bulan' => 'integer',
         'jenis_kelamin' => 'integer',
         'jabatan' => 'integer',
-        'lapangan_usaha_kbli' => 'string', // Diubah ke string
         'provinsi_penempatan' => 'string',
-        'status_pengajuan' => 'integer',
-        'jumlah' => 'integer',
         'created_at' => 'datetime',
         'updated_at' => 'datetime',
     ];
@@ -49,12 +43,11 @@ class PersetujuanRptka extends Model
         5 => 'Profesional',
     ];
 
-    // Hapus LAPANGAN_USAHA_KBLI_OPTIONS
-    // public const LAPANGAN_USAHA_KBLI_OPTIONS = [ ... ];
-
     public const STATUS_PENGAJUAN_OPTIONS = [
-        1 => 'Diterima',
-        2 => 'Ditolak',
+        1 => 'Pengajuan',
+        2 => 'Diterima',
+        3 => 'Ditolak',
+        4 => 'Dikembalikan'
     ];
 
     public function getJenisKelaminTextAttribute(): string
@@ -65,13 +58,5 @@ class PersetujuanRptka extends Model
     public function getJabatanTextAttribute(): string
     {
         return self::JABATAN_OPTIONS[$this->jabatan] ?? 'Tidak Diketahui';
-    }
-
-    // Hapus getLapanganUsahaKbliTextAttribute()
-    // public function getLapanganUsahaKbliTextAttribute(): string { ... }
-
-    public function getStatusPengajuanTextAttribute(): string
-    {
-        return self::STATUS_PENGAJUAN_OPTIONS[$this->status_pengajuan] ?? 'Tidak Diketahui';
     }
 }

@@ -1,7 +1,7 @@
 @extends('layouts.app')
 
 @section('title', 'Jumlah Kajian dan Rekomendasi')
-@section('page_title', 'Manajemen Jumlah Kajian dan Rekomendasi')
+@section('page_title', 'Manajemen Jumlah Kajian dan Rekomendasi Kebijakan')
 
 {{-- TIDAK DIUBAH: Blok PHP dan fungsi sortableLink asli Anda dipertahankan --}}
 @php
@@ -22,7 +22,7 @@ if (!function_exists('sortableLinkKajian')) {
 }
 $sortBy = $currentSortBy ?? request('sort_by', 'id');
 $sortDirection = $currentSortDirection ?? request('sort_direction', 'desc');
-$requestFilters = request()->only(['tahun_filter', 'bulan_filter', 'substansi_filter', 'jenis_output_filter']);
+$requestFilters = request()->only(['tahun_filter', 'bulan_filter', 'substansi_filter', 'judul_kajian_rekomendasi_filter']);
 @endphp
 
 
@@ -60,15 +60,8 @@ $requestFilters = request()->only(['tahun_filter', 'bulan_filter', 'substansi_fi
                 </select>
             </div>
             <div class="flex-grow">
-                <label for="jenis_output_filter_kajian" class="text-sm text-gray-600 whitespace-nowrap">Jenis Output:</label>
-                 <select name="jenis_output_filter" id="jenis_output_filter_kajian" class="form-input mt-1 w-full bg-white">
-                    <option value="">Semua</option>
-                    @foreach($jenisOutputOptions as $key => $value)
-                        <option value="{{ $key }}" {{ request('jenis_output_filter') == $key ? 'selected' : '' }}>
-                            {{ $value }}
-                        </option>
-                    @endforeach
-                </select>
+                <label for="judul_kajian_rekomendasi" class="text-sm text-gray-600 whitespace-nowrap">Judul Kajian Rekomendasi:</label>
+                <input type="text" name="judul_kajian_rekomendasi_filter" id="judul_kajian_rekomendasi" value="{{ request('judul_kajian_rekomendasi_filter') }}" placeholder="Cari Judul Kajian..." class="form-input mt-1 w-full bg-white">
             </div>
             <div class="flex items-center space-x-2 pt-5">
                 @if(request()->filled('sort_by')) <input type="hidden" name="sort_by" value="{{ request('sort_by') }}"> @endif
@@ -105,7 +98,7 @@ $requestFilters = request()->only(['tahun_filter', 'bulan_filter', 'substansi_fi
                         <i class="ri-upload-2-line mr-1"></i> Impor Data
                     </button>
                 </form>
-                 <a href=""
+                 <a href="{{route('barenbang.jumlah-kajian-rekomendasi.downloadTemplate')}}"
                    target="_blank"
                    class="btn-primary">
                     <i class="ri-download-2-line mr-1"></i> Unduh Format
@@ -144,8 +137,8 @@ $requestFilters = request()->only(['tahun_filter', 'bulan_filter', 'substansi_fi
                     <th scope="col">{!! sortableLinkKajian('tahun', 'Tahun', $sortBy, $sortDirection, $requestFilters) !!}</th>
                     <th scope="col">{!! sortableLinkKajian('bulan', 'Bulan', $sortBy, $sortDirection, $requestFilters) !!}</th>
                     <th scope="col">{!! sortableLinkKajian('substansi', 'Substansi', $sortBy, $sortDirection, $requestFilters) !!}</th>
-                    <th scope="col">{!! sortableLinkKajian('jenis_output', 'Jenis Output', $sortBy, $sortDirection, $requestFilters) !!}</th>
-                    <th scope="col" class="text-right">{!! sortableLinkKajian('jumlah', 'Jumlah', $sortBy, $sortDirection, $requestFilters) !!}</th>
+                    <th scope="col">{!! sortableLinkKajian('judul_kajian_rekomendasi', 'Judul Kajian/Rekomendasi', $sortBy, $sortDirection, $requestFilters) !!}</th>
+                    <th scope="col">{!! sortableLinkKajian('persentase', 'Persentase', $sortBy, $sortDirection, $requestFilters) !!}</th>
                     <th scope="col" class="text-center">Aksi</th>
                 </tr>
             </thead>
@@ -157,8 +150,8 @@ $requestFilters = request()->only(['tahun_filter', 'bulan_filter', 'substansi_fi
                         <td>{{ $item->tahun }}</td>
                         <td>{{ \Carbon\Carbon::create()->month($item->bulan)->isoFormat('MMMM') }}</td>
                         <td>{{ $item->substansi_text }}</td>
-                        <td>{{ $item->jenis_output_text }}</td>
-                        <td class="text-right">{{ number_format($item->jumlah) }}</td>
+                        <td>{{ $item->judul_kajian_rekomendasi }}</td>
+                        <td class="text-center">{{ number_format($item->persentase) }}%</td>
                         <td class="text-center">
                              {{-- DITERAPKAN: Gaya terpusat untuk grup aksi --}}
                             <div class="table-actions justify-center">

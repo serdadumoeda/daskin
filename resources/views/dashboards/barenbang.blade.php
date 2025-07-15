@@ -1,7 +1,7 @@
 @extends('layouts.app')
 
 @section('title', 'Dashboard Barenbang')
-@section('page_title', 'Barenbang')
+@section('page_title', 'BARENBANG')
 
 @section('header_filters')
     {{-- Bagian ini dikosongkan karena filter dipindahkan ke @section('content') --}}
@@ -16,10 +16,11 @@
     {{-- Filter untuk Data Kajian, Rekomendasi, Aplikasi --}}
         <form method="GET" action="{{ route('barenbang.dashboard') }}" class="flex flex-col sm:flex-row items-center gap-3 w-full mb-6">
             {{-- Tahun --}}
+            <meta name="csrf-token" content="{{ csrf_token() }}">
             <div class="flex-1 w-full sm:w-auto">
                 <label for="tahun_main" class="sr-only">Tahun</label>
                 {{-- Menggunakan class dari UI baru --}}
-                <select name="tahun_main" id="tahun_main" class="form-input w-full px-3 py-2 border border-gray-300 rounded-md text-sm shadow-sm focus:border-primary focus:ring focus:ring-primary focus:ring-opacity-50">
+                <select name="tahun_main" id="tahun_main" class="form-input w-full px-3 py-2 border border-gray-300 rounded-md text-sm shadow-sm focus:border-primary focus:ring focus:ring-primary focus:ring-opacity-50 filter_dashboard_tahun">
                     {{-- Logika & Variabel dari form barenbang --}}
                     @foreach ($availableYearsMain as $year)
                         <option value="{{ $year }}" {{ $selectedYearMain == $year ? 'selected' : '' }}>{{ $year }}</option>
@@ -31,12 +32,10 @@
             <div class="flex-1 w-full sm:w-auto">
                 <label for="bulan_main" class="sr-only">Bulan</label>
                 {{-- Menggunakan class dari UI baru --}}
-                <select name="bulan_main" id="bulan_main" class="form-input w-full px-3 py-2 border border-gray-300 rounded-md text-sm shadow-sm focus:border-primary focus:ring focus:ring-primary focus:ring-opacity-50">
+                <select name="bulan_main" id="bulan_main" class="form-input w-full px-3 py-2 border border-gray-300 rounded-md text-sm shadow-sm focus:border-primary focus:ring focus:ring-primary focus:ring-opacity-50 filter_dashboard_bulan">
                     <option value="">Semua Bulan</option>
-                    {{-- Logika & Variabel dari form barenbang --}}
-                    @php $months = ['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember']; @endphp
-                    @foreach ($months as $i => $monthName)
-                        <option value="{{ $i + 1 }}" {{ $selectedMonthMain == ($i + 1) ? 'selected' : '' }}>{{ $monthName }}</option>
+                    @foreach ($monthsForFilter as $monthKey => $monthName)
+                        <option value="{{ $monthKey + 1 }}" {{ ($selectedMonthMain != null) && $selectedMonthMain == ($monthKey + 1) ? 'selected' : '' }}>{{ $monthName }}</option>
                     @endforeach
                 </select>
             </div>
@@ -72,24 +71,24 @@
         @endphp
 
         <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
+            <!-- SHOWING CHART -->
             <div class="bg-white p-6 rounded-xl shadow-md">
-                <a href="{{ route('barenbang.jumlah-kajian-rekomendasi.index') }}" class="stat-card-link-wrapper">
+                <a href="{{ route('barenbang.jumlah-kajian-rekomendasi.index') }}" class="stat-card-link-wrapper-include">
                     <div class="stat-card">
                         <div class="stat-card-icon-wrapper bg-purple-100 mr-4">
                             <i class="ri-lightbulb-flash-line text-purple-500 text-2xl"></i>
                         </div>
                         <div class="stat-card-info">
-                            <p class="stat-card-title">Kajian</p>
+                            <p class="stat-card-title">Jumlah Kajian</p>
                             <p class="stat-card-value">{{ number_format($totalKajian ?? 0) }}</p>
                         </div>
                     </div>
                     <div class="stat-card-footer"></div>
                 </a>
-                <h3 class="font-semibold text-lg text-gray-800 mb-4">Tren Jumlah Kajian</h3>
                 <div id="echart-barenbang-kajian-trend" style="height: 350px;"></div>
             </div>
             <div class="bg-white p-6 rounded-xl shadow-md">
-                 <a href="{{ route('barenbang.jumlah-kajian-rekomendasi.index') }}" class="stat-card-link-wrapper">
+                 <a href="{{ route('barenbang.jumlah-kajian-rekomendasi.index') }}" class="stat-card-link-wrapper-include">
                     <div class="stat-card">
                         <div class="stat-card-icon-wrapper bg-green-100 mr-4">
                             <i class="ri-link-m text-green-500 text-2xl"></i>
@@ -101,14 +100,13 @@
                     </div>
                     <div class="stat-card-footer"></div>
                 </a>
-                <h3 class="font-semibold text-lg text-gray-800 mb-4">Tren Jumlah Rekomendasi</h3>
                 <div id="echart-barenbang-rekomendasi-trend" style="height: 350px;"></div>
             </div>
             <div class="bg-white p-6 rounded-xl shadow-md">
-                <a href="{{ route('barenbang.aplikasi-integrasi-siapkerja.index') }}" class="stat-card-link-wrapper">
+                <a href="{{ route('barenbang.aplikasi-integrasi-siapkerja.index') }}" class="stat-card-link-wrapper-include">
                     <div class="stat-card">
-                        <div class="stat-card-icon-wrapper bg-green-100 mr-4">
-                            <i class="ri-link-m text-green-500 text-2xl"></i>
+                        <div class="stat-card-icon-wrapper bg-orange-100 mr-4">
+                            <i class="ri-link-m text-orange-500 text-2xl"></i>
                         </div>
                         <div class="stat-card-info">
                             <p class="stat-card-title">Aplikasi Terintegrasi SiapKerja</p>
@@ -117,11 +115,6 @@
                     </div>
                     <div class="stat-card-footer"></div>
                 </a>
-                <h3 class="font-semibold text-lg text-gray-800 mb-4">Tren Aplikasi Terintegrasi</h3>
-                <div id="echart-barenbang-aplikasi-trend" style="height: 350px;"></div>
-            </div>
-            <div class="bg-white p-6 rounded-xl shadow-md">
-                <h3 class="font-semibold text-lg text-gray-800 mb-4">Tren Sistem Terintegrasi</h3>
                 <div id="echart-barenbang-aplikasi-trend" style="height: 350px;"></div>
             </div>
         </div>
@@ -175,30 +168,32 @@
 
 
         <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
-        @if(isset($latestSakernasData))
-             <div class="stat-card-link-wrapper">
-                <div class="stat-card">
-                    <div class="stat-card-info">
-                        <p class="stat-card-title">TPAK ({{ $latestSakernasData->bulan == 2 ? 'Feb' : 'Ags' }} {{ $latestSakernasData->tahun }})</p>
-                        <p class="stat-card-value">{{ number_format($latestSakernasData->tpak ?? 0, 2) }}%</p>
+            @if(isset($latestSakernasData))
+            <div class="bg-white p-6 rounded-xl shadow-md">
+                <a href="" class="stat-card-link-wrapper-include">
+                    <div class="stat-card">
+                        <div class="stat-card-icon-wrapper bg-red-100 mr-4">
+                            <i class="ri-user-voice-line text-red-500 text-2xl"></i>
+                        </div>
+                        <div class="stat-card-info">
+                            <p class="stat-card-title">TPAK ({{ $latestSakernasData->bulan == 2 ? 'Feb' : 'Ags' }} {{ $latestSakernasData->tahun }})</p>
+                            <p class="stat-card-value">{{ number_format($latestSakernasData->tpak ?? 0, 2) }}%</p>
+                        </div>
                     </div>
-                    <div class="stat-card-icon-wrapper bg-red-100">
-                        <i class="ri-user-voice-line text-red-500 text-2xl"></i>
-                    </div>
-                </div>
-                <div class="stat-card-footer"></div>
+                </a>
             </div>
-             <div class="stat-card-link-wrapper">
-                <div class="stat-card">
-                    <div class="stat-card-info">
-                        <p class="stat-card-title">TPT ({{ $latestSakernasData->bulan == 2 ? 'Feb' : 'Ags' }} {{ $latestSakernasData->tahun }})</p>
-                        <p class="stat-card-value">{{ number_format($latestSakernasData->tpt ?? 0, 2) }}%</p>
+            <div class="bg-white p-6 rounded-xl shadow-md">
+                <a href="" class="stat-card-link-wrapper-include">
+                    <div class="stat-card">
+                        <div class="stat-card-icon-wrapper bg-yellow-100 mr-4">
+                            <i class="ri-user-unfollow-line text-yellow-500 text-2xl"></i>
+                        </div>
+                        <div class="stat-card-info">
+                            <p class="stat-card-title">TPT ({{ $latestSakernasData->bulan == 2 ? 'Feb' : 'Ags' }} {{ $latestSakernasData->tahun }})</p>
+                            <p class="stat-card-value">{{ number_format($latestSakernasData->tpt ?? 0, 2) }}%</p>
+                        </div>
                     </div>
-                    <div class="stat-card-icon-wrapper bg-yellow-100">
-                        <i class="ri-user-unfollow-line text-yellow-500 text-2xl"></i>
-                    </div>
-                </div>
-                <div class="stat-card-footer"></div>
+                </a>
             </div>
             @endif
         </div>
@@ -220,6 +215,39 @@
 @push('scripts')
 <script src="https://cdn.jsdelivr.net/npm/echarts@5.5.0/dist/echarts.min.js"></script>
 <script>
+    
+    $(document).ready(function(){
+       $(".filter_dashboard_tahun").change(function(){
+        const csrfToken = $('meta[name="csrf-token"]').attr('content');
+         $.ajax({
+             headers: {
+                'X-CSRF-TOKEN': csrfToken
+            },
+            url : "{{ url('/') . '/dashboard/filter_bulan' }}",
+            data : {
+                tahun : $('.filter_dashboard_tahun').val()
+            },
+            type: 'POST',
+            success : function(param){
+                $('.filter_dashboard_bulan').html('');
+                $('.filter_dashboard_bulan').append($('<option>', {
+                        text: 'Semua Bulan (Tahunan)'
+                    }));
+                param.month.map(function(k,v){
+                    
+                    $('.filter_dashboard_bulan').append($('<option>', {
+                        value: parseInt(v + 1),
+                        text: k
+                    }));
+                })
+                
+                
+                
+            }
+        })
+       })
+    })
+
     document.addEventListener("DOMContentLoaded", function () {
 
         // Fungsi untuk membuat chart tren bulanan & kumulatif reguler

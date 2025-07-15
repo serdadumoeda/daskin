@@ -1,31 +1,28 @@
 @extends('layouts.app')
 
 @section('title', 'Dashboard Inspektorat Jenderal')
-@section('page_title', 'Inspektorat Jenderal')
+@section('page_title', 'INSPEKTORAT JENDERAL')
 
 @section('header_filters')
 <form method="GET" action="{{ route('inspektorat.dashboard') }}" class="flex flex-col sm:flex-row items-center gap-3 w-full">
         {{-- Tahun --}}
         <div class="flex-1 w-full sm:w-auto">
             <label for="tahun" class="sr-only">Tahun</label>
-            <select name="tahun" id="tahun" class="form-input w-full px-3 py-2 border border-gray-300 rounded-md text-sm shadow-sm focus:border-primary focus:ring focus:ring-primary focus:ring-opacity-50">
-                @php
-                    $currentLoopYear = date('Y');
-                @endphp
-                @for ($yearOption = $currentLoopYear + 1; $yearOption >= $currentLoopYear - 4; $yearOption--)
+            <select name="tahun" id="tahun" class="form-input w-full px-3 py-2 border border-gray-300 rounded-md text-sm shadow-sm focus:border-primary focus:ring focus:ring-primary focus:ring-opacity-50 filter_dashboard_tahun">
+                 @foreach ($availableYears as $yearOption)
                     <option value="{{ $yearOption }}" {{ $selectedYear == $yearOption ? 'selected' : '' }}>{{ $yearOption }}</option>
-                @endfor
+                @endforeach
             </select>
         </div>
 
         {{-- Bulan --}}
         <div class="flex-1 w-full sm:w-auto">
             <label for="bulan" class="sr-only">Bulan</label>
-            <select name="bulan" id="bulan" class="form-input w-full px-3 py-2 border border-gray-300 rounded-md text-sm shadow-sm focus:border-primary focus:ring focus:ring-primary focus:ring-opacity-50">
+            <select name="bulan" id="bulan" class="form-input w-full px-3 py-2 border border-gray-300 rounded-md text-sm shadow-sm focus:border-primary focus:ring focus:ring-primary focus:ring-opacity-50 filter_dashboard_bulan">
                 <option value="">Semua Bulan (Tahunan)</option>
                 {{-- Pastikan array ini ditulis dengan benar --}}
-                @foreach (['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'] as $monthKey => $monthName)
-                    <option value="{{ $monthKey + 1 }}" {{ $selectedMonth == ($monthKey + 1) ? 'selected' : '' }}>{{ $monthName }}</option>
+                @foreach ($monthsForFilter as $monthKey => $monthName)
+                    <option value="{{ $monthKey + 1 }}" {{ ($selectedMonth != null) && $selectedMonth == ($monthKey + 1) ? 'selected' : '' }}>{{ $monthName }}</option>
                 @endforeach
             </select>
         </div>
@@ -61,14 +58,14 @@
                     <i class="ri-file-shield-2-line  text-blue-500 text-4xl"></i>
                 </div>
 
-              <!-- title on the right -->  
+              <!-- title on the right -->
                 <div class="stat-card-info font-semibold text-lg text-gray-800">
-                TLHP BPK 
+                TLHP BPK
                 <p class="stat-card-value">{{ number_format($persentaseSelesaiBpkAdmin ?? 0, 2) }}% Selesai</p>
                 <span class="{{ ($persentaseSelesaiBpkAdmin ?? 0) >= 75 ? 'text-green-500' : (($persentaseSelesaiBpkAdmin ?? 0) >= 50 ? 'text-yellow-500' : 'text-red-500') }}">
                     {{ number_format($summaryBpk->total_tl_admin_kasus ?? 0) }}/{{ number_format($summaryBpk->total_temuan_admin_kasus ?? 0) }} Kasus
                     </span>
-                </div>  
+                </div>
           </div>
           <div id="echart-itjen-bpk-trend" style="height: 400px;"></div>
         </div>
@@ -94,7 +91,7 @@
                 {{ number_format($summaryInternal->total_tl_admin_kasus ?? 0) }}/{{ number_format($summaryInternal->total_temuan_admin_kasus ?? 0) }} Kasus
                 </span>
             </div>
-            
+
           </div>
           <div id="echart-itjen-internal-trend" style="height: 400px;"></div>
         </div>
@@ -107,10 +104,41 @@
 @push('scripts')
 <script src="https://cdn.jsdelivr.net/npm/echarts@5.5.0/dist/echarts.min.js"></script>
 <script>
+    $(document).ready(function(){
+       $(".filter_dashboard_tahun").change(function(){
+        const csrfToken = $('meta[name="csrf-token"]').attr('content');
+         $.ajax({
+             headers: {
+                'X-CSRF-TOKEN': csrfToken
+            },
+            url : "{{ url('/') . '/dashboard/filter_bulan' }}",
+            data : {
+                tahun : $('.filter_dashboard_tahun').val()
+            },
+            type: 'POST',
+            success : function(param){
+                $('.filter_dashboard_bulan').html('');
+                $('.filter_dashboard_bulan').append($('<option>', {
+                        text: 'Semua Bulan (Tahunan)'
+                    }));
+                param.month.map(function(k,v){
+                    
+                    $('.filter_dashboard_bulan').append($('<option>', {
+                        value: parseInt(v + 1),
+                        text: k
+                    }));
+                })
+                
+                
+                
+            }
+        })
+       })
+    })
     document.addEventListener("DOMContentLoaded", function () {
 
         // Fungsi untuk membuat chart dengan banyak seri (batang/garis)
-        function createMultiSeriesChart(elementId, labels, seriesConfig, yAxisNames = ['Jumlah Kasus', 'Persentase (%)']) {
+        function createMultiSeriesChart(elementId, labels, seriesConfig, yAxisNames = ['Jumlah', 'Persentase (%)']) {
             const chartDom = document.getElementById(elementId);
             if (!chartDom) {
                 console.error('Elemen chart tidak ditemukan:', elementId);
@@ -180,8 +208,8 @@
 
                     if (allChartData[dataKey].labels.length > 0 && !isDataEmpty) {
                         createMultiSeriesChart(chartId, allChartData[dataKey].labels, [
-                            { name: `Temuan Admin ${chartTitlePrefix} (Kasus)`, type: 'bar', yAxisIndex: 0, data: allChartData[dataKey].temuan_admin_kasus, color: '#3b82f6', unit: ' Kasus' },
-                            { name: `TL Admin ${chartTitlePrefix} (Kasus)`, type: 'bar', yAxisIndex: 0, data: allChartData[dataKey].tl_admin_kasus, color: '#10b981', unit: ' Kasus' },
+                            { name: `Rekomen Administratif ${chartTitlePrefix} (Jumlah)`, type: 'bar', yAxisIndex: 0, data: allChartData[dataKey].temuan_admin_kasus, color: '#3b82f6', unit: ' Kasus' },
+                            { name: `Rekomen yang ditindaklanjuti ${chartTitlePrefix} (Jumlah)`, type: 'bar', yAxisIndex: 0, data: allChartData[dataKey].tl_admin_kasus, color: '#10b981', unit: ' Kasus' },
                             { name: `Penyelesaian Kumulatif ${chartTitlePrefix} (%)`, type: 'line', yAxisIndex: 1, data: allChartData[dataKey].persentase_kumulatif, color: '#ef4444', unit: ' %', lineWidth: 3, symbolSize: 8 }
                         ]);
                     } else {

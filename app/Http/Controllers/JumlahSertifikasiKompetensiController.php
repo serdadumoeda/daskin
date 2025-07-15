@@ -5,11 +5,11 @@ namespace App\Http\Controllers;
 use App\Models\JumlahSertifikasiKompetensi;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
+use Illuminate\Support\Facades\Storage;
 use App\Imports\JumlahSertifikasiKompetensiImport;
 use Maatwebsite\Excel\Facades\Excel;
 use Exception;
 use Illuminate\Support\Facades\Log;
-use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rule;
 
 class JumlahSertifikasiKompetensiController extends Controller
@@ -184,8 +184,7 @@ class JumlahSertifikasiKompetensiController extends Controller
     }
 
     public function downloadTemplate(Request $request) {
-        $filePath = 'template_input_jml_sertifikasi_kompetensi.xlsx';
-
+        $filePath = 'template_import_sertifikasi.xlsx';
         if (Storage::disk('public')->exists($filePath)) {
             return Storage::disk('public')->download($filePath);
         }

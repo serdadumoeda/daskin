@@ -11,6 +11,18 @@ use Carbon\Carbon; // Mungkin tidak terpakai jika bulan dan tahun sudah integer
 
 class BarenbangDashboardController extends Controller
 {
+    public $months;
+    // Fungsi helper untuk menghitung kumulatif jumlah
+    public $lastMonths;
+    public $monthFilter;
+    public $isMonthFilter;
+    public function __construct() {
+        $this->isMonthFilter = true;
+        $this->months =  ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Ags', 'Sep', 'Okt', 'Nov', 'Des'];
+        $this->lastMonths = array_slice($this->months, 0, intval(date('m')) - 1);
+
+    }
+
     private function calculateCumulative(array $data): array
     {
         $cumulative = [];
@@ -41,15 +53,23 @@ class BarenbangDashboardController extends Controller
             return $data;
         } else {
             $selectExpr = $aggregationType === 'COUNT' ? DB::raw("COUNT({$valueColumn}) as total_value") : DB::raw("SUM({$valueColumn}) as total_value");
-            
+
             $monthlyDataGrouped = $query->select($monthColumn, $selectExpr)
                 ->groupBy($monthColumn)
                 ->orderBy($monthColumn, 'asc')
                 ->get()
                 ->pluck('total_value', $monthColumn);
-            
+
             $result = [];
+            $lastMonths = intval(date('m')) - 1;
             for ($m = 1; $m <= 12; $m++) {
+                if($this->isMonthFilter){
+                    if($m != $this->monthFilter){
+                        continue;
+                    }
+                }elseif($m > $lastMonths){
+                    continue;
+                }
                 $result[] = (int)($monthlyDataGrouped->get($m) ?? 0);
             }
             return $result;
@@ -61,31 +81,39 @@ class BarenbangDashboardController extends Controller
         $currentYear = date('Y');
         // Filter untuk Kajian, Rekomendasi, Aplikasi
         $selectedYearMain = $request->input('tahun_main', $currentYear);
-        $selectedMonthMain = $request->input('bulan_main'); 
+        $selectedMonth = $request->get('bulan_main');
+
+        $selectedMonthMain = !empty($selectedMonth) ? (int)$selectedMonth : null;
+
+        $this->monthFilter = $selectedMonth;
+        $months = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Ags', 'Sep', 'Okt', 'Nov', 'Des'];
+        $lastMonths = array_slice($months, 0, intval(date('m')) - 1);
+        $yearNow = date('Y');
+
 
         // Filter untuk Data Ketenagakerjaan (Sakernas)
         $selectedYearSakernas = $request->input('tahun_sakernas', $currentYear);
         $selectedPeriodeSakernas = $request->input('periode_sakernas'); // 'feb' atau 'ags'
 
-        $months = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Ags', 'Sep', 'Okt', 'Nov', 'Des'];
-        
+        // $months = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Ags', 'Sep', 'Okt', 'Nov', 'Des'];
+
         // --- Data untuk Kartu Ringkasan ---
-        $totalKajian = JumlahKajianRekomendasi::query()
-            ->where('jenis_output', 1) // 1: Kajian
-            ->when($selectedYearMain, fn($q) => $q->where('tahun', $selectedYearMain))
-            ->when($selectedMonthMain, fn($q) => $q->where('bulan', $selectedMonthMain))
-            ->sum('jumlah');
-        $totalRekomendasi = JumlahKajianRekomendasi::query()
-            ->where('jenis_output', 2) // 2: Rekomendasi
-            ->when($selectedYearMain, fn($q) => $q->where('tahun', $selectedYearMain))
-            ->when($selectedMonthMain, fn($q) => $q->where('bulan', $selectedMonthMain))
-            ->sum('jumlah');
+        // $totalKajian = JumlahKajianRekomendasi::query()
+        //     ->where('jenis_output', 1) // 1: Kajian
+        //     ->when($selectedYearMain, fn($q) => $q->where('tahun', $selectedYearMain))
+        //     ->when($selectedMonthMain, fn($q) => $q->where('bulan', $selectedMonthMain))
+        //     ->sum('jumlah');
+        // $totalRekomendasi = JumlahKajianRekomendasi::query()
+        //     ->where('jenis_output', 2) // 2: Rekomendasi
+        //     ->when($selectedYearMain, fn($q) => $q->where('tahun', $selectedYearMain))
+        //     ->when($selectedMonthMain, fn($q) => $q->where('bulan', $selectedMonthMain))
+        //     ->sum('jumlah');
         $totalAplikasiTerintegrasi = AplikasiIntegrasiSiapkerja::query()
             ->where('status_integrasi', 1) // 1: Terintegrasi
             ->when($selectedYearMain, fn($q) => $q->where('tahun', $selectedYearMain))
             ->when($selectedMonthMain, fn($q) => $q->where('bulan', $selectedMonthMain))
             ->count(); // Menghitung jumlah aplikasi (setiap baris adalah 1 aplikasi)
-        
+
         // Kartu Data Ketenagakerjaan (ambil data terbaru jika tidak ada filter periode spesifik)
         $latestSakernasData = DataKetenagakerjaan::query()
             ->where('tahun', $selectedYearSakernas)
@@ -96,14 +124,27 @@ class BarenbangDashboardController extends Controller
             ->first();
 
         // --- Logika Chart ---
+        $this->isMonthFilter = false;
         $chartLabelsMain = $selectedMonthMain ? [$months[(int)$selectedMonthMain - 1]] : $months;
+        // $chartLabelsMain = $selectedMonthMain ? [$months[(int)$selectedMonthMain - 1]] : $lastMonths;
+
+
+        // if($selectedMonthMain && $selectedYearMain == $yearNow){
+        //     $this->isMonthFilter = true;
+        //     $chartLabelsMain = $selectedMonthMain ? [$months[$selectedMonthMain - 1]] : $lastMonths;
+        // }elseif($selectedMonthMain && $selectedYearMain != $yearNow){
+        //     $this->isMonthFilter = true;
+        //     $chartLabelsMain = $selectedMonthMain ? [$months[$selectedMonthMain - 1]] : $months;
+        // }elseif($selectedYearMain != $yearNow){
+        //     $chartLabelsMain = $selectedMonthMain ? [$months[$selectedMonthMain - 1]] : $months;
+        // }
 
         // 1. Chart Jumlah Kajian
-        $kajianBulanan = $this->getMonthlyDataRegular(new JumlahKajianRekomendasi, 'tahun', 'bulan', 'jumlah', $selectedYearMain, $selectedMonthMain, 'SUM', ['jenis_output' => 1]);
+        $kajianBulanan = $this->getMonthlyDataRegular(new JumlahKajianRekomendasi, 'tahun', 'bulan', 'persentase', $selectedYearMain, $selectedMonthMain, 'SUM', ['judul_kajian_rekomendasi' => 'Judul Kajian']);
         $kajianKumulatif = $this->calculateCumulative($kajianBulanan);
 
         // 2. Chart Jumlah Rekomendasi
-        $rekomendasiBulanan = $this->getMonthlyDataRegular(new JumlahKajianRekomendasi, 'tahun', 'bulan', 'jumlah', $selectedYearMain, $selectedMonthMain, 'SUM', ['jenis_output' => 2]);
+        $rekomendasiBulanan = $this->getMonthlyDataRegular(new JumlahKajianRekomendasi, 'tahun', 'bulan', 'persentase', $selectedYearMain, $selectedMonthMain, 'SUM', ['judul_kajian_rekomendasi' => 'Judul Kajian']);
         $rekomendasiKumulatif = $this->calculateCumulative($rekomendasiBulanan);
 
         // 3. Chart Jumlah Aplikasi Terintegrasi
@@ -113,7 +154,7 @@ class BarenbangDashboardController extends Controller
 
         // 4. Chart Data Ketenagakerjaan (Feb & Ags)
         $sakernasLabels = [];
-        $angkatanKerjaData = []; $tpakData = []; $bekerjaData = []; 
+        $angkatanKerjaData = []; $tpakData = []; $bekerjaData = [];
         $pengangguranTerbukaData = []; $tptData = []; $bukanAngkatanKerjaData = [];
         $tingkatKesempatanKerjaData = [];
 
@@ -127,7 +168,7 @@ class BarenbangDashboardController extends Controller
         }
 
         $dataSakernas = $periodeSakernasQuery->orderBy('bulan', 'asc')->get();
-        
+
         if ($selectedPeriodeSakernas) {
             $data = $dataSakernas->first();
             $angkatanKerjaData = [(float)($data->angkatan_kerja ?? 0)];
@@ -166,16 +207,23 @@ class BarenbangDashboardController extends Controller
             $availableYearsSakernas->push($currentYear);
             $availableYearsSakernas = $availableYearsSakernas->sortDesc()->values();
         }
-        
+
+        $monthsForFilter = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
+
+        if($selectedYearMain == $yearNow){
+            $lastMonths = array_slice($monthsForFilter, 0, intval(date('m')) - 1);
+            $monthsForFilter = $lastMonths;
+        }
+
         $viewData = compact(
-            'totalKajian', 'totalRekomendasi', 'totalAplikasiTerintegrasi', 'latestSakernasData',
+            'totalAplikasiTerintegrasi', 'latestSakernasData',
             'availableYearsMain', 'selectedYearMain', 'selectedMonthMain', 'chartLabelsMain',
-            'availableYearsSakernas', 'selectedYearSakernas', 'selectedPeriodeSakernas'
+            'availableYearsSakernas', 'selectedYearSakernas', 'selectedPeriodeSakernas', 'monthsForFilter'
         );
 
         $chartData = [
-            'kajian' => ['labels' => $chartLabelsMain, 'bulanan' => $kajianBulanan, 'kumulatif' => $kajianKumulatif],
-            'rekomendasi' => ['labels' => $chartLabelsMain, 'bulanan' => $rekomendasiBulanan, 'kumulatif' => $rekomendasiKumulatif],
+            // 'kajian' => ['labels' => $chartLabelsMain, 'bulanan' => $kajianBulanan, 'kumulatif' => $kajianKumulatif],
+            // 'rekomendasi' => ['labels' => $chartLabelsMain, 'bulanan' => $rekomendasiBulanan, 'kumulatif' => $rekomendasiKumulatif],
             'aplikasi' => ['labels' => $chartLabelsMain, 'bulanan' => $aplikasiBulanan, 'kumulatif' => $aplikasiKumulatif],
             'sakernas' => [
                 'labels' => $sakernasLabels,
@@ -188,7 +236,7 @@ class BarenbangDashboardController extends Controller
                 'tingkat_kesempatan_kerja' => $tingkatKesempatanKerjaData,
             ],
         ];
-        
+
         return view('dashboards.barenbang', array_merge($viewData, ['chartData' => $chartData]));
     }
 }

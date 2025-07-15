@@ -22,11 +22,11 @@ if (!function_exists('sortableLinkPerselisihan')) {
 }
 $sortBy = $currentSortBy ?? request('sort_by', 'id');
 $sortDirection = $currentSortDirection ?? request('sort_direction', 'desc');
-$requestFilters = request()->only(['tahun_filter', 'bulan_filter', 'provinsi_filter', 'jenis_perselisihan_filter', 'cara_penyelesaian_filter']);
+$requestFilters = request()->only(['tahun_filter', 'bulan_filter', 'provinsi_filter']);
 @endphp
 
 @section('header_filters')
-    
+
     <form method="GET" action="{{ route('phi.perselisihan-ditindaklanjuti.index') }}" class="w-full">
         <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-7 gap-3 items-end">
             <div class="flex-grow">
@@ -51,28 +51,6 @@ $requestFilters = request()->only(['tahun_filter', 'bulan_filter', 'provinsi_fil
                 <label for="provinsi_filter_perselisihan" class="text-sm text-gray-600 whitespace-nowrap">Provinsi:</label>
                 <input type="text" name="provinsi_filter" id="provinsi_filter_perselisihan" value="{{ request('provinsi_filter') }}" placeholder="Cari provinsi..." class="form-input mt-1 w-full bg-white">
             </div>
-            <div class="flex-grow">
-                <label for="jenis_perselisihan_filter_perselisihan" class="text-sm text-gray-600 whitespace-nowrap">Jenis Perselisihan:</label>
-                 <select name="jenis_perselisihan_filter" id="jenis_perselisihan_filter_perselisihan" class="form-input mt-1 w-full bg-white">
-                    <option value="">Semua Jenis</option>
-                    @foreach($jenisPerselisihanOptions as $key => $value)
-                        <option value="{{ $key }}" {{ request('jenis_perselisihan_filter') == $key ? 'selected' : '' }}>
-                            {{ $value }}
-                        </option>
-                    @endforeach
-                </select>
-            </div>
-            <div class="flex-grow">
-                <label for="cara_penyelesaian_filter_perselisihan" class="text-sm text-gray-600 whitespace-nowrap">Cara Penyelesaian:</label>
-                 <select name="cara_penyelesaian_filter" id="cara_penyelesaian_filter_perselisihan" class="form-input mt-1 w-full bg-white">
-                    <option value="">Semua Cara</option>
-                    @foreach($caraPenyelesaianOptions as $key => $value)
-                        <option value="{{ $key }}" {{ request('cara_penyelesaian_filter') == $key ? 'selected' : '' }}>
-                            {{ $value }}
-                        </option>
-                    @endforeach
-                </select>
-            </div>
             <div class="flex items-center space-x-2 pt-5">
                 @if(request()->filled('sort_by')) <input type="hidden" name="sort_by" value="{{ request('sort_by') }}"> @endif
                 @if(request()->filled('sort_direction')) <input type="hidden" name="sort_direction" value="{{ request('sort_direction') }}"> @endif
@@ -90,7 +68,7 @@ $requestFilters = request()->only(['tahun_filter', 'bulan_filter', 'provinsi_fil
 
 @section('content')
 <div class="bg-white p-4 sm:p-6 rounded-lg shadow-md">
-    
+
     @if (Auth::user()->role === 'superadmin' || Auth::user()->role === 'phi')
         <div class="flex flex-col sm:flex-row justify-between items-center mb-6 gap-4">
             <div class="w-full sm:w-auto sm:ml-auto flex flex-col sm:flex-row items-start sm:items-center gap-2">
@@ -108,7 +86,7 @@ $requestFilters = request()->only(['tahun_filter', 'bulan_filter', 'provinsi_fil
                         <i class="ri-upload-2-line mr-1"></i> Impor Data
                     </button>
                 </form>
-                 <a href=""
+                 <a href="{{ route('phi.perselisihan-ditindaklanjuti.downloadTemplate') }}"
                    target="_blank"
                    class="btn-primary">
                     <i class="ri-download-2-line mr-1"></i> Unduh Format
@@ -136,21 +114,25 @@ $requestFilters = request()->only(['tahun_filter', 'bulan_filter', 'provinsi_fil
             {{ session('error') }}
         </div>
     @endif
-    
+
     {{-- DITERAPKAN: Gaya tabel modern ke struktur tabel asli --}}
     <div class="table-wrapper">
         <table class="data-table">
             <thead>
                 {{-- TIDAK DIUBAH: Header tabel asli yang berfungsi --}}
                 <tr>
-                    
+
                     <th scope="col">{!! sortableLinkPerselisihan('tahun', 'Tahun', $sortBy, $sortDirection, $requestFilters) !!}</th>
                     <th scope="col">{!! sortableLinkPerselisihan('bulan', 'Bulan', $sortBy, $sortDirection, $requestFilters) !!}</th>
                     <th scope="col">{!! sortableLinkPerselisihan('provinsi', 'Provinsi', $sortBy, $sortDirection, $requestFilters) !!}</th>
-                    <th scope="col">{!! sortableLinkPerselisihan('jenis_perselisihan', 'Jenis Perselisihan', $sortBy, $sortDirection, $requestFilters) !!}</th>
-                    <th scope="col">{!! sortableLinkPerselisihan('cara_penyelesaian', 'Cara Penyelesaian', $sortBy, $sortDirection, $requestFilters) !!}</th>
-                    <th scope="col" class="text-right">{!! sortableLinkPerselisihan('jumlah_perselisihan', 'Jml Perselisihan', $sortBy, $sortDirection, $requestFilters) !!}</th>
-                    <th scope="col" class="text-right">{!! sortableLinkPerselisihan('jumlah_ditindaklanjuti', 'Jml Penyelesaian', $sortBy, $sortDirection, $requestFilters) !!}</th>
+                    <th scope="col" class="text-center">{!! sortableLinkPerselisihan('jumlah_perselisihan', 'Jumlah Perselisihan', $sortBy, $sortDirection, $requestFilters) !!}</th>
+                    <th scope="col" class="text-center">{!! sortableLinkPerselisihan('bipartit', 'Bipartit', $sortBy, $sortDirection, $requestFilters) !!}</th>
+                    <th scope="col" class="text-center">{!! sortableLinkPerselisihan('mediasi', 'Mediasi', $sortBy, $sortDirection, $requestFilters) !!}</th>
+                    <th scope="col" class="text-center">{!! sortableLinkPerselisihan('konsiliasi_hi', 'Konsiliasi HI', $sortBy, $sortDirection, $requestFilters) !!}</th>
+                    <th scope="col" class="text-center">{!! sortableLinkPerselisihan('arbitrase_hi', 'Arbitrase HI', $sortBy, $sortDirection, $requestFilters) !!}</th>
+                    <th scope="col" class="text-center">{!! sortableLinkPerselisihan('hakim_hi', 'Hakim HI', $sortBy, $sortDirection, $requestFilters) !!}</th>
+                    <th scope="col" class="text-center">{!! sortableLinkPerselisihan('jumlah_perselisihan_selesai', 'Jumlah Perselisihan Selesai', $sortBy, $sortDirection, $requestFilters) !!}</th>
+                    <th scope="col" class="text-center">{!! sortableLinkPerselisihan('sisa_kasus', 'Sisa Kasus', $sortBy, $sortDirection, $requestFilters) !!}</th>
                     <th scope="col" class="text-center">Aksi</th>
                 </tr>
             </thead>
@@ -158,14 +140,18 @@ $requestFilters = request()->only(['tahun_filter', 'bulan_filter', 'provinsi_fil
                 {{-- DIPERBAIKI: Isi tabel dikembalikan ke versi asli agar data tidak kosong --}}
                 @forelse ($perselisihanDitindaklanjutis as $index => $item)
                     <tr>
-                        
+
                         <td>{{ $item->tahun }}</td>
                         <td>{{ \Carbon\Carbon::create()->month($item->bulan)->isoFormat('MMMM') }}</td>
                         <td>{{ $item->provinsi }}</td>
-                        <td>{{ $item->jenis_perselisihan }}</td> {{-- <-- KEMBALI KE ASLI --}}
-                        <td>{{ $item->cara_penyelesaian }}</td> {{-- <-- KEMBALI KE ASLI --}}
-                        <td class="text-right">{{ number_format($item->jumlah_perselisihan) }}</td>
-                        <td class="text-right">{{ number_format($item->jumlah_ditindaklanjuti) }}</td>
+                        <td class="text-center">{{ number_format($item->jumlah_perselisihan) }}</td>
+                        <td class="text-center">{{ number_format($item->bipartit) }}</td>
+                        <td class="text-center">{{ number_format($item->mediasi) }}</td>
+                        <td class="text-center">{{ number_format($item->konsiliasi_hi) }}</td>
+                        <td class="text-center">{{ number_format($item->arbitrase_hi) }}</td>
+                        <td class="text-center">{{ number_format($item->hakim_hi) }}</td>
+                        <td class="text-center">{{ number_format($item->jumlah_perselisihan_selesai) }}</td>
+                        <td class="text-center">{{ number_format($item->sisa_kasus) }}</td>
                         <td class="text-center">
                             {{-- DITERAPKAN: Gaya terpusat untuk grup aksi --}}
                             <div class="table-actions justify-center">
@@ -196,7 +182,7 @@ $requestFilters = request()->only(['tahun_filter', 'bulan_filter', 'provinsi_fil
             </tbody>
         </table>
     </div>
-    
+
     {{-- Pagination Asli (Tidak Diubah) --}}
     <div class="mt-6">
         {{ $perselisihanDitindaklanjutis->appends(request()->except('page'))->links('vendor.pagination.tailwind') }}

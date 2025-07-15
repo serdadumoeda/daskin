@@ -50,6 +50,7 @@ class DatabaseSeeder extends Seeder
             JumlahLowonganPaskerSeeder::class,
             JumlahTkaDisetujuiSeeder::class,
             PersetujuanRptkaSeeder::class,
+            RptkaSeeder::class,
 
             // Seeder  Binalavotas
             JumlahKepesertaanPelatihanSeeder::class,

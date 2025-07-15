@@ -86,7 +86,7 @@ $requestFilters = request()->only(['tahun_filter', 'bulan_filter', 'substansi_fi
 
 @section('content')
 <div class="bg-white p-4 sm:p-6 rounded-lg shadow-md">
-    
+
     @if (Auth::user()->role === 'superadmin' || Auth::user()->role === 'sekjen')
         <div class="flex flex-col sm:flex-row justify-between items-center mb-6 gap-4">
             <div></div> {{-- Untuk alignment tombol ke kanan --}}
@@ -105,7 +105,7 @@ $requestFilters = request()->only(['tahun_filter', 'bulan_filter', 'substansi_fi
                         <i class="ri-upload-2-line mr-1"></i> Impor Data
                     </button>
                 </form>
-                 <a href=""
+                 <a href="{{ route("sekretariat-jenderal.jumlah-regulasi-baru.downloadTemplate") }}"
                    target="_blank"
                    class="btn-primary">
                     <i class="ri-download-2-line mr-1"></i> Unduh Format
@@ -133,19 +133,20 @@ $requestFilters = request()->only(['tahun_filter', 'bulan_filter', 'substansi_fi
             {{ session('error') }}
         </div>
     @endif
-    
+
     {{-- DITERAPKAN: Gaya tabel modern ke struktur tabel asli --}}
     <div class="table-wrapper">
         <table class="data-table">
             <thead>
                 {{-- TIDAK DIUBAH: Header tabel asli yang berfungsi --}}
                 <tr>
-                    
+
                     <th scope="col">{!! sortableLinkRegulasi('tahun', 'Tahun', $sortBy, $sortDirection, $requestFilters) !!}</th>
                     <th scope="col">{!! sortableLinkRegulasi('bulan', 'Bulan', $sortBy, $sortDirection, $requestFilters) !!}</th>
                     <th scope="col">{!! sortableLinkRegulasi('substansi', 'Substansi', $sortBy, $sortDirection, $requestFilters) !!}</th>
                     <th scope="col">{!! sortableLinkRegulasi('jenis_regulasi', 'Jenis Regulasi', $sortBy, $sortDirection, $requestFilters) !!}</th>
-                    <th scope="col" class="text-right">{!! sortableLinkRegulasi('jumlah_regulasi', 'Jumlah', $sortBy, $sortDirection, $requestFilters) !!}</th>
+                    <th scope="col">{!! sortableLinkRegulasi('judul_regulasi', 'Judul Regulasi', $sortBy, $sortDirection, $requestFilters) !!}</th>
+                    <th scope="col">{!! sortableLinkRegulasi('keterangan', 'Keterangan', $sortBy, $sortDirection, $requestFilters) !!}</th>
                     <th scope="col" class="text-center">Aksi</th>
                 </tr>
             </thead>
@@ -153,12 +154,13 @@ $requestFilters = request()->only(['tahun_filter', 'bulan_filter', 'substansi_fi
                 {{-- TIDAK DIUBAH: Isi tabel asli agar data tidak kosong --}}
                 @forelse ($jumlahRegulasiBarus as $index => $item)
                     <tr>
-                        
+
                         <td>{{ $item->tahun }}</td>
                         <td>{{ \Carbon\Carbon::create()->month($item->bulan)->isoFormat('MMMM') }}</td>
                         <td class="max-w-xs truncate" title="{{ $item->substansi_text }}">{{ Str::limit($item->substansi_text, 50) }}</td>
                         <td class="max-w-xs truncate" title="{{ $item->jenis_regulasi_text }}">{{ Str::limit($item->jenis_regulasi_text, 50) }}</td>
-                        <td class="text-right">{{ number_format($item->jumlah_regulasi) }}</td>
+                        <td class="max-w-xs truncate" title="{{ $item->judul_regulasi }}">{{ Str::limit($item->judul_regulasi, 50) }}</td>
+                        <td class="max-w-xs truncate" title="{{ $item->keterangan }}">{{ Str::limit($item->keterangan, 50) }}</td>
                         <td class="text-center">
                             {{-- DITERAPKAN: Gaya terpusat untuk grup aksi --}}
                             <div class="table-actions justify-center">
@@ -189,7 +191,7 @@ $requestFilters = request()->only(['tahun_filter', 'bulan_filter', 'substansi_fi
             </tbody>
         </table>
     </div>
-    
+
     {{-- Pagination Asli (Tidak Diubah) --}}
     <div class="mt-6">
         {{ $jumlahRegulasiBarus->appends(request()->except('page'))->links('vendor.pagination.tailwind') }}

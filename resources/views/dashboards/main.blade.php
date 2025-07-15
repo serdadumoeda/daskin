@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('page_title', 'Dashboard Utama Kinerja Kementerian')
+@section('page_title', 'DASHBOARD UTAMA')
 
 @section('header_filters')
     <form method="GET" action="{{ route('dashboard') }}" class="flex flex-col sm:flex-row items-center gap-3 w-full">
@@ -18,7 +18,7 @@
             <select name="bulan" id="bulan" class="form-input w-full px-3 py-2 border border-gray-300 rounded-md text-sm shadow-sm focus:border-primary focus:ring focus:ring-primary focus:ring-opacity-50 filter_dashboard_bulan">
                 <option value="">Semua Bulan (Tahunan)</option>
                 @foreach ($monthsForFilter as $monthKey => $monthName)
-                    <option value="{{ $monthKey + 1 }}" {{ $selectedMonth == ($monthKey + 1) ? 'selected' : '' }}>{{ $monthName }}</option>
+                    <option value="{{ $monthKey + 1 }}" {{ ($selectedMonth != null) && $selectedMonth == ($monthKey + 1) ? 'selected' : '' }}>{{ $monthName }}</option>
                 @endforeach
             </select>
         </div>
@@ -136,7 +136,7 @@
                     </div>
                     <div class="stat-card-info">
                         <p class="stat-card-title">Rekomendasi Kebijakan</p>
-                        <p class="stat-card-value">{{ number_format($totalRekomendasiKebijakan ?? 0) }} </p> 
+                        <p class="stat-card-value">{{ number_format($totalKajian ?? 0) }} </p> 
                     </div>
                 </div>
             </a>
@@ -146,8 +146,8 @@
         <div class="bg-white p-5 rounded-lg shadow">
             <a href="{{ route('binapenta.jumlah-lowongan-pasker.index') }}" class="stat-card-link-wrapper-include">
                 <div class="stat-card">
-                    <div class="stat-card-icon-wrapper bg-green-100 mr-4">
-                        <i class="ri-briefcase-4-line text-green-500 text-2xl"></i>
+                    <div class="stat-card-icon-wrapper bg-orange-100 mr-4">
+                        <i class="ri-briefcase-4-line text-orange-500 text-2xl"></i>
                     </div>
                     <div class="stat-card-info">
                         <p class="stat-card-title">Jumlah Lowongan Kerja</p>
@@ -157,108 +157,44 @@
             </a>
          <div id="echart-binapenta-lowongan-pasker-trend" style="height: 350px;"></div>
         </div>
-        
-        <!-- <div class="bg-white p-5 rounded-xl shadow-md">
-            <a href="{{ route('binapenta.jumlah-penempatan-kemnaker.index') }}" class="stat-card-link-wrapper-include">
-                <div class="stat-card flex items-center">
-                    <div class="stat-card-icon-wrapper bg-blue-100 mr-4">
-                        <i class="ri-auction-fill text-blue-500 text-2xl"></i>
-                    </div>
-                    <div class="stat-card-info">
-                        <p class="stat-card-title">TLHP BPK</p>
-                        <p class="stat-card-value">{{ number_format($persenSelesaiBpk ?? 0, 2) }} <span class="text-sm font-normal">%</span></p> 
-                    </div>
-                </div>
-            </a>
-            <div id="main-chart-penyelesaian-bpk" style="height: 350px;"></div>
-        </div> -->
-
-        <!-- <div class="bg-white p-5 rounded-xl shadow-md">
-            <a href="{{ route('binapenta.jumlah-lowongan-pasker.index') }}" class="stat-card-link-wrapper-include">
-                <div class="stat-card flex items-center">
-                    <div class="stat-card-icon-wrapper bg-green-100 mr-4">
-                        <i class="ri-checkbox-multiple-fill text-green-500 text-2xl"></i>
-                    </div>
-                    <div class="stat-card-info">
-                        <p class="stat-card-title">TLHP Itjen</p>
-                        <p class="stat-card-value">{{ number_format($persenSelesaiInternal ?? 0, 2) }} <span class="text-sm font-normal">%</span></p> 
-                    </div>
-                </div>
-            </a>
-            <div id="main-chart-penyelesaian-internal" style="height: 350px;"></div>
-        </div> -->
-
-        <!-- <div class="bg-white p-5 rounded-xl shadow-md">
-            <a href="{{ route('binapenta.persetujuan-rptka.index') }}" class="stat-card-link-wrapper-include">
-                <div class="stat-card flex items-center">
-                    <div class="stat-card-icon-wrapper bg-red-100 mr-4">
-                        <i class=" ri-user-2-fill text-red-500 text-2xl"></i>
-                    </div>
-                    <div class="stat-card-info">
-                        <p class="stat-card-title">Lulusan Polteknaker Bekerja</p>
-                        <p class="stat-card-value">{{ number_format($totalLulusanBekerja ?? 0) }} <span class="text-sm font-normal">Orang</span></p> 
-                    </div>
-                </div>
-            </a>
-            <div id="main-chart-lulusan-bekerja" style="height: 350px;"></div>
-        </div> -->
-
-        <!-- <div class="bg-white p-5 rounded-xl shadow-md">
-            <a href="{{ route('binapenta.persetujuan-rptka.index') }}" class="stat-card-link-wrapper-include">
-                <div class="stat-card flex items-center">
-                    <div class="stat-card-icon-wrapper bg-green-100 mr-4">
-                        <i class="ri-bank-card-fill text-green-500 text-2xl"></i>
-                    </div>
-                    <div class="stat-card-info">
-                        <p class="stat-card-title">IKPA</p>
-                        <p class="stat-card-value">{{ number_format($avgIkpaKementerian ?? 0, 2) }} </p> 
-                    </div>
-                </div>
-            </a>
-            <div id="main-chart-ikpa" style="height: 350px;"></div>
-        </div> -->
-        
     </div>
 </div>
 @endsection
 
 @push('scripts')
 <script src="https://cdn.jsdelivr.net/npm/echarts@5.5.0/dist/echarts.min.js"></script>
-<script>
 
+<script>
     $(document).ready(function(){
-       $(".filter_dashboard_tahun").change(function(){
-        const csrfToken = $('meta[name="csrf-token"]').attr('content');
-         $.ajax({
-             headers: {
-                'X-CSRF-TOKEN': csrfToken
-            },
-            url : "{{ url('/') . '/dashboard/filter_bulan' }}",
-            data : {
-                tahun : $('.filter_dashboard_tahun').val()
-            },
-            type: 'POST',
-            success : function(param){
-                console.log(param);
-                $('.filter_dashboard_bulan').html('');
-                $('.filter_dashboard_bulan').append($('<option>', {
-                        text: 'Semua Bulan (Tahunan)'
-                    }));
-                param.month.map(function(k,v){
+        $(".filter_dashboard_tahun").change(function(){
+            const csrfToken = $('meta[name="csrf-token"]').attr('content');
+            $.ajax({
+                headers: {
+                    'X-CSRF-TOKEN': csrfToken
+                },
+                url : "{{ url('/') . '/dashboard/filter_bulan' }}",
+                data : {
+                    tahun : $('.filter_dashboard_tahun').val()
+                },
+                type: 'POST',
+                success : function(param){
+                    $('.filter_dashboard_bulan').html('');
                     $('.filter_dashboard_bulan').append($('<option>', {
-                        value: k,
-                        text: k
-                    }));
-                })
-                
-                
-                
-            }
+                            text: 'Semua Bulan (Tahunan)'
+                        }));
+                    param.month.map(function(k,v){
+                        
+                        $('.filter_dashboard_bulan').append($('<option>', {
+                            value: parseInt(v + 1),
+                            text: k
+                        }));
+                    })
+                }
+            })
         })
-       })
     })
+    
     document.addEventListener("DOMContentLoaded", function () {
-        
         // Fungsi untuk membuat chart dengan banyak seri (batang/garis)
         function createMainMultiSeriesChart(elementId, labels, seriesConfig, yAxisNames = ['Jumlah', 'Persentase (%)']) {
             const chartDom = document.getElementById(elementId);
@@ -284,6 +220,33 @@
 
                     { type: 'value', name: 'Jumlah', min: 0, position: 'left', axisLabel: { formatter: '{value}' } },
                     { type: 'value', name: 'Kumulatif', min: 0, max: yAxisNames[1].includes('%') ? 100 : undefined, position: 'right', splitLine: { show: false }, axisLabel: { formatter: yAxisNames[1].includes('%') ? '{value}%' : '{value}' } }
+                ],
+                series: series
+            };
+            myChart.setOption(option);
+            window.addEventListener('resize', () => myChart.resize());
+        }
+
+        function createMultiSeriesChart(elementId, labels, seriesConfig) {
+            const chartDom = document.getElementById(elementId);
+            if (!chartDom) { return; }
+            let existingChart = echarts.getInstanceByDom(chartDom);
+            if (existingChart) { existingChart.dispose(); }
+            const myChart = echarts.init(chartDom);
+
+            const series = seriesConfig.map(s => ({
+                name: s.name, type: s.type, yAxisIndex: s.yAxisIndex || 0, stack: s.stack || null,
+                smooth: s.type === 'line', data: s.data, itemStyle: { color: s.color }, lineStyle: { color: s.color }
+            }));
+            const legendData = series.map(s => s.name);
+            const option = {
+                tooltip: { trigger: 'axis', axisPointer: { type: 'cross' } },
+                legend: { data: legendData, bottom: 0, type: 'scroll' },
+                grid: { left: '3%', right: '4%', bottom: '15%', containLabel: true },
+                xAxis: [{ type: 'category', data: labels, axisPointer: { type: 'shadow' } }],
+                yAxis: [
+                    { type: 'value', name: 'Jumlah', min: 0, position: 'left', axisLabel: { formatter: '{value}' } },
+                    { type: 'value', name: 'Kumulatif', min: 0, position: 'right', splitLine: { show: false }, axisLabel: { formatter: '{value}' } }
                 ],
                 series: series
             };
@@ -397,14 +360,14 @@
             }
         }
 
-        // Fungsi render Loker 
+        // Fungsi render Loker
         function renderLoker(chartId, dataKey, seriesName, barColor, lineColor) {
             const chartEl = document.getElementById(chartId);
             if (chartEl) {
                 if (chartData[dataKey] && chartData[dataKey].labels && Array.isArray(chartData[dataKey].bulanan) && Array.isArray(chartData[dataKey].kumulatif)) {
                     const isDataEffectivelyEmpty = chartData[dataKey].bulanan.every(val => val === 0);
                     if (chartData[dataKey].labels.length > 0 && !isDataEffectivelyEmpty) {
-                        createMainMultiSeriesChart(chartId, chartData[dataKey].labels, [
+                        createMultiSeriesChart(chartId, chartData[dataKey].labels, [
                             { name: `${seriesName} (Bulanan)`, type: 'bar', yAxisIndex: 0, data: chartData[dataKey].bulanan, color: barColor },
                             { name: `Kumulatif ${seriesName}`, type: 'line', yAxisIndex: 1, data: chartData[dataKey].kumulatif, color: lineColor }
                         ]);
@@ -419,19 +382,15 @@
         }
 
         // Render Charts
-        //renderPenyelesaianChart('main-chart-penyelesaian-bpk', 'penyelesaian_bpk', 'BPK');
-        //renderPenyelesaianChart('main-chart-penyelesaian-internal', 'penyelesaian_internal', 'Internal');
-        renderMainChart('main-chart-penempatan-kemnaker', 'penempatan_kemnaker', 'Penempatan', '#8b5cf6', '#6d28d9');
-        renderMainChart('main-chart-peserta-pelatihan', 'peserta_pelatihan', 'Peserta Pelatihan', '#f59e0b', '#d97706');
-        //renderMainChart('main-chart-lulusan-bekerja', 'lulusan_bekerja', 'Lulusan Bekerja', '#ec4899', '#be185d');
+        renderMainChart('main-chart-penempatan-kemnaker', 'penempatan_kemnaker', 'Penempatan', '#8b5cf6', '#10b981');
+        renderMainChart('main-chart-peserta-pelatihan', 'peserta_pelatihan', 'Peserta Pelatihan', '#FACC15', '#FB923C');
         renderMainChart('main-chart-rekomendasi-kebijakan', 'rekomendasi_kebijakan', 'Rekomendasi Kebijakan', '#ec4899', '#be185d');
-        //renderMainChart('main-chart-ikpa', 'ikpa', 'IKPA', '#22c55e', '#15803d', 'Rata-rata Nilai', 'Kumulatif Rata-rata');
         renderSusuMainChart('echart-phi-susu-trend', 'susu', 'Perusahaan Terapkan SUSU', '#3b82f6', '#ef4444');
         renderWLKPChart('echart-binwasnaker-wlkp-trend', 'wlkp', 'Perusahaan Melapor WLKP', '#3b82f6', '#10b981', 'Test', 'Kumulatif Perusahaan');
-        renderRegulasiChart('echart-sekjen-regulasi-trend', 'regulasi', 'Regulasi Baru', '#10b981', '#059669');
-        renderLoker('echart-binapenta-lowongan-pasker-trend', 'lowongan_pasker', 'Lowongan Pasker', '#10b981', '#059669');
-
+        renderRegulasiChart('echart-sekjen-regulasi-trend', 'regulasi', 'Regulasi Baru', '#10b981', '#3b82f6');
+        renderLoker('echart-binapenta-lowongan-pasker-trend', 'lowongan_pasker', 'Lowongan Pasker', '#FDBA74', '#F97316');
 
     });
+
 </script>
 @endpush

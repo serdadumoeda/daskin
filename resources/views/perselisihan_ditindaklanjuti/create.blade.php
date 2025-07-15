@@ -14,8 +14,6 @@
     <form action="{{ route('phi.perselisihan-ditindaklanjuti.store') }}" method="POST">
         @include('perselisihan_ditindaklanjuti._form', [
             'perselisihanDitindaklanjuti' => $perselisihanDitindaklanjuti,
-            'jenisPerselisihanOptions' => $jenisPerselisihanOptions,
-            'caraPenyelesaianOptions' => $caraPenyelesaianOptions
         ])
     </form>
 </div>
