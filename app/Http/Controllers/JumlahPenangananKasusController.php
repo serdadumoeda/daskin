@@ -45,14 +45,27 @@ class JumlahPenangananKasusController extends Controller
         if ($request->filled('substansi_filter')) {
             $query->where('substansi', 'like', '%' . $request->substansi_filter . '%');
         }
-        if ($request->filled('jenis_perkara_filter')) {
-            $query->where('jenis_perkara', 'like', '%' . $request->jenis_perkara_filter . '%');
+
+        if ($request->filled('lembaga_peradilan_filter')) {
+            $query->where('lembaga_peradilan', 'like', '%' . $request->lembaga_peradilan_filter . '%');
         }
+
+        if ($request->filled('status_filter')) {
+            $query->where('status', 'like', '%' . $request->status_filter . '%');
+        }
+
+        if ($request->filled('putusan_filter')) {
+            $query->where('putusan', 'like', '%' . $request->putusan_filter . '%');
+        }
+        // if ($request->filled('jenis_perkara_filter')) {
+        //     $query->where('jenis_perkara', 'like', '%' . $request->jenis_perkara_filter . '%');
+        // }
 
         $sortBy = $request->input('sort_by', 'tahun');
         $sortDirection = $request->input('sort_direction', 'desc');
         // Mengganti kode_satuan_kerja dengan substansi di sortable columns
-        $sortableColumns = ['tahun', 'bulan', 'substansi', 'jenis_perkara', 'jumlah_perkara'];
+        // $sortableColumns = ['tahun', 'bulan', 'substansi', 'jenis_perkara', 'jumlah_perkara'];
+        $sortableColumns = ['tahun', 'bulan', 'nomor_perkara', 'lembaga_peradilan', 'substansi', 'status', 'putusan', 'keterangan'];
 
         if (in_array($sortBy, $sortableColumns) && in_array(strtolower($sortDirection), ['asc', 'desc'])) {
             $query->orderBy($sortBy, $sortDirection);
@@ -65,9 +78,15 @@ class JumlahPenangananKasusController extends Controller
         // $satuanKerjas tidak lagi diperlukan di sini
         // $satuanKerjas = SatuanKerja::orderBy('nama_satuan_kerja')->get();
 
+        $status = $this->statusOptions;
+        $putusan = $this->putusanOptions;
+        $lembaga = $this->lembagaPeradilanOptions;
         return view('jumlah_penanganan_kasus.index', compact(
             'jumlahPenangananKasuses',
             'availableYears',
+            'status',
+            'putusan',
+            'lembaga',
             // 'satuanKerjas', // Dihapus
             'sortBy',
             'sortDirection'
