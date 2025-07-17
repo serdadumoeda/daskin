@@ -86,8 +86,8 @@
             </div>
 
             <div class="flex-grow">
-                <label for="status_perkara_filter" class="text-sm text-gray-600 whitespace-nowrap">Status :</label>
-                <select name="status_perkara_filter" id="status_perkara_filter" class="form-input mt-1 w-full bg-white">
+                <label for="status_filter" class="text-sm text-gray-600 whitespace-nowrap">Status :</label>
+                <select name="status_filter" id="status_filter" class="form-input mt-1 w-full bg-white">
                     <option value="">-- Pilih Status --</option>
                     @foreach ($status as $key => $st)
                         <option value="{{ $key }}">{{ $st }}</option>
@@ -96,8 +96,8 @@
             </div>
 
             <div class="flex-grow">
-                <label for="putusan_perkara_filter" class="text-sm text-gray-600 whitespace-nowrap">Putusan :</label>
-                <select name="putusan_perkara_filter" id="putusan_perkara_filter" class="form-input mt-1 w-full bg-white">
+                <label for="putusan_filter" class="text-sm text-gray-600 whitespace-nowrap">Putusan :</label>
+                <select name="putusan_filter" id="putusan_filter" class="form-input mt-1 w-full bg-white">
                     <option value="">-- Pilih Putusan --</option>
                     @foreach ($putusan as $pt)
                         <option value="{{ $pt }}">{{ $pt }}</option>
