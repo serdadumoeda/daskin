@@ -6,6 +6,7 @@ use Illuminate\Http\Request;
 // Pastikan namespace dan nama model sudah benar
 use App\Models\ProgressTemuanBpk;
 use App\Models\ProgressTemuanInternal;
+use DateTime;
 use Illuminate\Support\Facades\DB;
 // Carbon tidak digunakan secara langsung, bisa dihapus jika tidak ada penggunaan lain
 
@@ -195,11 +196,20 @@ class ItjenDashboardController extends Controller
             $monthsForFilter = $lastMonths;
         }
 
+        $keteranganBpk = ProgressTemuanBpk::whereNotNull('keterangan')->orderBy('bulan', 'asc')->get(['bulan', 'keterangan'])->map(function ($item) {
+                                        $item->bulan_name = DateTime::createFromFormat('!m', $item->bulan)->format('F');
+                                        return $item;
+                                        });
+        $keteranganInternal = ProgressTemuanInternal::whereNotNull('keterangan')->orderBy('bulan', 'asc')->get(['bulan', 'keterangan'])->map(function ($item) {
+                                        $item->bulan_name = DateTime::createFromFormat('!m', $item->bulan)->format('F');
+                                        return $item;
+                                        });
+
         $viewData = compact(
             'summaryBpk', 'persentaseSelesaiBpkAdmin',
             'summaryInternal', 'persentaseSelesaiInternalAdmin',
             'availableYears', 'selectedYear', 'selectedMonth',
-            'monthsForFilter'
+            'monthsForFilter', 'keteranganBpk', 'keteranganInternal'
         );
 
         // Menggabungkan semua data chart untuk dikirim ke view
