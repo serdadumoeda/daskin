@@ -80,7 +80,7 @@
                 <select name="lembaga_peradilan_filter" id="lembaga_peradilan_filter" class="form-input mt-1 w-full bg-white">
                     <option value="">-- Pilih Lembaga --</option>
                     @foreach ($lembaga as $lb)
-                        <option value="{{ $lb }}">{{ $lb }}</option>
+                        <option value="{{ $lb }}" {{ request('lembaga_peradilan_filter') == $lb ? 'selected' : '' }}>{{ $lb }}</option>
                     @endforeach
                 </select>
             </div>
@@ -90,7 +90,7 @@
                 <select name="status_filter" id="status_filter" class="form-input mt-1 w-full bg-white">
                     <option value="">-- Pilih Status --</option>
                     @foreach ($status as $key => $st)
-                        <option value="{{ $key }}">{{ $st }}</option>
+                        <option value="{{ $key }}" {{ request('status_filter') == $key ? 'selected' : '' }}>{{ $st }}</option>
                     @endforeach
                 </select>
             </div>
@@ -100,7 +100,7 @@
                 <select name="putusan_filter" id="putusan_filter" class="form-input mt-1 w-full bg-white">
                     <option value="">-- Pilih Putusan --</option>
                     @foreach ($putusan as $pt)
-                        <option value="{{ $pt }}">{{ $pt }}</option>
+                        <option value="{{ $pt }}" {{ request('putusan_filter') == $pt ? 'selected' : '' }}>{{ $pt }}</option>
                     @endforeach
                 </select>
             </div>
