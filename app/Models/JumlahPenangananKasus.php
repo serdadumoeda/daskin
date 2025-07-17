@@ -5,7 +5,7 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 // BelongsTo tidak lagi digunakan untuk SatuanKerja secara langsung di sini
-// use Illuminate\Database\Eloquent\Relations\BelongsTo; 
+// use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class JumlahPenangananKasus extends Model
 {
@@ -16,9 +16,14 @@ class JumlahPenangananKasus extends Model
     protected $fillable = [
         'tahun',
         'bulan',
+        'nomor_perkara',
+        'lembaga_peradilan',
         'substansi', // Menggantikan kode_satuan_kerja
-        'jenis_perkara',
-        'jumlah_perkara',
+        'status',
+        'putusan',
+        // 'jenis_perkara',
+        'keterangan',
+        // 'jumlah_perkara',
     ];
 
     /**

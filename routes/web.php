@@ -185,10 +185,12 @@ Route::prefix('sekretariat-jenderal')->name('sekretariat-jenderal.')->middleware
     Route::middleware('role:' . $crudRolesSekjen)->group(function() {
         Route::get('jumlah-penanganan-kasus/create', [JumlahPenangananKasusController::class, 'create'])->name('jumlah-penanganan-kasus.create');
         Route::post('jumlah-penanganan-kasus', [JumlahPenangananKasusController::class, 'store'])->name('jumlah-penanganan-kasus.store');
+        Route::post('jumlah-penanganan-kasus/validate_putusan', [JumlahPenangananKasusController::class, 'validate_putusan'])->name('jumlah-penanganan-kasus.validate_putusan');
         Route::post('jumlah-penanganan-kasus/import', [JumlahPenangananKasusController::class, 'importExcel'])->name('jumlah-penanganan-kasus.import');
         Route::get('jumlah-penanganan-kasus/{jumlah_penanganan_kasu}/edit', [JumlahPenangananKasusController::class, 'edit'])->name('jumlah-penanganan-kasus.edit');
         Route::put('jumlah-penanganan-kasus/{jumlah_penanganan_kasu}', [JumlahPenangananKasusController::class, 'update'])->name('jumlah-penanganan-kasus.update');
         Route::delete('jumlah-penanganan-kasus/{jumlah_penanganan_kasu}', [JumlahPenangananKasusController::class, 'destroy'])->name('jumlah-penanganan-kasus.destroy');
+        Route::get("/downloadTemplate", [JumlahPenangananKasusController::class, 'downloadTemplate'])->name('jumlah-penanganan-kasus.downloadTemplate');
     });
     Route::get('jumlah-penanganan-kasus/{jumlah_penanganan_kasu}', [JumlahPenangananKasusController::class, 'show'])->name('jumlah-penanganan-kasus.show')->middleware('role:' . $crudRolesSekjen . ',' . $readOnlyRoles);
 
