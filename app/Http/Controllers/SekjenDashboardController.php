@@ -12,6 +12,7 @@ use App\Models\PersentaseKehadiran;
 use App\Models\MonevMonitoringMedia;
 use App\Models\LulusanPolteknakerBekerja;
 use App\Models\SdmMengikutiPelatihan;
+use App\Models\VwJumlahPenangananKasus;
 use Illuminate\Support\Facades\DB;
 use Carbon\Carbon; // Mungkin tidak terpakai jika bulan dan tahun sudah integer
 
@@ -39,6 +40,19 @@ class SekjenDashboardController extends Controller
             $cumulative[] = $sum;
         }
         return $cumulative;
+    }
+
+    private function calculateCumulativeMulti(array $data): array
+    {
+        $summary = array_fill(0, count($data[0]), 0);
+
+        foreach ($data as $row) {
+            for ($i = 0; $i < count($row); $i++) {
+                $summary[$i] += $row[$i];
+            }
+        }
+
+        return $summary;
     }
 
     // Fungsi helper generik untuk mengambil data bulanan (SUM atau COUNT)
@@ -93,6 +107,68 @@ class SekjenDashboardController extends Controller
         }
     }
 
+     // Fungsi helper generik untuk mengambil data bulanan (SUM)
+    private function getMonthlyData2($model, string $yearColumn, string $monthColumn, array $valueColumns, string $selectedYear, ?string $selectedMonth, $aggregationType = 'SUM')
+    {
+        $query = $model::query()->where($yearColumn, $selectedYear);
+
+        if ($selectedMonth) {
+            $query->where($monthColumn, $selectedMonth);
+            $data = [];
+            if ($aggregationType === 'COUNT') {
+            foreach($valueColumns as $alias => $valueColumnName) {
+                $data[$alias] = [(int)$query->count($valueColumnName)];
+            }
+            }else{
+                foreach($valueColumns as $alias => $valueColumnName) {
+                    $data[$alias] = [(int)$query->sum($valueColumnName)];
+                }
+            }
+            return $data;
+        } else {
+            $selects = [$monthColumn];
+            // foreach($valueColumns as $alias => $valueColumnName) {
+            //     if ($aggregationType === 'COUNT') {
+            //         $selects[] = DB::raw("COUNT({$valueColumnName}) as {$alias}");
+            //     }else{
+            //         $selects[] = DB::raw("SUM({$valueColumnName}) as {$alias}");
+            //     }
+            // }
+
+
+
+            $monthlyDataGrouped = $query
+                ->orderBy($monthColumn, 'asc')
+                ->get()
+                ->keyBy($monthColumn);
+
+            $result = [];
+            $lastMonths = intval(date('m')) - 1;
+
+
+            foreach($valueColumns as $alias => $valueColumnName) {
+                $temp_m = [];
+                $monthlyValues = [];
+                for ($m = 1; $m <= 12; $m++) {
+                    if($this->isMonthFilter){
+                        if($m != $this->monthFilter){
+                            continue;
+                        }
+                    }elseif($m > $lastMonths){
+                        continue;
+                    }
+
+                    $temp_m[] = $m;
+                    // dd($monthlyDataGrouped->get($m)->$alias);
+                    $monthlyValues[] = ($monthlyDataGrouped->get($m)->$valueColumnName ?? 0);
+                }
+
+                $result[$valueColumnName] = $monthlyValues;
+            }
+            return $result;
+        }
+    }
+
 
     public function index(Request $request)
     {
@@ -123,7 +199,7 @@ class SekjenDashboardController extends Controller
         $totalIkpa = IKPA::query()->when($selectedYear, fn($q) => $q->where('tahun', $selectedYear))->when($selectedMonth, fn($q) => $q->where('bulan', $selectedMonth))->avg('nilai_akhir'); // Rata-rata IKPA
         $totalMouBaru = ProgressMou::query()->when($selectedYear, fn($q) => $q->where('tahun', $selectedYear))->when($selectedMonth, fn($q) => $q->where('bulan', $selectedMonth))->count();
         $totalRegulasiBaru = JumlahRegulasiBaru::query()->when($selectedYear, fn($q) => $q->where('tahun', $selectedYear))->when($selectedMonth, fn($q) => $q->where('bulan', $selectedMonth))->count('judul_regulasi');
-        $totalPenangananKasus = JumlahPenangananKasus::query()->when($selectedYear, fn($q) => $q->where('tahun', $selectedYear))->when($selectedMonth, fn($q) => $q->where('bulan', $selectedMonth))->sum('jumlah_perkara');
+        $totalPenangananKasus = JumlahPenangananKasus::query()->when($selectedYear, fn($q) => $q->where('tahun', $selectedYear))->when($selectedMonth, fn($q) => $q->where('bulan', $selectedMonth))->count('status');
         $totalKuantitasBmn = PenyelesaianBmn::query()->when($selectedYear, fn($q) => $q->where('tahun', $selectedYear))->when($selectedMonth, fn($q) => $q->where('bulan', $selectedMonth))->sum('kuantitas');
         // Untuk persentase kehadiran, kartu mungkin lebih kompleks (rata-rata persentase WFO)
         $totalOrangHadirWFO = PersentaseKehadiran::query()->where('status_kehadiran', 1)->when($selectedYear, fn($q) => $q->where('tahun', $selectedYear))->when($selectedMonth, fn($q) => $q->where('bulan', $selectedMonth))->sum('jumlah_orang');
@@ -149,9 +225,27 @@ class SekjenDashboardController extends Controller
         $regulasiBulanan = $this->getMonthlyData(new JumlahRegulasiBaru, 'tahun', 'bulan', 'judul_regulasi', $selectedYear, $selectedMonth, 'COUNT');
         $regulasiKumulatif = $this->calculateCumulative($regulasiBulanan);
 
-        // 4. Jumlah Penanganan Kasus
-        $penangananKasusBulanan = $this->getMonthlyData(new JumlahPenangananKasus, 'tahun', 'bulan', 'jumlah_perkara', $selectedYear, $selectedMonth);
+        // 4. Jumlah Penanganan
+        $JPKValueColumns = [
+            'putusan_menang' => 'total_menang',
+            'putusan_kalah' => 'total_kalah',
+        ];
+        $penangananKasusBulanan = $this->getMonthlyData2(new VwJumlahPenangananKasus, 'tahun', 'bulan', $JPKValueColumns, $selectedYear, $selectedMonth, 'COUNT');
+        $PenangananKasusData = [
+            'labels' => $chartLabels,
+            'putusan_menang' => $penangananKasusBulanan['total_menang'],
+            'putusan_kalah' => $penangananKasusBulanan['total_kalah'],
+        ];
+        $kasusPutusanMenang = $this->calculateCumulativeSum($PenangananKasusData['putusan_menang']);
+        $kasusPutusanKalah = $this->calculateCumulativeSum($PenangananKasusData['putusan_kalah']);
+
+
+        $PenangananKasusData['kumulatif_putusan'] = $this->calculateCumulativeMulti(array($kasusPutusanMenang, $kasusPutusanKalah));
+
+        // $PenangananKasusData['persentase_putusan'] = $this->calculateCumulativePercentage($kasusPutusanMenang, $kasusPutusanKalah);
+
         $penangananKasusKumulatif = $this->calculateCumulative($penangananKasusBulanan);
+
 
         // 5. Penyelesaian BMN (Kuantitas)
         $penyelesaianBmnBulanan = $this->getMonthlyData(new PenyelesaianBmn, 'tahun', 'bulan', 'kuantitas', $selectedYear, $selectedMonth);
@@ -221,14 +315,40 @@ class SekjenDashboardController extends Controller
             'ikpa' => ['labels' => $chartLabels, 'bulanan' => $ikpaBulanan, 'kumulatif' => $ikpaKumulatif],
             'mou' => ['labels' => $chartLabels, 'bulanan' => $mouBulanan, 'kumulatif' => $mouKumulatif],
             'regulasi' => ['labels' => $chartLabels, 'bulanan' => $regulasiBulanan, 'kumulatif' => $regulasiKumulatif],
-            'penanganan_kasus' => ['labels' => $chartLabels, 'bulanan' => $penangananKasusBulanan, 'kumulatif' => $penangananKasusKumulatif],
+            // 'penanganan_kasus' => ['labels' => $chartLabels, 'bulanan' => $penangananKasusBulanan, 'kumulatif' => $penangananKasusKumulatif],
             'penyelesaian_bmn' => ['labels' => $chartLabels, 'bulanan' => $penyelesaianBmnBulanan, 'kumulatif' => $penyelesaianBmnKumulatif],
             'kehadiran_wfo' => ['labels' => $chartLabels, 'bulanan' => $kehadiranWFOBulanan, 'kumulatif' => $kehadiranWFOKumulatif],
             'monev_media' => ['labels' => $chartLabels, 'bulanan' => $monevMediaBulanan, 'kumulatif' => $monevMediaKumulatif],
             'lulusan_bekerja' => ['labels' => $chartLabels, 'bulanan' => $lulusanBekerjaBulanan, 'kumulatif' => $lulusanBekerjaKumulatif],
             'sdm_pelatihan' => ['labels' => $chartLabels, 'bulanan' => $sdmPelatihanBulanan, 'kumulatif' => $sdmPelatihanKumulatif],
+            'penanganan_kasus' => $PenangananKasusData,
         ];
 
         return view('dashboards.sekjen', array_merge($viewData, ['chartData' => $chartData]));
+    }
+
+      private function calculateCumulativeSum(array $data): array
+    {
+        $cumulative = [];
+        $sum = 0;
+        foreach ($data as $value) {
+            $sum += is_numeric($value) ? $value : 0;
+            $cumulative[] = $sum;
+        }
+        return $cumulative;
+    }
+
+      // Fungsi helper untuk menghitung persentase penyelesaian kumulatif
+    private function calculateCumulativePercentage(array $cumulatif1, array $cumulatif2): array
+    {
+        $percentage = [];
+        for ($i = 0; $i < count($cumulatif2); $i++) {
+            if ($cumulatif2[$i] > 0) {
+                $percentage[] = round(($cumulatif1[$i] / $cumulatif2[$i]) * 100, 2);
+            } else {
+                $percentage[] = 0; // Jika tidak ada temuan, persentase 0 atau bisa juga 100 jika TL juga 0
+            }
+        }
+        return $percentage;
     }
 }

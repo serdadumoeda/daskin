@@ -88,6 +88,7 @@ class ItjenDashboardController extends Controller
                     }
                     $monthlyValues[] = (int)($monthlyDataGrouped->get($m)->$alias ?? 0);
                 }
+
                 $result[$alias] = $monthlyValues;
             }
             return $result;

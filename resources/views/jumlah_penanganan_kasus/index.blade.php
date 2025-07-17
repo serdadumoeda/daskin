@@ -51,10 +51,27 @@ $requestFilters = request()->only(['tahun_filter', 'bulan_filter', 'substansi_fi
                 <label for="substansi_filter_kasus" class="text-sm text-gray-600 whitespace-nowrap">Substansi:</label>
                 <input type="text" name="substansi_filter" id="substansi_filter_kasus" value="{{ request('substansi_filter') }}" placeholder="Cari substansi..." class="form-input mt-1 w-full bg-white">
             </div>
-            <div class="flex-grow">
+            {{-- <div class="flex-grow">
                 <label for="jenis_perkara_filter_kasus" class="text-sm text-gray-600 whitespace-nowrap">Jenis Perkara:</label>
                 <input type="text" name="jenis_perkara_filter" id="jenis_perkara_filter_kasus" value="{{ request('jenis_perkara_filter') }}" placeholder="Cari jenis perkara..." class="form-input mt-1 w-full bg-white">
+            </div> --}}
+
+            <div class="flex-grow">
+                <label for="status_perkara" class="text-sm text-gray-600 whitespace-nowrap">Status :</label>
+                <select name="status_perkara" id="status_perkara" class="form-input mt-1 w-full bg-white">
+                    <option value="1">Proses</option>
+                    <option value="2">Putus</option>
+                </select>
             </div>
+
+            <div class="flex-grow">
+                <label for="putusan_perkara" class="text-sm text-gray-600 whitespace-nowrap">Putusan :</label>
+                <select name="putusan_perkara" id="putusan_perkara" class="form-input mt-1 w-full bg-white">
+                    <option value="menang">Menang</option>
+                    <option value="kalah">Kalah</option>
+                </select>
+            </div>
+
             <div class="flex items-center space-x-2 pt-5">
                 @if(request()->filled('sort_by')) <input type="hidden" name="sort_by" value="{{ request('sort_by') }}"> @endif
                 @if(request()->filled('sort_direction')) <input type="hidden" name="sort_direction" value="{{ request('sort_direction') }}"> @endif
@@ -72,7 +89,7 @@ $requestFilters = request()->only(['tahun_filter', 'bulan_filter', 'substansi_fi
 
 @section('content')
 <div class="bg-white p-4 sm:p-6 rounded-lg shadow-md">
-    
+
     @if (Auth::user()->role === 'superadmin' || Auth::user()->role === 'sekjen')
         <div class="flex flex-col sm:flex-row justify-between items-center mb-6 gap-4">
             <div></div>
@@ -80,7 +97,7 @@ $requestFilters = request()->only(['tahun_filter', 'bulan_filter', 'substansi_fi
                 <form action="{{ route('sekretariat-jenderal.jumlah-penanganan-kasus.import') }}" method="POST" enctype="multipart/form-data" class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 w-full sm:w-auto">
                     @csrf
                     <div class="flex-grow">
-                        <input type="file" name="excel_file" id="excel_file_kasus" required 
+                        <input type="file" name="excel_file" id="excel_file_kasus" required
                                class="block w-full text-sm text-gray-500
                                       file:mr-2 file:py-1.5 file:px-3 file:rounded-button
                                       file:border-0 file:text-sm file:font-semibold
@@ -91,7 +108,7 @@ $requestFilters = request()->only(['tahun_filter', 'bulan_filter', 'substansi_fi
                         <i class="ri-upload-2-line mr-1"></i> Impor Data
                     </button>
                 </form>
-                 <a href=""
+                <a href="{{route('sekretariat-jenderal.jumlah-penanganan-kasus.downloadTemplate')}}"
                    target="_blank"
                    class="btn-primary">
                     <i class="ri-download-2-line mr-1"></i> Unduh Format
@@ -119,19 +136,24 @@ $requestFilters = request()->only(['tahun_filter', 'bulan_filter', 'substansi_fi
             {{ session('error') }}
         </div>
     @endif
-    
+
     {{-- DITERAPKAN: Gaya tabel modern ke struktur tabel asli --}}
     <div class="table-wrapper">
         <table class="data-table">
             <thead>
                 {{-- TIDAK DIUBAH: Header tabel asli yang berfungsi --}}
                 <tr>
-                    
+
                     <th scope="col">{!! sortableLinkKasus('tahun', 'Tahun', $sortBy, $sortDirection, $requestFilters) !!}</th>
                     <th scope="col">{!! sortableLinkKasus('bulan', 'Bulan', $sortBy, $sortDirection, $requestFilters) !!}</th>
-                    <th scope="col">{!! sortableLinkKasus('substansi', 'Substansi', $sortBy, $sortDirection, $requestFilters) !!}</th>
-                    <th scope="col">{!! sortableLinkKasus('jenis_perkara', 'Jenis Perkara', $sortBy, $sortDirection, $requestFilters) !!}</th>
-                    <th scope="col" class="text-right">{!! sortableLinkKasus('jumlah_perkara', 'Jumlah', $sortBy, $sortDirection, $requestFilters) !!}</th>
+                    <th scope="col">{!! sortableLinkKasus('nomor_perkara', 'Nomor Perkara', $sortBy, $sortDirection, $requestFilters) !!}</th>
+                    <th scope="col">{!! sortableLinkKasus('lembaga_peradilan', 'Lembaga Peradilan', $sortBy, $sortDirection, $requestFilters) !!}</th>
+                    <th scope="col">{!! sortableLinkKasus('substansi', 'Substansi Gugatan', $sortBy, $sortDirection, $requestFilters) !!}</th>
+                    <th scope="col">{!! sortableLinkKasus('status', 'Status', $sortBy, $sortDirection, $requestFilters) !!}</th>
+                    <th scope="col">{!! sortableLinkKasus('putusan', 'Putusan', $sortBy, $sortDirection, $requestFilters) !!}</th>
+                    <th scope="col">{!! sortableLinkKasus('keterangan', 'Keterangan', $sortBy, $sortDirection, $requestFilters) !!}</th>
+                    {{-- <th scope="col">{!! sortableLinkKasus('jenis_perkara', 'Jenis Perkara', $sortBy, $sortDirection, $requestFilters) !!}</th> --}}
+                    {{-- <th scope="col" class="text-right">{!! sortableLinkKasus('jumlah_perkara', 'Jumlah', $sortBy, $sortDirection, $requestFilters) !!}</th> --}}
                     <th scope="col" class="text-center">Aksi</th>
                 </tr>
             </thead>
@@ -139,12 +161,21 @@ $requestFilters = request()->only(['tahun_filter', 'bulan_filter', 'substansi_fi
                 {{-- TIDAK DIUBAH: Isi tabel asli agar data tidak kosong --}}
                 @forelse ($jumlahPenangananKasuses as $index => $item)
                     <tr>
-                       
+
                         <td>{{ $item->tahun }}</td>
                         <td>{{ \Carbon\Carbon::create()->month($item->bulan)->isoFormat('MMMM') }}</td>
+                        <td class="max-w-xs truncate" title="{{ $item->nomor_perkara }}">{{ Str::limit($item->nomor_perkara, 50) }}</td>
+                        <td class="max-w-xs truncate" title="{{ $item->lembaga_peradilan }}">{{ Str::limit($item->lembaga_peradilan, 50) }}</td>
                         <td class="max-w-xs truncate" title="{{ $item->substansi }}">{{ Str::limit($item->substansi, 50) }}</td>
-                        <td class="max-w-xs truncate" title="{{ $item->jenis_perkara }}">{{ Str::limit($item->jenis_perkara, 50) }}</td>
-                        <td class="text-right">{{ number_format($item->jumlah_perkara) }}</td>
+                        <td class="max-w-xs truncate" title="{{ $item->status }}">@if ($item->status == 1)
+                            <span>Proses</span>
+                        @elseif ($item->status == 2)
+                            <span>Putus</span>
+                        @endif</td>
+                        <td class="max-w-xs truncate" title="{{ $item->putusan }}">{{ Str::limit($item->putusan, 50) }}</td>
+                        <td class="max-w-xs truncate" title="{{ $item->keterangan }}">{{ Str::limit($item->keterangan, 50) }}</td>
+                        {{-- <td class="max-w-xs truncate" title="{{ $item->jenis_perkara }}">{{ Str::limit($item->jenis_perkara, 50) }}</td> --}}
+                        {{-- <td class="text-right">{{ number_format($item->jumlah_perkara) }}</td> --}}
                         <td class="text-center">
                             {{-- DITERAPKAN: Gaya terpusat untuk grup aksi --}}
                             <div class="table-actions justify-center">
@@ -175,7 +206,7 @@ $requestFilters = request()->only(['tahun_filter', 'bulan_filter', 'substansi_fi
             </tbody>
         </table>
     </div>
-    
+
     {{-- Pagination Asli (Tidak Diubah) --}}
     <div class="mt-6">
         {{ $jumlahPenangananKasuses->appends(request()->except('page'))->links('vendor.pagination.tailwind') }}

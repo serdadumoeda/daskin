@@ -40,7 +40,7 @@ class JumlahPenangananKasusSeeder extends Seeder
             'Peninjauan Kembali (PK) atas Putusan Kasasi',
             'Arbitrase Ketenagakerjaan'
         ];
-        
+
         $tahunSekarang = (int) $now->year;
 
         for ($i = 0; $i < 20; $i++) {
@@ -50,9 +50,14 @@ class JumlahPenangananKasusSeeder extends Seeder
             $newData[] = [
                 'tahun' => $tahun,
                 'bulan' => $bulan,
+                'nomor_perkara' => $i +1,
+                'lembaga_peradilan' => $faker->randomElement(['PN', 'PTUN', 'MK', 'MA']),
                 'substansi' => $faker->randomElement($substansiList),
-                'jenis_perkara' => $faker->randomElement($jenisPerkaraList),
-                'jumlah_perkara' => rand(1, 12), // Jumlah perkara per record
+                'status' =>$faker->randomElement([1, 2]),
+                'putusan' => '-',
+                'keterangan' => $faker->randomElement($substansiList),
+                // 'jenis_perkara' => $faker->randomElement($jenisPerkaraList),
+                // 'jumlah_perkara' => rand(1, 12), // Jumlah perkara per record
                 'created_at' => $now,
                 'updated_at' => $now,
             ];
