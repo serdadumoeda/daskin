@@ -16,11 +16,11 @@ class BarenbangDashboardController extends Controller
     public $lastMonths;
     public $monthFilter;
     public $isMonthFilter;
-    public function __construct() {
+    public function __construct()
+    {
         $this->isMonthFilter = true;
         $this->months =  ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Ags', 'Sep', 'Okt', 'Nov', 'Des'];
         $this->lastMonths = array_slice($this->months, 0, intval(date('m')) - 1);
-
     }
 
     private function calculateCumulative(array $data): array
@@ -63,11 +63,11 @@ class BarenbangDashboardController extends Controller
             $result = [];
             $lastMonths = intval(date('m')) - 1;
             for ($m = 1; $m <= 12; $m++) {
-                if($this->isMonthFilter){
-                    if($m != $this->monthFilter){
+                if ($this->isMonthFilter) {
+                    if ($m != $this->monthFilter) {
                         continue;
                     }
-                }elseif($m > $lastMonths){
+                } elseif ($m > $lastMonths) {
                     continue;
                 }
                 $result[] = (int)($monthlyDataGrouped->get($m) ?? 0);
@@ -117,7 +117,7 @@ class BarenbangDashboardController extends Controller
         // Kartu Data Ketenagakerjaan (ambil data terbaru jika tidak ada filter periode spesifik)
         $latestSakernasData = DataKetenagakerjaan::query()
             ->where('tahun', $selectedYearSakernas)
-            ->when($selectedPeriodeSakernas, function($q) use ($selectedPeriodeSakernas) {
+            ->when($selectedPeriodeSakernas, function ($q) use ($selectedPeriodeSakernas) {
                 return $q->where('bulan', $selectedPeriodeSakernas == 'feb' ? 2 : 8);
             })
             ->orderBy('bulan', 'desc') // Ambil data terbaru jika tidak ada periode spesifik
@@ -154,8 +154,12 @@ class BarenbangDashboardController extends Controller
 
         // 4. Chart Data Ketenagakerjaan (Feb & Ags)
         $sakernasLabels = [];
-        $angkatanKerjaData = []; $tpakData = []; $bekerjaData = [];
-        $pengangguranTerbukaData = []; $tptData = []; $bukanAngkatanKerjaData = [];
+        $angkatanKerjaData = [];
+        $tpakData = [];
+        $bekerjaData = [];
+        $pengangguranTerbukaData = [];
+        $tptData = [];
+        $bukanAngkatanKerjaData = [];
         $tingkatKesempatanKerjaData = [];
 
         $periodeSakernasQuery = DataKetenagakerjaan::query()->where('tahun', $selectedYearSakernas);
@@ -179,30 +183,30 @@ class BarenbangDashboardController extends Controller
             $bukanAngkatanKerjaData = [(float)($data->bukan_angkatan_kerja ?? 0)];
             $tingkatKesempatanKerjaData = [(float)($data->tingkat_kesempatan_kerja ?? 0)];
         } else {
-             $dataFeb = $dataSakernas->firstWhere('bulan', 2);
-             $dataAgs = $dataSakernas->firstWhere('bulan', 8);
+            $dataFeb = $dataSakernas->firstWhere('bulan', 2);
+            $dataAgs = $dataSakernas->firstWhere('bulan', 8);
 
-             $angkatanKerjaData = [(float)($dataFeb->angkatan_kerja ?? 0), (float)($dataAgs->angkatan_kerja ?? 0)];
-             $tpakData = [(float)($dataFeb->tpak ?? 0), (float)($dataAgs->tpak ?? 0)];
-             $bekerjaData = [(float)($dataFeb->bekerja ?? 0), (float)($dataAgs->bekerja ?? 0)];
-             $pengangguranTerbukaData = [(float)($dataFeb->pengangguran_terbuka ?? 0), (float)($dataAgs->pengangguran_terbuka ?? 0)];
-             $tptData = [(float)($dataFeb->tpt ?? 0), (float)($dataAgs->tpt ?? 0)];
-             $bukanAngkatanKerjaData = [(float)($dataFeb->bukan_angkatan_kerja ?? 0), (float)($dataAgs->bukan_angkatan_kerja ?? 0)];
-             $tingkatKesempatanKerjaData = [(float)($dataFeb->tingkat_kesempatan_kerja ?? 0), (float)($dataAgs->tingkat_kesempatan_kerja ?? 0)];
+            $angkatanKerjaData = [(float)($dataFeb->angkatan_kerja ?? 0), (float)($dataAgs->angkatan_kerja ?? 0)];
+            $tpakData = [(float)($dataFeb->tpak ?? 0), (float)($dataAgs->tpak ?? 0)];
+            $bekerjaData = [(float)($dataFeb->bekerja ?? 0), (float)($dataAgs->bekerja ?? 0)];
+            $pengangguranTerbukaData = [(float)($dataFeb->pengangguran_terbuka ?? 0), (float)($dataAgs->pengangguran_terbuka ?? 0)];
+            $tptData = [(float)($dataFeb->tpt ?? 0), (float)($dataAgs->tpt ?? 0)];
+            $bukanAngkatanKerjaData = [(float)($dataFeb->bukan_angkatan_kerja ?? 0), (float)($dataAgs->bukan_angkatan_kerja ?? 0)];
+            $tingkatKesempatanKerjaData = [(float)($dataFeb->tingkat_kesempatan_kerja ?? 0), (float)($dataAgs->tingkat_kesempatan_kerja ?? 0)];
         }
 
 
         // Ambil tahun yang tersedia untuk filter
         $availableYearsMain = JumlahKajianRekomendasi::select('tahun')->distinct()
-                            ->union(AplikasiIntegrasiSiapkerja::select('tahun')->distinct())
-                            ->orderBy('tahun', 'desc')->pluck('tahun');
+            ->union(AplikasiIntegrasiSiapkerja::select('tahun')->distinct())
+            ->orderBy('tahun', 'desc')->pluck('tahun');
         if ($availableYearsMain->isEmpty() && !$availableYearsMain->contains($currentYear)) {
             $availableYearsMain->push($currentYear);
             $availableYearsMain = $availableYearsMain->sortDesc()->values();
         }
 
         $availableYearsSakernas = DataKetenagakerjaan::select('tahun')->distinct()
-                                    ->orderBy('tahun', 'desc')->pluck('tahun');
+            ->orderBy('tahun', 'desc')->pluck('tahun');
         if ($availableYearsSakernas->isEmpty() && !$availableYearsSakernas->contains($currentYear)) {
             $availableYearsSakernas->push($currentYear);
             $availableYearsSakernas = $availableYearsSakernas->sortDesc()->values();
@@ -210,15 +214,32 @@ class BarenbangDashboardController extends Controller
 
         $monthsForFilter = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
 
-        if($selectedYearMain == $yearNow){
+        if ($selectedYearMain == $yearNow) {
             $lastMonths = array_slice($monthsForFilter, 0, intval(date('m')) - 1);
             $monthsForFilter = $lastMonths;
         }
 
+        $kajianRekomendasi = JumlahKajianRekomendasi::where('tahun', $selectedYearMain);
+        if ($selectedMonthMain) {
+            $kajianRekomendasi = $kajianRekomendasi->where('bulan', $selectedMonthMain);
+        }
+        $kajianRekomendasi = $kajianRekomendasi->orderBy('bulan', 'asc')->orderBy('substansi', 'asc')->get()->toArray();
+
+        $substansiOptions = JumlahKajianRekomendasi::getSubstansiOptions();
+
         $viewData = compact(
-            'totalAplikasiTerintegrasi', 'latestSakernasData',
-            'availableYearsMain', 'selectedYearMain', 'selectedMonthMain', 'chartLabelsMain',
-            'availableYearsSakernas', 'selectedYearSakernas', 'selectedPeriodeSakernas', 'monthsForFilter'
+            'totalAplikasiTerintegrasi',
+            'latestSakernasData',
+            'availableYearsMain',
+            'selectedYearMain',
+            'selectedMonthMain',
+            'chartLabelsMain',
+            'availableYearsSakernas',
+            'selectedYearSakernas',
+            'selectedPeriodeSakernas',
+            'monthsForFilter',
+            'kajianRekomendasi',
+            'substansiOptions'
         );
 
         $chartData = [

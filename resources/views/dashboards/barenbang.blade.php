@@ -80,12 +80,27 @@
                         </div>
                         <div class="stat-card-info">
                             <p class="stat-card-title">Jumlah Kajian</p>
-                            <p class="stat-card-value">{{ number_format($totalKajian ?? 0) }}</p>
+                            <p class="stat-card-value">{{ number_format(count($kajianRekomendasi) ?? 0) }}</p>
                         </div>
                     </div>
                     <div class="stat-card-footer"></div>
                 </a>
-                <div id="echart-barenbang-kajian-trend" style="height: 350px;"></div>
+                <div id="echart-barenbang-kajian-trend" style="height: 450px;"></div>
+            </div>
+            <div class="bg-white p-6 rounded-xl shadow-md">
+                 <a href="{{ route('barenbang.jumlah-kajian-rekomendasi.index') }}" class="stat-card-link-wrapper-include">
+                    <div class="stat-card">
+                        <div class="stat-card-icon-wrapper bg-green-100 mr-4">
+                            <i class="ri-link-m text-green-500 text-2xl"></i>
+                        </div>
+                        <div class="stat-card-info">
+                            <p class="stat-card-title">Persentase Kajian</p>
+                            <p class="stat-card-value" id="percentage-report-avg">0</p>
+                        </div>
+                    </div>
+                    <div class="stat-card-footer"></div>
+                </a>
+                <div id="echart-barenbang-kajian-percentage" style="height: 450px;"></div>
             </div>
             <div class="bg-white p-6 rounded-xl shadow-md">
                  <a href="{{ route('barenbang.jumlah-kajian-rekomendasi.index') }}" class="stat-card-link-wrapper-include">
@@ -215,7 +230,6 @@
 @push('scripts')
 <script src="https://cdn.jsdelivr.net/npm/echarts@5.5.0/dist/echarts.min.js"></script>
 <script>
-    
     $(document).ready(function(){
        $(".filter_dashboard_tahun").change(function(){
         const csrfToken = $('meta[name="csrf-token"]').attr('content');
@@ -234,22 +248,17 @@
                         text: 'Semua Bulan (Tahunan)'
                     }));
                 param.month.map(function(k,v){
-                    
                     $('.filter_dashboard_bulan').append($('<option>', {
                         value: parseInt(v + 1),
                         text: k
                     }));
                 })
-                
-                
-                
             }
         })
        })
     })
 
     document.addEventListener("DOMContentLoaded", function () {
-
         // Fungsi untuk membuat chart tren bulanan & kumulatif reguler
         function createMultiSeriesChart(elementId, labels, seriesConfig, yAxisName = 'Jumlah') {
             const chartDom = document.getElementById(elementId);
@@ -339,9 +348,166 @@
             }
         }
 
+        const bulanMain = document.getElementById('bulan_main');
+        const kajianData = @json($kajianRekomendasi);
+        const substansiMap = @json($substansiOptions);
+        const substansiColors = ['#5470c6','#91cc75','#fac858','#ee6666', '#dddddd'];
+
+        function renderChart(elementId, option) {
+            const chartDom = document.getElementById(elementId);
+            if (!chartDom) { return; }
+            let existingChart = echarts.getInstanceByDom(chartDom);
+            if (existingChart) { existingChart.dispose(); }
+            const myChart = echarts.init(chartDom);
+            myChart.setOption(option);
+            window.addEventListener('resize', () => myChart.resize());
+        }        
+
+        function renderPersentaseKajian() {
+            let filteredData = [];
+            if (!bulanMain.value) {
+                const latestMonth = Math.max(...kajianData.map(item => item.bulan));
+                filteredData = kajianData.filter(item => item.bulan === latestMonth);
+            } else {
+                filteredData = kajianData;
+            }
+
+            const datasetSource = [
+                ['persentase', 'judul-kajian'],
+                ...filteredData.map(item => [
+                    item.persentase,
+                    item.judul_kajian_rekomendasi,
+                    item.substansi
+                ])
+            ];
+            
+            const option = {
+                dataset: {
+                    source: datasetSource
+                },
+                tooltip: {
+                    trigger: 'item',
+                    formatter: function(params) {
+                        return `<strong>${params.value[1]}</strong><br/>Persentase: ${params.value[0]}%`;
+                    }
+                },
+                grid: { 
+                    left: '3%',
+                    right: '6%',
+                    top: '7%',
+                    containLabel: true 
+                },
+                xAxis: { name: '(%)', min:0, max: 100 },
+                yAxis: { 
+                    type: 'category',
+                    axisLabel: {
+                        formatter: function(value) {
+                            const maxLength = 40;
+                            if (value.length > maxLength) {
+                                return value.substring(0, maxLength) + '...';
+                            }
+                            return value;
+                        },
+                        textStyle: {
+                            overflow: 'truncate',
+                        }
+                    }
+                },
+                series: [
+                    {
+                        type: 'bar',
+                        showBackground: true,
+                        z: 3,
+                        stack: 'chart',
+                        label: {
+                            position: 'right',
+                            show: true
+                        },
+                        encode: {
+                            x: 'persentase',
+                            y: 'judul-kajian',
+                            itemId: 'substansi'
+                        },
+                        itemStyle: {
+                            color: function(params) {
+                                const substansi = params.data[2];
+                                return substansiColors[substansi - 1] || '#888';
+                            }
+                        }
+                    }
+                ]
+            };
+            renderChart('echart-barenbang-kajian-percentage', option);
+        }
+
+        function renderKajianRekomendasi() {
+            const grouped = {};
+            Object.keys(substansiMap).forEach(substansi => {
+                grouped[substansi] = Array(12).fill(0);
+            });
+            kajianData.forEach(item => {
+                const { substansi, bulan } = item;
+                grouped[substansi][bulan - 1] += 1;
+            });
+            const seriesData = Object.entries(grouped).map(([key, data]) => ({
+                name: substansiMap[key],
+                type: 'line',
+                yAxisIndex: 0,
+                smooth: true,
+                symbol: 'circle',
+                symbolSize: 6,
+                data
+            }));
+
+            const option = {
+                color: ['#5470c6','#91cc75','#fac858','#ee6666', '#dddddd'],
+                tooltip: {
+                    trigger: 'axis', axisPointer: { type: 'cross' }
+                },
+                legend: {
+                    data: Object.values(substansiMap),
+                    type: 'scroll',
+                    orient: 'vertical',
+                    bottom: 0,
+                    left: 20
+                },
+                grid: {
+                    left: '3%',
+                    right: '4%',
+                    bottom: '30%',
+                    containLabel: true
+                },
+                toolbox: {
+                    feature: {
+                        saveAsImage: {}
+                    }
+                },
+                xAxis: {
+                    type: 'category',
+                    boundaryGap: false,
+                    data: @json($chartLabelsMain),
+                    axisPointer: { type: 'shadow' }
+                },
+                yAxis: {
+                    type: 'value', name: 'Jumlah', min: 0, axisLabel: { formatter: '{value}' }
+                },
+                series: seriesData
+            };
+            renderChart('echart-barenbang-kajian-trend', option);
+        }
+
+        function renderKajianAveragePercentage() {
+            if (kajianData.length === 0) return 0;
+            const avgElement = document.getElementById('percentage-report-avg')
+            const total = kajianData.reduce((sum, item) => sum + item.persentase, 0);
+            avgElement.innerText = ((total / kajianData.length).toFixed(1) ?? 0) + '%';
+        }
+
         // Render Chart Kajian, Rekomendasi, Aplikasi
-        renderRegularTrendChart('echart-barenbang-kajian-trend', 'kajian', 'Kajian', '#3b82f6', '#1e40af');
-        renderRegularTrendChart('echart-barenbang-rekomendasi-trend', 'rekomendasi', 'Rekomendasi', '#10b981', '#059669');
+        renderPersentaseKajian();
+        renderKajianRekomendasi();
+        renderKajianAveragePercentage();
+        // renderRegularTrendChart('echart-barenbang-rekomendasi-trend', 'rekomendasi', 'Rekomendasi', '#10b981', '#059669');
         renderRegularTrendChart('echart-barenbang-aplikasi-trend', 'aplikasi', 'Aplikasi Terintegrasi', '#f59e0b', '#d97706');
 
         // Render Chart Data Ketenagakerjaan (Sakernas)
