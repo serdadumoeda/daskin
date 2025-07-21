@@ -47,6 +47,12 @@ class JumlahPenangananKasusSeeder extends Seeder
             $tahun = rand($tahunSekarang - 2, $tahunSekarang); // Data untuk 3 tahun terakhir
             $bulan = rand(1, 12);
 
+            $status = $faker->randomElement([1, 2]); // Status bisa 1 atau 2
+            $putusan = '-'; // Default putusan
+            if($status == 2) {
+                $putusan = $faker->randomElement(['menang', 'kalah']);
+            }
+
             $newData[] = [
                 'tahun' => $tahun,
                 'bulan' => $bulan,
@@ -54,7 +60,7 @@ class JumlahPenangananKasusSeeder extends Seeder
                 'lembaga_peradilan' => $faker->randomElement(['PN', 'PTUN', 'MK', 'MA']),
                 'substansi' => $faker->randomElement($substansiList),
                 'status' =>$faker->randomElement([1, 2]),
-                'putusan' => '-',
+                'putusan' => $putusan,
                 'keterangan' => $faker->randomElement($substansiList),
                 // 'jenis_perkara' => $faker->randomElement($jenisPerkaraList),
                 // 'jumlah_perkara' => rand(1, 12), // Jumlah perkara per record
