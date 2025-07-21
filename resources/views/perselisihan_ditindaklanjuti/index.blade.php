@@ -125,9 +125,11 @@ $requestFilters = request()->only(['tahun_filter', 'bulan_filter', 'provinsi_fil
                     <th scope="col">{!! sortableLinkPerselisihan('tahun', 'Tahun', $sortBy, $sortDirection, $requestFilters) !!}</th>
                     <th scope="col">{!! sortableLinkPerselisihan('bulan', 'Bulan', $sortBy, $sortDirection, $requestFilters) !!}</th>
                     <th scope="col">{!! sortableLinkPerselisihan('provinsi', 'Provinsi', $sortBy, $sortDirection, $requestFilters) !!}</th>
+                    <th scope="col" class="text-center">{!! sortableLinkPerselisihan('jenis_perselisihan', 'Jenis Perselisihan', $sortBy, $sortDirection, $requestFilters) !!}</th>
                     <th scope="col" class="text-center">{!! sortableLinkPerselisihan('jumlah_perselisihan', 'Jumlah Perselisihan', $sortBy, $sortDirection, $requestFilters) !!}</th>
                     <th scope="col" class="text-center">{!! sortableLinkPerselisihan('bipartit', 'Bipartit', $sortBy, $sortDirection, $requestFilters) !!}</th>
-                    <th scope="col" class="text-center">{!! sortableLinkPerselisihan('mediasi', 'Mediasi', $sortBy, $sortDirection, $requestFilters) !!}</th>
+                    <th scope="col" class="text-center">{!! sortableLinkPerselisihan('mediasi_pb', 'Mediasi PB', $sortBy, $sortDirection, $requestFilters) !!}</th>
+                    <th scope="col" class="text-center">{!! sortableLinkPerselisihan('mediasi_anjuran', 'Mediasi Anjuran', $sortBy, $sortDirection, $requestFilters) !!}</th>
                     <th scope="col" class="text-center">{!! sortableLinkPerselisihan('konsiliasi_hi', 'Konsiliasi HI', $sortBy, $sortDirection, $requestFilters) !!}</th>
                     <th scope="col" class="text-center">{!! sortableLinkPerselisihan('arbitrase_hi', 'Arbitrase HI', $sortBy, $sortDirection, $requestFilters) !!}</th>
                     <th scope="col" class="text-center">{!! sortableLinkPerselisihan('hakim_hi', 'Hakim HI', $sortBy, $sortDirection, $requestFilters) !!}</th>
@@ -144,9 +146,11 @@ $requestFilters = request()->only(['tahun_filter', 'bulan_filter', 'provinsi_fil
                         <td>{{ $item->tahun }}</td>
                         <td>{{ \Carbon\Carbon::create()->month($item->bulan)->isoFormat('MMMM') }}</td>
                         <td>{{ $item->provinsi }}</td>
+                        <td>{{ $jenisPerselisihanOptions[$item->jenis_perselisihan] }}</td>
                         <td class="text-center">{{ number_format($item->jumlah_perselisihan) }}</td>
                         <td class="text-center">{{ number_format($item->bipartit) }}</td>
-                        <td class="text-center">{{ number_format($item->mediasi) }}</td>
+                        <td class="text-center">{{ number_format($item->mediasi_pb) }}</td>
+                        <td class="text-center">{{ number_format($item->mediasi_anjuran) }}</td>
                         <td class="text-center">{{ number_format($item->konsiliasi_hi) }}</td>
                         <td class="text-center">{{ number_format($item->arbitrase_hi) }}</td>
                         <td class="text-center">{{ number_format($item->hakim_hi) }}</td>

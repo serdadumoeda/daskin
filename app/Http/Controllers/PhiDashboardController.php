@@ -95,7 +95,7 @@ class PhiDashboardController extends Controller
             // Data PHK
             $phkData = $getSingleMonthData(new JumlahPhk, ['tk' => 'jumlah_tk_phk', 'perusahaan' => 'jumlah_perusahaan_phk'], $selectedYear, $selectedMonth);
             // Data Perselisihan
-            $perselisihanData = $getSingleMonthData(new PerselisihanDitindaklanjuti, ['ditindaklanjuti' => 'jumlah_perselisihan', 'total_perselisihan' => 'jumlah_perselisihan'], $selectedYear, $selectedMonth);
+            $perselisihanData = $getSingleMonthData(new PerselisihanDitindaklanjuti, ['ditindaklanjuti' => 'jumlah_perselisihan_selesai', 'total_perselisihan' => 'jumlah_perselisihan'], $selectedYear, $selectedMonth);
             // Data Mediasi
             $mediasiData = $getSingleMonthData(new MediasiBerhasil, ['total' => 'jumlah_mediasi', 'berhasil' => 'jumlah_mediasi_berhasil'], $selectedYear, $selectedMonth);
             // Data SUSU
@@ -138,7 +138,7 @@ class PhiDashboardController extends Controller
             // Data PHK
             $phkData = $getMonthlyData(new JumlahPhk, ['tk' => 'jumlah_tk_phk', 'perusahaan' => 'jumlah_perusahaan_phk'], $selectedYear);
             // Data Perselisihan
-            $perselisihanData = $getMonthlyData(new PerselisihanDitindaklanjuti, ['ditindaklanjuti' => 'jumlah_perselisihan', 'total_perselisihan' => 'jumlah_perselisihan'], $selectedYear);
+            $perselisihanData = $getMonthlyData(new PerselisihanDitindaklanjuti, ['ditindaklanjuti' => 'jumlah_perselisihan_selesai', 'total_perselisihan' => 'jumlah_perselisihan'], $selectedYear);
             // Data Mediasi
             $mediasiData = $getMonthlyData(new MediasiBerhasil, ['total' => 'jumlah_mediasi', 'berhasil' => 'jumlah_mediasi_berhasil'], $selectedYear);
             // Data SUSU

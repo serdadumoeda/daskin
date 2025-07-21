@@ -25,7 +25,7 @@ class PerselisihanDitindaklanjutiController extends Controller
         ];
         $bulan = $bulanMap[$data['bulan']];
 
-        $query = PerselisihanDitindaklanjuti::query()->where('provinsi', $data['provinsi']);
+        $query = PerselisihanDitindaklanjuti::query()->where('provinsi', $data['provinsi'])->where('jenis_perselisihan', $data['jenis_perselisihan']);
 
         if ($bulan === 'januari') {
             $query->where('tahun', (int)$data['tahun'] - 1)->where('bulan', 12);
@@ -69,9 +69,11 @@ class PerselisihanDitindaklanjutiController extends Controller
 
         $perselisihanDitindaklanjutis = $query->paginate(10)->appends($request->except('page'));
         $availableYears = PerselisihanDitindaklanjuti::select('tahun')->distinct()->orderBy('tahun', 'desc')->pluck('tahun');
+        $jenisPerselisihanOptions = PerselisihanDitindaklanjuti::JENIS_PERSELISIHAN;
 
         return view('perselisihan_ditindaklanjuti.index', compact(
             'perselisihanDitindaklanjutis',
+            'jenisPerselisihanOptions',
             'availableYears',
             'sortBy',
             'sortDirection'
@@ -81,7 +83,8 @@ class PerselisihanDitindaklanjutiController extends Controller
     public function create()
     {
         $perselisihanDitindaklanjuti = new PerselisihanDitindaklanjuti();
-        return view('perselisihan_ditindaklanjuti.create', compact('perselisihanDitindaklanjuti'));
+        $jenisPerselisihanOptions = PerselisihanDitindaklanjuti::JENIS_PERSELISIHAN;
+        return view('perselisihan_ditindaklanjuti.create', compact('perselisihanDitindaklanjuti', 'jenisPerselisihanOptions'));
     }
 
     public function store(Request $request)
@@ -90,9 +93,11 @@ class PerselisihanDitindaklanjutiController extends Controller
             'tahun' => 'required|integer|digits:4|min:2000|max:' . (date('Y') + 5),
             'bulan' => 'required|integer|min:1|max:12',
             'provinsi' => 'required|string|max:255',
+            'jenis_perselisihan' => 'required|integer|min:0',
             'jumlah_perselisihan' => 'required|integer|min:0',
             'bipartit' => 'required|integer|min:0',
-            'mediasi' => 'required|integer|min:0',
+            'mediasi_pb' => 'required|integer|min:0',
+            'mediasi_anjuran' => 'required|integer|min:0',
             'konsiliasi_hi' => 'required|integer|min:0',
             'arbitrase_hi' => 'required|integer|min:0',
             'hakim_hi' => 'required|integer|min:0',
@@ -105,7 +110,7 @@ class PerselisihanDitindaklanjutiController extends Controller
         }
 
         $validatedData = $validator->validated();
-        $validatedData['jumlah_perselisihan_selesai'] = $validatedData['bipartit'] + $validatedData['mediasi'] + $validatedData['konsiliasi_hi'] + $validatedData['arbitrase_hi'] + $validatedData['hakim_hi'];
+        $validatedData['jumlah_perselisihan_selesai'] = $validatedData['bipartit'] + $validatedData['mediasi_pb'] + $validatedData['mediasi_anjuran'] + $validatedData['konsiliasi_hi'] + $validatedData['arbitrase_hi'] + $validatedData['hakim_hi'];
         $dataToStore = $this->calculateKasus($validatedData);
         if (!$dataToStore) {
             return redirect()->route($this->routeNamePrefix . 'create')
@@ -137,9 +142,11 @@ class PerselisihanDitindaklanjutiController extends Controller
             'tahun' => 'required|integer|digits:4|min:2000|max:' . (date('Y') + 5),
             'bulan' => 'required|integer|min:1|max:12',
             'provinsi' => 'required|string|max:255',
+            'jenis_perselisihan' => 'required|integer|min:0',
             'jumlah_perselisihan' => 'required|integer|min:0',
             'bipartit' => 'required|integer|min:0',
-            'mediasi' => 'required|integer|min:0',
+            'mediasi_pb' => 'required|integer|min:0',
+            'mediasi_anjuran' => 'required|integer|min:0',
             'konsiliasi_hi' => 'required|integer|min:0',
             'arbitrase_hi' => 'required|integer|min:0',
             'hakim_hi' => 'required|integer|min:0',
@@ -151,7 +158,7 @@ class PerselisihanDitindaklanjutiController extends Controller
                         ->withInput();
         }
         $validatedData = $validator->validated();
-        $validatedData['jumlah_perselisihan_selesai'] = $validatedData['bipartit'] + $validatedData['mediasi'] + $validatedData['konsiliasi_hi'] + $validatedData['arbitrase_hi'] + $validatedData['hakim_hi'];
+        $validatedData['jumlah_perselisihan_selesai'] = $validatedData['bipartit'] + $validatedData['mediasi_anjuran'] + $validatedData['mediasi_pb'] + $validatedData['konsiliasi_hi'] + $validatedData['arbitrase_hi'] + $validatedData['hakim_hi'];
         $dataToStore = $this->calculateKasus($validatedData);
         if (!$dataToStore) {
             return redirect()->route($this->routeNamePrefix . 'edit', $perselisihanDitindaklanjuti->id)
