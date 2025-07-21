@@ -13,9 +13,11 @@ return new class extends Migration
             $table->year('tahun');
             $table->tinyInteger('bulan')->comment('1-12'); // Pastikan kolom ini ada
             $table->string('provinsi');
+            $table->integer('jenis_perselisihan');
             $table->integer('jumlah_perselisihan')->default(0);
             $table->integer('bipartit')->default(0);
-            $table->integer('mediasi')->default(0);
+            $table->integer('mediasi_pb')->default(0);
+            $table->integer('mediasi_anjuran')->default(0);
             $table->integer('konsiliasi_hi')->default(0);
             $table->integer('arbitrase_hi')->default(0);
             $table->integer('hakim_hi')->default(0);
