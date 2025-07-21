@@ -9,7 +9,7 @@ return new class extends Migration
     public function up(): void
     {
         Schema::create('jumlah_penanganan_kasus', function (Blueprint $table) {
-            $table->id();
+            $table->id()->primary();
             $table->year('tahun');
             $table->tinyInteger('bulan')->comment('1-12');
             // Kolom kode_satuan_kerja dihapus dan diganti dengan substansi
