@@ -15,9 +15,11 @@ class PerselisihanDitindaklanjuti extends Model
         'tahun', // Tahun pengaduan/pencatatan
         'bulan', // Bulan pengaduan/pencatatan
         'provinsi',
-        'jumlah_perselisihan', // Teks: Perselisihan Hak, Kepentingan, PHK, SP/SB
+        'jenis_perselisihan', // Teks: Perselisihan Hak, Kepentingan, PHK, SP/SB
+        'jumlah_perselisihan',
         'bipartit',
-        'mediasi',
+        'mediasi_pb',
+        'mediasi_anjuran',
         'konsiliasi_hi',
         'arbitrase_hi',
         'hakim_hi',
@@ -33,9 +35,11 @@ class PerselisihanDitindaklanjuti extends Model
     protected $casts = [
         'tahun' => 'integer',
         'bulan' => 'integer',
-        'jumlah_perselisihan' => 'integer', // Teks: Perselisihan Hak, Kepentingan, PHK, SP/SB
+        'jenis_perselisihan' => 'integer', // Teks: Perselisihan Hak, Kepentingan, PHK, SP/SB
+        'jumlah_perselisihan' => 'integer',
         'bipartit' => 'integer',
-        'mediasi' => 'integer',
+        'mediasi_pb' => 'integer',
+        'mediasi_anjuran' => 'integer',
         'konsiliasi_hi' => 'integer',
         'arbitrase_hi' => 'integer',
         'hakim_hi' => 'integer',
@@ -52,6 +56,13 @@ class PerselisihanDitindaklanjuti extends Model
     public const JENIS_PERSELISIHAN_KEPENTINGAN = 'Perselisihan Kepentingan';
     public const JENIS_PERSELISIHAN_PHK = 'Perselisihan PHK';
     public const JENIS_PERSELISIHAN_SPSB = 'Perselisihan SP/SB';
+
+    public const JENIS_PERSELISIHAN = [
+        1 => 'Perselisihan Hak',
+        2 => 'Perselisihan Kepentingan',
+        3 => 'Perselisihan PHK',
+        4 => 'Perselisihan SP/PB'
+    ];
 
     public static function getJenisPerselisihanOptions(): array
     {
