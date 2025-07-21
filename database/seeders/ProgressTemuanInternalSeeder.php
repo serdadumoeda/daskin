@@ -79,6 +79,7 @@ class ProgressTemuanInternalSeeder extends Seeder
                 'persentase_rekomendasi_administratif_tl' => $persentase_rekomendasi_administratif_tl,
                 'persentase_rekomendasi_keuangan_tl' => $persentase_rekomendasi_keuangan_tl,
                 'persentase_nilai_keuangan_tl' => $persentase_nilai_keuangan_tl,
+                'keterangan' => null,
                 'created_at' => $now,
                 'updated_at' => $now,
             ];

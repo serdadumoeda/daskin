@@ -75,7 +75,7 @@
                         <p class="stat-card-title">Kerja Sama</p>
                         <p class="stat-card-value">{{ number_format($totalMouBaru ?? 0) }} <span class="text-sm">Dokumen</span></p>
                     </div>
-                    
+
                 </div>
                 <div class="stat-card-footer">{{ $periodText }}</div>
             </a>
@@ -92,7 +92,7 @@
                         <p class="stat-card-title">Regulasi</p>
                         <p class="stat-card-value">{{ number_format($totalRegulasiBaru ?? 0) }} <span class="text-sm">Dokumen</span></p>
                     </div>
-                    
+
                 </div>
                 <div class="stat-card-footer">{{ $periodText }}</div>
             </a>
@@ -109,7 +109,7 @@
                         <p class="stat-card-title">Perkara</p>
                         <p class="stat-card-value">{{ number_format($totalPenangananKasus ?? 0) }} <span class="text-sm">Kasus</span></p>
                     </div>
-                   
+
                 </div>
                 <div class="stat-card-footer">{{ $periodText }}</div>
             </a>
@@ -129,7 +129,7 @@
                         <p class="stat-card-title">BMN</p>
                         <p class="stat-card-value">{{ number_format($totalKuantitasBmn ?? 0) }}</p>
                     </div>
-                   
+
                 </div>
                 <div class="stat-card-footer">{{ $periodText }}</div>
             </a>
@@ -146,7 +146,7 @@
                         <p class="stat-card-title">Kehadiran</p>
                         <p class="stat-card-value">{{ number_format($totalOrangHadirWFO ?? 0) }} <span class="text-sm">Orang</span></p>
                     </div>
-                    
+
                 </div>
                 <div class="stat-card-footer">{{ $periodText }}</div>
             </a>
@@ -163,7 +163,7 @@
                         <p class="stat-card-title">Monitoring Media</p>
                         <p class="stat-card-value">{{ number_format($totalBeritaMonev ?? 0) }}</p>
                     </div>
-                   
+
                 </div>
                 <div class="stat-card-footer">{{ $periodText }}</div>
             </a>
@@ -183,7 +183,7 @@
                         <p class="stat-card-title">Polteknaker Bekerja</p>
                         <p class="stat-card-value">{{ number_format($totalLulusanBekerja ?? 0) }} <span class="text-sm">Orang</span></p>
                     </div>
-                   
+
                 </div>
                 <div class="stat-card-footer">{{ $periodText }}</div>
             </a>
@@ -200,7 +200,7 @@
                         <p class="stat-card-title">Pelatihan Kemnaker</p>
                         <p class="stat-card-value">{{ number_format($totalSdmPelatihan ?? 0) }} <span class="text-sm">Orang</span></p>
                     </div>
-                   
+
                 </div>
                 <div class="stat-card-footer">{{ $periodText }}</div>
             </a>
@@ -217,7 +217,7 @@
                         <p class="stat-card-title">IKPA</p>
                         <p class="stat-card-value">{{ number_format($totalIkpa ?? 0, 2) }}</p>
                     </div>
-                    
+
                 </div>
                 <div class="stat-card-footer">{{ $periodText }}</div>
             </a>
@@ -254,9 +254,6 @@
                         text: k
                     }));
                 })
-                
-                
-                
             }
         })
        })
@@ -333,13 +330,40 @@
         renderTrendChart('echart-sekjen-ikpa-trend', 'ikpa', 'IKPA', '#5EEAD4', '#d97706', 'Nilai Rata-rata'); // IKPA mungkin perlu nama sumbu Y berbeda
         renderTrendChart('echart-sekjen-mou-trend', 'mou', 'MOU Baru', '#3b82f6', '#059669');
         renderTrendChart('echart-sekjen-regulasi-trend', 'regulasi', 'Regulasi Baru', '#10b981', '#1e40af');
-        renderTrendChart('echart-sekjen-penanganan-kasus-trend', 'penanganan_kasus', 'Penanganan Kasus', '#ef4444', '#FCD34D');
+        // renderTrendChart('echart-sekjen-penanganan-kasus-trend', 'penanganan_kasus', 'Penanganan Kasus', '#ef4444', '#FCD34D');
         renderTrendChart('echart-sekjen-penyelesaian-bmn-trend', 'penyelesaian_bmn', 'Penyelesaian BMN (Kuantitas)', '#f59e0b', '#b91c1c');
         renderTrendChart('echart-sekjen-kehadiran-wfo-trend', 'kehadiran_wfo', 'Kehadiran WFO', '#ec4899', '#4338ca');
         renderTrendChart('echart-sekjen-monev-media-trend', 'monev_media', 'Berita Monev Media', '#6366f1', '#be185d');
         renderTrendChart('echart-sekjen-lulusan-bekerja-trend', 'lulusan_bekerja', 'Lulusan Polteknaker Bekerja', '#22c55e', '#0e7490');
         renderTrendChart('echart-sekjen-sdm-pelatihan-trend', 'sdm_pelatihan', 'SDM Mengikuti Pelatihan', '#06b6d4', '#15803d');
 
+        function renderPenangananKasusChart(chartId, dataKey, chartTitlePrefix, lineColor) {
+            const chartEl = document.getElementById(chartId);
+            if (chartEl) {
+                if (chartData[dataKey] && chartData[dataKey].labels &&
+                    chartData[dataKey].putusan_kalah && chartData[dataKey].putusan_menang) {
+
+                    const isDataEmpty = chartData[dataKey].putusan_kalah.every(val => val === 0) &&
+                                        chartData[dataKey].putusan_menang.every(val => val === 0);
+
+                    if (chartData[dataKey].labels.length > 0 && !isDataEmpty) {
+                        createMultiSeriesChart(chartId, chartData[dataKey].labels, [
+                            { name: `Putusan Kalah (Jumlah)`, type: 'bar', yAxisIndex: 0, data: chartData[dataKey].putusan_kalah, color: '#3b82f6', unit: ' Kasus' },
+                            { name: `Putusan Menang (Jumlah)`, type: 'bar', yAxisIndex: 0, data: chartData[dataKey].putusan_menang, color: '#10b981', unit: ' Kasus' },
+                            { name: `Kumulatif`, type: 'line', yAxisIndex: 1, data: chartData[dataKey].kumulatif_putusan, color: lineColor }
+                        ]);
+                    } else {
+                        chartEl.innerHTML = `<p class="text-center text-gray-500 py-5">Tidak ada data untuk ditampilkan pada chart ${chartTitlePrefix}.</p>`;
+                    }
+                } else {
+                    console.warn(`Data untuk chart ${chartTitlePrefix} tidak lengkap. Data diterima:`, chartData[dataKey]);
+                    chartEl.innerHTML = `<p class="text-center text-gray-500 py-5">Data chart ${chartTitlePrefix} tidak tersedia.</p>`;
+                }
+            }
+        }
+
+        // 1. Render Chart Temuan BPK (Fokus Kasus & Persentase Penyelesaian)
+        renderPenangananKasusChart('echart-sekjen-penanganan-kasus-trend', 'penanganan_kasus', 'Penanganan Kasus','#06b6d4');
     });
 </script>
 @endpush

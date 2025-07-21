@@ -9,13 +9,18 @@ return new class extends Migration
     public function up(): void
     {
         Schema::create('jumlah_penanganan_kasus', function (Blueprint $table) {
-            $table->id();
+            $table->id()->primary();
             $table->year('tahun');
             $table->tinyInteger('bulan')->comment('1-12');
             // Kolom kode_satuan_kerja dihapus dan diganti dengan substansi
+            $table->string('nomor_perkara'); // Sesuai PDF, tidak ada kode numerik spesifik di tabel 2.3
+            $table->string('lembaga_peradilan');
             $table->string('substansi'); // Kolom baru sesuai permintaan
-            $table->string('jenis_perkara'); // Sesuai PDF, tidak ada kode numerik spesifik di tabel 2.3
-            $table->integer('jumlah_perkara')->default(0);
+            // $table->string('jenis_perkara'); // Sesuai PDF, tidak ada kode numerik spesifik di tabel 2.3
+            $table->string('status');
+            $table->string('putusan')->nullable();
+            $table->string('keterangan')->nullable();
+            // $table->integer('jumlah_perkara')->default(0);
             $table->timestamps();
 
             // Foreign key ke satuan_kerja dihapus
@@ -27,7 +32,7 @@ return new class extends Migration
 
             $table->index(['tahun', 'bulan']);
             // Index untuk kode_satuan_kerja dihapus, bisa ditambahkan index untuk substansi jika sering difilter
-            $table->index('substansi'); 
+            $table->index('substansi');
         });
     }
 
