@@ -234,6 +234,7 @@ class BarenbangDashboardController extends Controller
             'selectedYearMain',
             'selectedMonthMain',
             'chartLabelsMain',
+            'months',
             'availableYearsSakernas',
             'selectedYearSakernas',
             'selectedPeriodeSakernas',

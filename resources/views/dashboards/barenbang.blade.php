@@ -348,7 +348,7 @@
             }
         }
 
-        const bulanMain = document.getElementById('bulan_main');
+        const bulanMain = document.getElementById('bulan_main').value;
         const kajianData = @json($kajianRekomendasi);
         const substansiMap = @json($substansiOptions);
         const substansiColors = ['#5470c6','#91cc75','#fac858','#ee6666', '#dddddd'];
@@ -365,22 +365,31 @@
 
         function renderPersentaseKajian() {
             let filteredData = [];
-            if (!bulanMain.value) {
+            if (!bulanMain) {
                 const latestMonth = Math.max(...kajianData.map(item => item.bulan));
                 filteredData = kajianData.filter(item => item.bulan === latestMonth);
             } else {
-                filteredData = kajianData;
+                filteredData = kajianData.filter(item => item.bulan === parseInt(bulanMain)); // pastikan difilter dengan benar
             }
 
+            const substansis = [...new Set(filteredData.map(item => item.substansi))];
+            const substansiCols = substansis.map(s => `substansi-${s}`);
+
             const datasetSource = [
-                ['persentase', 'judul-kajian'],
-                ...filteredData.map(item => [
-                    item.persentase,
-                    item.judul_kajian_rekomendasi,
-                    item.substansi
-                ])
+                ['judul-kajian', ...substansiCols]
             ];
-            
+
+            const judulSet = [...new Set(filteredData.map(item => item.judul_kajian_rekomendasi))];
+            judulSet.forEach(judul => {
+                const row = [judul];
+                substansis.forEach(substansi => {
+                    const matches = filteredData.filter(d => d.judul_kajian_rekomendasi === judul && d.substansi == substansi);
+                    const maxPersentase = matches.length > 0 ? Math.max(...matches.map(m => m.persentase)) : null; // Ubah 0 → null
+                    row.push(maxPersentase);
+                });
+                datasetSource.push(row);
+            });
+
             const option = {
                 dataset: {
                     source: datasetSource
@@ -388,57 +397,55 @@
                 tooltip: {
                     trigger: 'item',
                     formatter: function(params) {
-                        return `<strong>${params.value[1]}</strong><br/>Persentase: ${params.value[0]}%`;
+                        const value = params.value[params.encode.x[0]];
+                        return value != null
+                            ? `<strong>${params.value[0]}</strong><br/>${params.seriesName}: ${value}%`
+                            : ''; // tidak tampilkan tooltip kalau data null
                     }
                 },
-                grid: { 
+                grid: {
                     left: '3%',
                     right: '6%',
                     top: '7%',
-                    containLabel: true 
+                    containLabel: true
                 },
-                xAxis: { name: '(%)', min:0, max: 100 },
-                yAxis: { 
+                xAxis: { name: '(%)', min: 0, max: 100 },
+                yAxis: {
                     type: 'category',
                     axisLabel: {
                         formatter: function(value) {
                             const maxLength = 40;
-                            if (value.length > maxLength) {
-                                return value.substring(0, maxLength) + '...';
-                            }
-                            return value;
+                            return value.length > maxLength ? value.substring(0, maxLength) + '...' : value;
                         },
                         textStyle: {
                             overflow: 'truncate',
                         }
                     }
                 },
-                series: [
-                    {
-                        type: 'bar',
-                        showBackground: true,
-                        z: 3,
-                        stack: 'chart',
-                        label: {
-                            position: 'right',
-                            show: true
-                        },
-                        encode: {
-                            x: 'persentase',
-                            y: 'judul-kajian',
-                            itemId: 'substansi'
-                        },
-                        itemStyle: {
-                            color: function(params) {
-                                const substansi = params.data[2];
-                                return substansiColors[substansi - 1] || '#888';
-                            }
+                series: substansiCols.map((colName, i) => ({
+                    type: 'bar',
+                    name: `Substansi ${substansiMap[substansis[i]]}`,
+                    encode: {
+                        x: colName,
+                        y: 'judul-kajian'
+                    },
+                    itemStyle: {
+                        color: substansiColors[substansis[i] - 1] || '#888'
+                    },
+                    label: {
+                        show: true,
+                        position: 'right',
+                        formatter: function(params) {
+                            const value = params.value[params.encode.x[0]];
+                            return value != null ? `${value}%` : '';
                         }
                     }
-                ]
+                }))
             };
+
             renderChart('echart-barenbang-kajian-percentage', option);
         }
+
 
         function renderKajianRekomendasi() {
             const grouped = {};
@@ -452,7 +459,6 @@
             const seriesData = Object.entries(grouped).map(([key, data]) => ({
                 name: substansiMap[key],
                 type: 'line',
-                yAxisIndex: 0,
                 smooth: true,
                 symbol: 'circle',
                 symbolSize: 6,
@@ -460,9 +466,36 @@
             }));
 
             const option = {
-                color: ['#5470c6','#91cc75','#fac858','#ee6666', '#dddddd'],
+                xAxis: {
+                    type: 'category',
+                    boundaryGap: false,
+                    data: @json($months),
+                    axisPointer: { type: 'shadow' }
+                },
+                yAxis: {
+                    type: 'value',
+                    name: 'Jumlah',
+                    min: 0,
+                    axisLabel: { formatter: '{value}' }
+                },
                 tooltip: {
-                    trigger: 'axis', axisPointer: { type: 'cross' }
+                    trigger: 'axis',
+                    axisPointer: { type: 'cross' },
+                    position: function (point, params, dom, rect, size) {
+                        // point: [x, y] of the mouse
+                        const tooltipHeight = dom.offsetHeight;
+                        const top = point[1] - tooltipHeight - 10; // 10px above pointer
+                        const left = point[0];
+
+                        return [left, top < 0 ? 0 : top]; // Prevent going off the top edge
+                    },
+                    formatter: function(params) {
+                        let tooltipText = `${params[0].axisValue}<br/>`;
+                        params.forEach(item => {
+                            tooltipText += `${item.marker} ${item.seriesName}: ${item.data}<br/>`;
+                        });
+                        return tooltipText;
+                    }
                 },
                 legend: {
                     data: Object.values(substansiMap),
@@ -471,29 +504,18 @@
                     bottom: 0,
                     left: 20
                 },
+                series: seriesData,
+                color: ['#5470c6','#91cc75','#fac858','#ee6666', '#dddddd'],
                 grid: {
                     left: '3%',
                     right: '4%',
                     bottom: '30%',
                     containLabel: true
-                },
-                toolbox: {
-                    feature: {
-                        saveAsImage: {}
-                    }
-                },
-                xAxis: {
-                    type: 'category',
-                    boundaryGap: false,
-                    data: @json($chartLabelsMain),
-                    axisPointer: { type: 'shadow' }
-                },
-                yAxis: {
-                    type: 'value', name: 'Jumlah', min: 0, axisLabel: { formatter: '{value}' }
-                },
-                series: seriesData
+                }
             };
+
             renderChart('echart-barenbang-kajian-trend', option);
+
         }
 
         function renderKajianAveragePercentage() {
