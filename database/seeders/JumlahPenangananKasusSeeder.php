@@ -59,8 +59,8 @@ class JumlahPenangananKasusSeeder extends Seeder
                 'nomor_perkara' => $i +1,
                 'lembaga_peradilan' => $faker->randomElement(['PN', 'PTUN', 'MK', 'MA']),
                 'substansi' => $faker->randomElement($substansiList),
-                'status' =>$faker->randomElement([1, 2]),
                 'putusan' => $putusan,
+                'status' =>$status,
                 'keterangan' => $faker->randomElement($substansiList),
                 // 'jenis_perkara' => $faker->randomElement($jenisPerkaraList),
                 // 'jumlah_perkara' => rand(1, 12), // Jumlah perkara per record
