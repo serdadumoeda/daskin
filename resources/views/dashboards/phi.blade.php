@@ -97,8 +97,8 @@
             <div id="echart-phi-perselisihan-trend" style="width: 100%; height: 300px;"></div>
         </div>
 
-        <div class="bg-white p-5 rounded-lg shadow">
-             {{-- Kartu Mediasi Berhasil --}}
+        {{-- <div class="bg-white p-5 rounded-lg shadow">
+             Kartu Mediasi Berhasil
             <a href="{{ route('phi.mediasi-berhasil.index') }}" class="stat-card-link-wrapper">
                 <div class="stat-card">
                     <div class="stat-card-icon-wrapper bg-green-100 mr-4">
@@ -112,7 +112,7 @@
                 <div class="stat-card-footer">{{ $periodText }}</div>
             </a>
             <div id="echart-phi-mediasi-trend" style="width: 100%; height: 300px;"></div>
-        </div>
+        </div> --}}
 
         <div class="bg-white p-5 rounded-lg shadow">
             {{-- Kartu Perusahaan Penerap SUSU --}}
@@ -156,15 +156,15 @@
                             text: 'Semua Bulan (Tahunan)'
                         }));
                     param.month.map(function(k,v){
-                        
+
                         $('.filter_dashboard_bulan').append($('<option>', {
                             value: parseInt(v + 1),
                             text: k
                         }));
                     })
-                    
-                    
-                    
+
+
+
                 }
             })
         })
