@@ -97,7 +97,7 @@ class ProgressTemuanInternalController extends Controller
             'rekomendasi_administratif_tl' => 'required|integer|min:0',
             'rekomendasi_keuangan_tl' => 'required|integer|min:0',
             'nilai_keuangan_tl' => 'required|integer|min:0',
-            'keterangan' => 'string'
+            'keterangan' => 'nullable|string'
         ]);
 
         if ($validator->fails()) {
@@ -140,7 +140,7 @@ class ProgressTemuanInternalController extends Controller
             'rekomendasi_administratif_tl' => 'required|integer|min:0',
             'rekomendasi_keuangan_tl' => 'required|integer|min:0',
             'nilai_keuangan_tl' => 'required|integer|min:0',
-            'keterangan' => 'string'
+            'keterangan' => 'nullable|string'
         ]);
 
         if ($validator->fails()) {
