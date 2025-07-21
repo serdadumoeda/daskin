@@ -26,6 +26,7 @@ class ProgressTemuanBpk extends Model
         'persentase_rekomendasi_administratif_tl',
         'persentase_rekomendasi_keuangan_tl',
         'persentase_rekomendasi_nilai_keuangan_tl',
+        'keterangan'
     ];
 
     /**
@@ -44,6 +45,7 @@ class ProgressTemuanBpk extends Model
         'persentase_rekomendasi_administratif_tl' => 'float',
         'persentase_rekomendasi_keuangan_tl' => 'float',
         'persentase_rekomendasi_nilai_keuangan_tl' => 'float',
+        'keterangan' => 'string'
     ];
 
     /**

@@ -147,6 +147,7 @@ $requestFilters = request()->only(['tahun_filter', 'bulan_filter', 'unit_kerja_f
                     <th scope="col">{!! sortableLinkBpk('persentase_rekomendasi_keuangan_tl', 'Persentase Rekomendasi Keuangan ditindaklanjuti (%)', $sortBy, $sortDirection, $requestFilters) !!}</th>
                     <th scope="col">{!! sortableLinkBpk('persentase_rekomendasi_nilai_keuangan_tl', 'Persentase Rekomendasi Nilai Keuangan ditindaklanjuti (%)', $sortBy, $sortDirection, $requestFilters) !!}</th>
                     <th scope="col">Persentase TPTD (%)</th>
+                    <th scope="col">Keterangan</th>
                     <th scope="col">Aksi</th>
                 </tr>
             </thead>
@@ -169,6 +170,7 @@ $requestFilters = request()->only(['tahun_filter', 'bulan_filter', 'unit_kerja_f
                         <td class="text-right">{{ $item->persentase_rekomendasi_keuangan_tl * 100 }}%</td>
                         <td class="text-right">{{ $item->persentase_rekomendasi_nilai_keuangan_tl * 100 }}%</td>
                         <td class="text-right">{{ $item->tptd ? round(($item->tptd / $sumTptd) * 100, 2) : 0 }}%</td>
+                        <td class="text-right">{{ $item->keterangan ?? "-"}}</td>
                         <td class="text-center">
                             {{-- DIKEMBALIKAN: Tombol aksi ikon seperti semula --}}
                             <div class="table-actions justify-center">

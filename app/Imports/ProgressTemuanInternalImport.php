@@ -12,8 +12,9 @@ use Maatwebsite\Excel\Concerns\WithMultipleSheets;
 use Maatwebsite\Excel\Concerns\Importable;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Log;
+use Maatwebsite\Excel\Concerns\WithCalculatedFormulas;
 
-class ProgressTemuanInternalImport implements ToModel, WithHeadingRow, WithValidation, WithMultipleSheets
+class ProgressTemuanInternalImport implements ToModel, WithHeadingRow, WithValidation, WithMultipleSheets, WithCalculatedFormulas
 {
     use Importable;
 
@@ -101,6 +102,7 @@ class ProgressTemuanInternalImport implements ToModel, WithHeadingRow, WithValid
             'persentase_rekomendasi_administratif_tl'   => $persentaseRekomendasiAdministratifTL,
             'persentase_rekomendasi_keuangan_tl'        => $persentaseRekomendasiKeuanganTL,
             'persentase_nilai_keuangan_tl'              => $persentaseNilaiKeuanganTL,
+            'keterangan'                                => $row['keterangan'],
         ]);
     }
 

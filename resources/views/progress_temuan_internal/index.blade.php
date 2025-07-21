@@ -142,6 +142,7 @@ $requestFilters = request()->only(['tahun_filter', 'bulan_filter', 'unit_kerja_f
                     <th scope="col">{!! sortableLinkPtInternal('persentase_rekomendasi_administratif_tl', 'Persentase Rekomendasi Administratif yang ditindaklanjuti (%)', $sortBy, $sortDirection, $requestFilters) !!}</th>
                     <th scope="col">{!! sortableLinkPtInternal('persentase_rekomendasi_keuangan_tl', 'Persentase Rekomendasi Keuangan yang ditindaklanjuti (%)', $sortBy, $sortDirection, $requestFilters) !!}</th>
                     <th scope="col">{!! sortableLinkPtInternal('persentase_nilai_keuangan_tl', 'Persentase Nilai Keuangan yang ditindaklanjuti (%)', $sortBy, $sortDirection, $requestFilters) !!}</th>
+                    <th scope="col">Keterangan</th>
                     <th scope="col" class="text-center">Aksi</th>
                 </tr>
             </thead>
@@ -162,6 +163,7 @@ $requestFilters = request()->only(['tahun_filter', 'bulan_filter', 'unit_kerja_f
                         <td class="text-right">{{ $item->persentase_rekomendasi_administratif_tl * 100 }}%</td>
                         <td class="text-right">{{ $item->persentase_rekomendasi_keuangan_tl * 100 }}%</td>
                         <td class="text-right">{{ $item->persentase_nilai_keuangan_tl * 100 }}%</td>
+                        <td class="text-right">{{ $item->keterangan ?? "-" }}</td>
                         <td class="text-center">
                             {{-- DITERAPKAN: Gaya terpusat untuk grup aksi --}}
                             <div class="table-actions justify-center">
