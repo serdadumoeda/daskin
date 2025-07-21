@@ -27,7 +27,7 @@ return new class extends Migration
             $table->decimal('persentase_rekomendasi_administratif_tl', 8, 4)->default(0.0);
             $table->decimal('persentase_rekomendasi_keuangan_tl', 8, 4)->default(0.0);
             $table->decimal('persentase_rekomendasi_nilai_keuangan_tl', 8, 4)->default(0.0);
-            // $table->decimal('persentase_tptd', 8, 6)->default(0.0);
+            $table->string('keterangan')->nullable();
 
             $table->timestamps(); // created_at dan updated_at
 

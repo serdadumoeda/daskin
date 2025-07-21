@@ -87,6 +87,13 @@
     </div>
 </div>
 
+<div class="mb-6">
+    <div>
+        <label for="keterangan_bpk" class="block text-sm font-medium text-gray-700 mb-1">Keterangan</label>
+        <textarea name="keterangan" id="keterangan_bpk" class="form-input w-full" min="0">{{ old('keterangan', $progressTemuanBpk->keterangan ?? "") }}</textarea>
+    </div>
+</div>
+
 <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
     <div>
         <label for="persentase_rekomendasi_administratif_tl_bpk" class="block text-sm font-medium text-gray-700 mb-1">Persentase Rekomendasi Administratif ditindaklanjuti (%)</label>

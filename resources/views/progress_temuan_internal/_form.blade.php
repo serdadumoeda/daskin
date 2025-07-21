@@ -80,15 +80,19 @@
         @error('nilai_keuangan_tl') <span class="text-xs text-red-500 mt-1">{{ $message }}</span> @enderror
     </div>
     <div>
+        <label for="keterangan_internal" class="block text-sm font-medium text-gray-700 mb-1">Keterangan</label>
+        <textarea name="keterangan" id="keterangan_internal" class="form-input w-full">{{ old('keterangan', $progressItem->keterangan ?? "") }}</textarea>
+    </div>
+</div>
+
+<div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
+    <div>
         <label for="persentase_rekomendasi_administratif_tl_internal" class="block text-sm font-medium text-gray-700 mb-1">Persentase Rekomendasi Administratif yang ditindaklanjuti (%)</label>
         <input type="number" step="0.01" name="persentase_rekomendasi_administratif_tl" id="persentase_rekomendasi_administratif_tl_internal"
                value="{{ old('persentase_rekomendasi_administratif_tl', $progressItem->persentase_rekomendasi_administratif_tl * 100 ?? 0.00) }}" readonly
                class="form-input w-full bg-gray-100">
         <p class="mt-1 text-xs text-gray-500">Dihitung otomatis.</p>
     </div>
-</div>
-
-<div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
     <div>
         <label for="persentase_rekomendasi_keuangan_tl_internal" class="block text-sm font-medium text-gray-700 mb-1">Persentase Rekomendasi Keuangan yang ditindaklanjuti (%)</label>
         <input type="number" step="0.01" name="persentase_rekomendasi_keuangan_tl" id="persentase_rekomendasi_keuangan_tl_internal"
@@ -96,6 +100,9 @@
                class="form-input w-full bg-gray-100">
         <p class="mt-1 text-xs text-gray-500">Dihitung otomatis.</p>
     </div>
+</div>
+
+<div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
     <div>
         <label for="persentase_nilai_keuangan_tl_internal" class="block text-sm font-medium text-gray-700 mb-1">Persentase Nilai Keuangan yang ditindaklanjuti (%)</label>
         <input type="number" step="0.01" name="persentase_nilai_keuangan_tl" id="persentase_nilai_keuangan_tl_internal"

@@ -68,6 +68,14 @@
                 </div>
           </div>
           <div id="echart-itjen-bpk-trend" style="height: 400px;"></div>
+          <div id="keterangan-chart-bpk" class="bg-red-100 mt-5 rounded px-3 py-2 text-xs">
+            Keterangan:
+            <ul>
+                @foreach ($keteranganBpk as $item)
+                    <li> - Bulan {{ $item->bulan_name }}: {{ $item->keterangan }}</li>
+                @endforeach
+            </ul>
+          </div>
         </div>
         </a>
       </div>
@@ -94,6 +102,14 @@
 
           </div>
           <div id="echart-itjen-internal-trend" style="height: 400px;"></div>
+          <div id="keterangan-chart-internal" class="bg-red-100 mt-5 rounded px-3 py-2 text-xs">
+            Keterangan:
+            <ul>
+                @foreach ($keteranganInternal as $item)
+                    <li> - Bulan {{ $item->bulan_name }}: {{ $item->keterangan }}</li>
+                @endforeach
+            </ul>
+          </div>
         </div>
         </a>
       </div>
@@ -122,15 +138,15 @@
                         text: 'Semua Bulan (Tahunan)'
                     }));
                 param.month.map(function(k,v){
-                    
+
                     $('.filter_dashboard_bulan').append($('<option>', {
                         value: parseInt(v + 1),
                         text: k
                     }));
                 })
-                
-                
-                
+
+
+
             }
         })
        })

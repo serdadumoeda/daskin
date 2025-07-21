@@ -12,8 +12,9 @@ use Maatwebsite\Excel\Concerns\WithMultipleSheets;
 use Maatwebsite\Excel\Concerns\Importable;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Log; // Untuk logging jika ada masalah
+use Maatwebsite\Excel\Concerns\WithCalculatedFormulas;
 
-class ProgressTemuanBpkImport implements ToModel, WithHeadingRow, WithValidation, WithMultipleSheets
+class ProgressTemuanBpkImport implements ToModel, WithHeadingRow, WithValidation, WithMultipleSheets, WithCalculatedFormulas
 {
     use Importable;
 
@@ -119,6 +120,7 @@ class ProgressTemuanBpkImport implements ToModel, WithHeadingRow, WithValidation
             'persentase_rekomendasi_administratif_tl'   => $persentaseRekomendasiAdministratifTL,
             'persentase_rekomendasi_keuangan_tl'        => $persentaseRekomendasiKeuanganTL,
             'persentase_rekomendasi_nilai_keuangan_tl'  => $persentaseRekomendasiNilaiKeuanganTL,
+            'keterangan'                                => $row['keterangan'],
             // Timestamp akan diisi otomatis oleh Eloquent jika $timestamps = true di model
             // Namun jika menggunakan ToModel dengan array, dan model memiliki $timestamps=true
             // Laravel Excel akan mencoba mengisi created_at/updated_at jika ada di $row
