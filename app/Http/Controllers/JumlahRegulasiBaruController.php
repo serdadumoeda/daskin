@@ -61,10 +61,13 @@ class JumlahRegulasiBaruController extends Controller
         if ($request->filled('jenis_regulasi_filter')) {
             $query->where('jenis_regulasi', $request->jenis_regulasi_filter);
         }
+        if ($request->filled('status_regulasi_filter')) {
+            $query->where('status', $request->status_regulasi_filter);
+        }
 
         $sortBy = $request->input('sort_by', 'tahun');
         $sortDirection = $request->input('sort_direction', 'desc');
-        $sortableColumns = ['tahun', 'bulan', 'substansi', 'jenis_regulasi', 'judul_regulasi'];
+        $sortableColumns = ['tahun', 'bulan', 'substansi', 'jenis_regulasi', 'judul_regulasi', 'status'];
 
         if (in_array($sortBy, $sortableColumns) && in_array(strtolower($sortDirection), ['asc', 'desc'])) {
             $query->orderBy($sortBy, $sortDirection);
@@ -77,10 +80,15 @@ class JumlahRegulasiBaruController extends Controller
 
         $substansiOptions = $this->getSubstansiOptions();
         $jenisRegulasiOptions = $this->getJenisRegulasiOptions();
+        $statusOptions = [
+            0 => 'Proses',
+            1 => 'Selesai'
+        ];
 
         return view('jumlah_regulasi_baru.index', compact(
             'jumlahRegulasiBarus',
             'availableYears',
+            'statusOptions',
             'substansiOptions',
             'jenisRegulasiOptions',
             'sortBy',
@@ -93,7 +101,11 @@ class JumlahRegulasiBaruController extends Controller
         $substansiOptions = $this->getSubstansiOptions();
         $jenisRegulasiOptions = $this->getJenisRegulasiOptions();
         $jumlahRegulasiBaru = new JumlahRegulasiBaru();
-        return view('jumlah_regulasi_baru.create', compact('jumlahRegulasiBaru', 'substansiOptions', 'jenisRegulasiOptions'));
+        $statusOptions = [
+            0 => 'Proses',
+            1 => 'Selesai'
+        ];
+        return view('jumlah_regulasi_baru.create', compact('jumlahRegulasiBaru', 'substansiOptions', 'jenisRegulasiOptions', 'statusOptions'));
     }
 
     public function store(Request $request)
@@ -103,6 +115,7 @@ class JumlahRegulasiBaruController extends Controller
             'bulan' => 'required|integer|min:1|max:12',
             'substansi' => 'required|integer|in:' . implode(',', array_keys($this->getSubstansiOptions())),
             'jenis_regulasi' => 'required|integer|in:' . implode(',', array_keys($this->getJenisRegulasiOptions())),
+            'status' => 'required|integer|in:0,1',
             'judul_regulasi' => 'required|string',
             'keterangan' => 'required|string'
         ]);
@@ -138,7 +151,11 @@ class JumlahRegulasiBaruController extends Controller
     {
         $substansiOptions = $this->getSubstansiOptions();
         $jenisRegulasiOptions = $this->getJenisRegulasiOptions();
-        return view('jumlah_regulasi_baru.edit', compact('jumlahRegulasiBaru', 'substansiOptions', 'jenisRegulasiOptions'));
+        $statusOptions = [
+            0 => 'Proses',
+            1 => 'Selesai'
+        ];
+        return view('jumlah_regulasi_baru.edit', compact('jumlahRegulasiBaru', 'substansiOptions', 'jenisRegulasiOptions', 'statusOptions'));
     }
 
     public function update(Request $request, JumlahRegulasiBaru $jumlahRegulasiBaru)
@@ -148,6 +165,7 @@ class JumlahRegulasiBaruController extends Controller
             'bulan' => 'required|integer|min:1|max:12',
             'substansi' => 'required|integer|in:' . implode(',', array_keys($this->getSubstansiOptions())),
             'jenis_regulasi' => 'required|integer|in:' . implode(',', array_keys($this->getJenisRegulasiOptions())),
+            'status' => 'required|integer|in:0,1',
             'judul_regulasi' => 'required|string',
             'keterangan' => 'required|string',
         ]);

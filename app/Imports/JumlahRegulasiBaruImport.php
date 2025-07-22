@@ -116,11 +116,26 @@ class JumlahRegulasiBaruImport implements ToModel, WithHeadingRow, WithValidatio
             }
         }
 
+        $statusMap = [
+            "proses" => 0,
+            "selesai" => 1
+        ];
+        $status = $row['status'];
+        if (!$status) {
+            Log::warning("Import JumlahRegulasiBaru: Substansi tidak boleh kosong. Baris dilewati: " . json_encode($row));
+            return null;
+        } else {
+            if (is_string($status)) {
+                $status = $statusMap[strtolower($row['status'])];
+            }
+        }
+
         return new JumlahRegulasiBaru([
             'tahun'             => $row['tahun'],
             'bulan'             => $bulan,
             'jenis_regulasi'    => $jenisRegulasi,
             'judul_regulasi'    => $row['judul_regulasi'],
+            'status'            => $status,
             'substansi'         => $substansi,
             'keterangan'        => $row['keterangan'],
         ]);
@@ -133,6 +148,7 @@ class JumlahRegulasiBaruImport implements ToModel, WithHeadingRow, WithValidatio
             '*.bulan' => 'required',
             '*.jenis_regulasi' => 'required',
             '*.judul_regulasi' => 'required|string',
+            '*.status' => 'required',
             '*.substansi' => 'required',
             '*.keterangan' => 'string',
         ];
@@ -144,6 +160,7 @@ class JumlahRegulasiBaruImport implements ToModel, WithHeadingRow, WithValidatio
             '*.tahun.required' => 'Kolom tahun wajib diisi.',
             '*.bulan.required' => 'Kolom bulan wajib diisi atau formatnya tidak valid.',
             '*.jenis_regulasi.required' => 'Kolom jenis_regulasi wajib diisi.',
+            '*.status.required' => 'Kolom status wajib diisi.',
             '*.judul_regulasi.required' => 'Kolom judul_regulasi wajib diisi.',
             '*.substansi.required' => 'Kolom substansi wajib diisi.',
         ];
