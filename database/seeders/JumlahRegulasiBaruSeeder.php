@@ -38,7 +38,7 @@ class JumlahRegulasiBaruSeeder extends Seeder
                 'bulan' => $bulan,
                 'substansi' => $faker->randomElement($substansiOptions),
                 'jenis_regulasi' => $faker->randomElement($jenisRegulasiOptions),
-                // 'jumlah_regulasi' => rand(1, 7), // Jumlah regulasi baru per record
+                'status' => rand(0, 1),
                 'judul_regulasi' => 'Judul '.$i,
                 'keterangan' => null,
                 'created_at' => $now,
