@@ -19,10 +19,15 @@
         <div class="flex-1 w-full sm:w-auto">
             <label for="bulan" class="sr-only">Bulan</label>
             <select name="bulan" id="bulan" class="form-input w-full px-3 py-2 border border-gray-300 rounded-md text-sm shadow-sm focus:border-primary focus:ring focus:ring-primary focus:ring-opacity-50 filter_dashboard_bulan">
-                <option value="">Semua Bulan (Tahunan)</option>
+                {{-- <option value="">Semua Bulan (Tahunan)</option> --}}
+
                 {{-- Pastikan array ini ditulis dengan benar --}}
-                @foreach ($monthsForFilter as $monthKey => $monthName)
+                {{-- @foreach ($monthsForFilter as $monthKey => $monthName)
                     <option value="{{ $monthKey + 1 }}" {{ ($selectedMonth != null) && $selectedMonth == ($monthKey + 1) ? 'selected' : '' }}>{{ $monthName }}</option>
+                @endforeach --}}
+
+                  @foreach ($monthsForFilter as $monthKey => $monthName)
+                    <option value="{{ $monthKey + 1 }}" {{ ($monthKey + 1) == $monthNow ? 'selected' : '' }}>{{ $monthName }}</option>
                 @endforeach
             </select>
         </div>
@@ -212,7 +217,7 @@
         }
 
         // Fungsi render helper
-        function renderItjenKasusChart(chartId, dataKey, chartTitlePrefix) {
+         function renderBPKKasusChart(chartId, dataKey, chartTitlePrefix) {
             const chartEl = document.getElementById(chartId);
             if (chartEl) {
                 if (allChartData[dataKey] && allChartData[dataKey].labels &&
@@ -238,8 +243,34 @@
             }
         }
 
+        function renderItjenKasusChart(chartId, dataKey, chartTitlePrefix) {
+            const chartEl = document.getElementById(chartId);
+            if (chartEl) {
+                if (allChartData[dataKey] && allChartData[dataKey].labels &&
+                    allChartData[dataKey].temuan_admin_kasus && allChartData[dataKey].tl_admin_kasus &&
+                    allChartData[dataKey].persentase_kumulatif) {
+
+                    const isDataEmpty = allChartData[dataKey].temuan_admin_kasus.every(val => val === 0) &&
+                                        allChartData[dataKey].tl_admin_kasus.every(val => val === 0);
+
+                    if (allChartData[dataKey].labels.length > 0 && !isDataEmpty) {
+                        createMultiSeriesChart(chartId, allChartData[dataKey].labels, [
+                            { name: `Rekomen Administratif ${chartTitlePrefix} (Jumlah)`, type: 'bar', yAxisIndex: 0, data: allChartData[dataKey].temuan_admin_kasus, color: '#3b82f6', unit: ' Kasus' },
+                            { name: `Rekomen yang ditindaklanjuti ${chartTitlePrefix} (Jumlah)`, type: 'bar', yAxisIndex: 0, data: allChartData[dataKey].tl_admin_kasus, color: '#10b981', unit: ' Kasus' },
+                            // { name: `Penyelesaian Kumulatif ${chartTitlePrefix} (%)`, type: 'line', yAxisIndex: 1, data: allChartData[dataKey].persentase_kumulatif, color: '#ef4444', unit: ' %', lineWidth: 3, symbolSize: 8 }
+                        ]);
+                    } else {
+                        chartEl.innerHTML = `<p class="text-center text-gray-500 py-5">Tidak ada data untuk ditampilkan pada chart ${chartTitlePrefix}.</p>`;
+                    }
+                } else {
+                    console.warn(`Data untuk chart ${chartTitlePrefix} tidak lengkap. Data diterima:`, allChartData[dataKey]);
+                    chartEl.innerHTML = `<p class="text-center text-gray-500 py-5">Data chart ${chartTitlePrefix} tidak tersedia.</p>`;
+                }
+            }
+        }
+
         // 1. Render Chart Temuan BPK (Fokus Kasus & Persentase Penyelesaian)
-        renderItjenKasusChart('echart-itjen-bpk-trend', 'bpk', 'BPK');
+        renderBPKKasusChart('echart-itjen-bpk-trend', 'bpk', 'BPK');
 
         // 2. Render Chart Temuan Internal (Fokus Kasus & Persentase Penyelesaian)
         renderItjenKasusChart('echart-itjen-internal-trend', 'internal', 'Internal');
