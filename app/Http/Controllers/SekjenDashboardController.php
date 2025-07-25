@@ -116,12 +116,12 @@ class SekjenDashboardController extends Controller
             $query->where($monthColumn, $selectedMonth);
             $data = [];
             if ($aggregationType === 'COUNT') {
-            foreach($valueColumns as $alias => $valueColumnName) {
-                $data[$alias] = [(int)$query->count($valueColumnName)];
-            }
+                foreach($valueColumns as $alias => $valueColumnName) {
+                    $data[$valueColumnName] = [(int)$query->count($valueColumnName)];
+                }
             }else{
                 foreach($valueColumns as $alias => $valueColumnName) {
-                    $data[$alias] = [(int)$query->sum($valueColumnName)];
+                    $data[$valueColumnName] = [(int)$query->sum($valueColumnName)];
                 }
             }
             return $data;
