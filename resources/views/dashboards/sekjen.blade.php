@@ -23,7 +23,7 @@
                 <option value="">Semua Bulan (Tahunan)</option>
                 {{-- Pastikan array ini ditulis dengan benar --}}
                 @foreach ($monthsForFilter as $monthKey => $monthName)
-                    <option value="{{ $monthKey }}" {{ ($selectedMonth != null) && $selectedMonth == ($monthKey) ? 'selected' : '' }}>{{ $monthName }}</option>
+                    <option value="{{ $monthKey + 1 }}" {{ ($selectedMonth != null) && $selectedMonth == ($monthKey + 1) ? 'selected' : '' }}>{{ $monthName }}</option>
                 @endforeach
             </select>
         </div>

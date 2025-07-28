@@ -443,6 +443,7 @@
                 }))
             };
 
+            renderKajianAveragePercentage(filteredData);
             renderChart('echart-barenbang-kajian-percentage', option);
         }
 
@@ -518,7 +519,7 @@
 
         }
 
-        function renderKajianAveragePercentage() {
+        function renderKajianAveragePercentage(kajianData) {
             if (kajianData.length === 0) return 0;
             const avgElement = document.getElementById('percentage-report-avg')
             const total = kajianData.reduce((sum, item) => sum + item.persentase, 0);
@@ -528,7 +529,6 @@
         // Render Chart Kajian, Rekomendasi, Aplikasi
         renderPersentaseKajian();
         renderKajianRekomendasi();
-        renderKajianAveragePercentage();
         // renderRegularTrendChart('echart-barenbang-rekomendasi-trend', 'rekomendasi', 'Rekomendasi', '#10b981', '#059669');
         renderRegularTrendChart('echart-barenbang-aplikasi-trend', 'aplikasi', 'Aplikasi Terintegrasi', '#f59e0b', '#d97706');
 
