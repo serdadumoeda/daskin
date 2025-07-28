@@ -98,11 +98,14 @@ class ItjenDashboardController extends Controller
 
     public function index(Request $request)
     {
+        $monthNow = date('m') - 1;
         $currentYear = date('Y');
         $selectedYear = $request->input('tahun', $currentYear);
         $selectedMonthInput = $request->get('bulan');
-        $selectedMonth = !empty($selectedMonthInput) ? (int)$selectedMonthInput : null;
+        // $selectedMonth = !empty($selectedMonthInput) ? (int)$selectedMonthInput : null;
 
+        $selectedMonth = !empty($selectedMonthInput) ? (int)$selectedMonthInput : $monthNow;
+        $monthNow = !empty($selectedMonthInput) ? (int)$selectedMonthInput : $monthNow;
         $this->monthFilter = $selectedMonth;
         $months = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Ags', 'Sep', 'Okt', 'Nov', 'Des'];
         $lastMonths = array_slice($months, 0, intval(date('m')) - 1);
@@ -137,9 +140,9 @@ class ItjenDashboardController extends Controller
             ->when($selectedYear, fn($q) => $q->where('tahun', $selectedYear))
             ->when($selectedMonth, fn($q) => $q->where('bulan', $selectedMonth));
 
-        $summaryInternal = (clone $queryInternal)->select(
-                DB::raw('COALESCE(SUM(rekomendasi_administratif),0) as total_temuan_admin_kasus'),
-                DB::raw('COALESCE(SUM(rekomendasi_administratif_tl),0) as total_tl_admin_kasus')
+       $summaryInternal = (clone $queryInternal)->select(
+                DB::raw('COALESCE((SUM(rekomendasi_administratif) + SUM(rekomendasi_keuangan)),0) as total_temuan_admin_kasus'),
+                DB::raw('COALESCE((SUM(rekomendasi_administratif_tl) + SUM(rekomendasi_keuangan_tl)) ,0) as total_tl_admin_kasus')
             )->first();
         $persentaseSelesaiInternalAdmin = ($summaryInternal->total_temuan_admin_kasus > 0) ? round(($summaryInternal->total_tl_admin_kasus / $summaryInternal->total_temuan_admin_kasus) * 100, 2) : 0;
 
@@ -168,6 +171,8 @@ class ItjenDashboardController extends Controller
         $internalValueColumns = [
             'temuan_admin_kasus' => 'rekomendasi_administratif',
             'tl_admin_kasus' => 'rekomendasi_administratif_tl',
+            'rekomendasi_keuangan' => 'rekomendasi_keuangan',
+            'rekomendasi_keuangan_tl' => 'rekomendasi_keuangan_tl',
         ];
         $internalChartMonthlyData = $this->getMonthlyData(new ProgressTemuanInternal, 'tahun', 'bulan', $internalValueColumns, $selectedYear, $selectedMonth);
 
@@ -176,6 +181,29 @@ class ItjenDashboardController extends Controller
             'temuan_admin_kasus' => $internalChartMonthlyData['temuan_admin_kasus'],
             'tl_admin_kasus' => $internalChartMonthlyData['tl_admin_kasus'],
         ];
+
+
+        $temuanAdminKasus = array_map(function($a, $b) {
+            return $a + $b;
+        }, $internalChartMonthlyData['temuan_admin_kasus'], $internalChartMonthlyData['rekomendasi_keuangan']);
+
+        $temuanAdminKasusTl = array_map(function($a, $b) {
+            return $a + $b;
+        }, $internalChartMonthlyData['tl_admin_kasus'], $internalChartMonthlyData['rekomendasi_keuangan_tl']);
+
+        // $internalData_ = [
+        //     'labels' => $chartLabels,
+        //     'temuan_admin_kasus' => $internalChartMonthlyData['temuan_admin_kasus'],
+        //     'tl_admin_kasus' => $internalChartMonthlyData['tl_admin_kasus'],
+        // ];
+
+        $internalData_ = [
+            'labels' => $chartLabels,
+            'temuan_admin_kasus' => $temuanAdminKasus,
+            'tl_admin_kasus' => $temuanAdminKasusTl,
+        ];
+
+
         $kumulatifTemuanInternal = $this->calculateCumulativeSum($internalData['temuan_admin_kasus']);
         $kumulatifTlInternal = $this->calculateCumulativeSum($internalData['tl_admin_kasus']);
         $internalData['persentase_kumulatif'] = $this->calculateCumulativePercentage($kumulatifTlInternal, $kumulatifTemuanInternal);
@@ -210,7 +238,8 @@ class ItjenDashboardController extends Controller
             'summaryBpk', 'persentaseSelesaiBpkAdmin',
             'summaryInternal', 'persentaseSelesaiInternalAdmin',
             'availableYears', 'selectedYear', 'selectedMonth',
-            'monthsForFilter', 'keteranganBpk', 'keteranganInternal'
+            'monthsForFilter', 'keteranganBpk', 'keteranganInternal',
+            'monthNow'
         );
 
         // Menggabungkan semua data chart untuk dikirim ke view
