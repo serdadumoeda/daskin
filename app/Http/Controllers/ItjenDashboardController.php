@@ -140,9 +140,9 @@ class ItjenDashboardController extends Controller
             ->when($selectedYear, fn($q) => $q->where('tahun', $selectedYear))
             ->when($selectedMonth, fn($q) => $q->where('bulan', $selectedMonth));
 
-        $summaryInternal = (clone $queryInternal)->select(
-                DB::raw('COALESCE(SUM(rekomendasi_administratif),0) as total_temuan_admin_kasus'),
-                DB::raw('COALESCE(SUM(rekomendasi_administratif_tl),0) as total_tl_admin_kasus')
+       $summaryInternal = (clone $queryInternal)->select(
+                DB::raw('COALESCE((SUM(rekomendasi_administratif) + SUM(rekomendasi_keuangan)),0) as total_temuan_admin_kasus'),
+                DB::raw('COALESCE((SUM(rekomendasi_administratif_tl) + SUM(rekomendasi_keuangan_tl)) ,0) as total_tl_admin_kasus')
             )->first();
         $persentaseSelesaiInternalAdmin = ($summaryInternal->total_temuan_admin_kasus > 0) ? round(($summaryInternal->total_tl_admin_kasus / $summaryInternal->total_temuan_admin_kasus) * 100, 2) : 0;
 
