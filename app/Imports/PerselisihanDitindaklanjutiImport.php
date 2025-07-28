@@ -38,19 +38,27 @@ class PerselisihanDitindaklanjutiImport implements ToModel, WithHeadingRow, With
             Log::warning("Import PerselisihanDitindaklanjuti: Format bulan '{$row['bulan']}' tidak valid. Baris dilewati: " . json_encode($row));
             return null;
         }
+        $jenisPerselisihanMap = [
+            'perselisihan hak' => 1,
+            'perselisihan kepentingan' => 2,
+            'perselisihan phk' => 3,
+            'perselisihan sp/pb' => 4
+        ];
 
         return new PerselisihanDitindaklanjuti([
             'tahun'                     => $row['tahun'] ?? date('Y'),
             'bulan'                     => $bulanMap[strtolower($bulan)],
             'provinsi'                  => $row['provinsi'] ?? null,
-            'jumlah_perselisihan'       => (int)$row['jumlah_perselisihan_bulan_ini'],
-            'bipartit'                  => (int)$row['bipartit'],
-            'mediasi'                   => (int)$row['mediasi'],
-            'konsiliasi_hi'             => (int)$row['konsiliasi_hi'],
-            'arbitrase_hi'              => (int)$row['arbitrase_hi'],
-            'hakim_hi'                  => (int)$row['hakim_hi'],
-            'jumlah_perselisihan_selesai'=> (int)$row['jumlah_perselisihan_selesai'],
-            'sisa_kasus'                => (int)$row['sisa_kasus'],
+            'jenis_perselisihan'        => $jenisPerselisihanMap[strtolower($row['jenis_perselisihan'])],
+            'jumlah_perselisihan'       => (int)$row['jumlah_perselisihan_bulan_ini'] ?? 0,
+            'bipartit'                  => (int)$row['bipartit'] ?? 0,
+            'mediasi_pb'                => (int)$row['mediasi_pb'] ?? 0,
+            'mediasi_anjuran'           => (int)$row['mediasi_anjuran'] ?? 0,
+            'konsiliasi_hi'             => (int)$row['konsiliasi_hi'] ?? 0,
+            'arbitrase_hi'              => (int)$row['arbitrase_hi'] ?? 0,
+            'hakim_hi'                  => (int)$row['hakim_hi'] ?? 0,
+            'jumlah_perselisihan_selesai'=> (int)$row['jumlah_perselisihan_selesai'] ?? 0,
+            'sisa_kasus'                => (int)$row['sisa_kasus'] ?? 0,
         ]);
     }
 
@@ -60,9 +68,11 @@ class PerselisihanDitindaklanjutiImport implements ToModel, WithHeadingRow, With
             '*.tahun' => 'required|integer|digits:4|min:1900|max:' . (date('Y') + 5),
             '*.bulan' => 'required',
             '*.provinsi' => 'required|string|max:255',
+            '*.jenis_perselisihan' => 'required|string',
             '*.jumlah_perselisihan_bulan_ini' => 'required|integer|min:0',
             '*.bipartit' => 'required|integer|min:0',
-            '*.mediasi' => 'required|integer|min:0',
+            '*.mediasi_pb' => 'required|integer|min:0',
+            '*.mediasi_anjuran' => 'required|integer|min:0',
             '*.konsiliasi_hi' => 'required|integer|min:0',
             '*.arbitrase_hi' => 'required|integer|min:0',
             '*.hakim_hi' => 'required|integer|min:0',
