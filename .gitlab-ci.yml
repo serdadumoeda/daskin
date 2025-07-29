@@ -1,0 +1,17 @@
+stages:
+  - build
+  - deploy
+build:
+  stage: build
+  script:
+    - echo "🔨 Build stage (opsional) npm run build, dll"
+  only:
+    - main
+deploy:
+  stage: deploy
+  script:
+    - echo "🚀 Deploy ke server"
+    - rsync -avz --no-perms --omit-dir-times --ignore-errors --exclude=".env" --exclude="vendor" ./ $DEPLOY_USER@$DEPLOY_HOST:$DEPLOY_PATH
+    - ssh $DEPLOY_USER@$DEPLOY_HOST "bash deployer.sh"
+  only:
+    - main
