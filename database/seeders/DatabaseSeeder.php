@@ -21,6 +21,7 @@ class DatabaseSeeder extends Seeder
             // Seeder (Temuan BPK & Internal) - Inspektorat Jenderal
             ProgressTemuanBpkSeeder::class,
             ProgressTemuanInternalSeeder::class,
+            PemantauanTLBPKSeeder::class,
 
             // Seeder (MoU, Regulasi, Kasus, BMN, Kehadiran, dll.) - Sekretariat Jenderal
             ProgressMouSeeder::class,

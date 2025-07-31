@@ -101,7 +101,7 @@ class ProgressTemuanBpkController extends Controller
             'rekomendasi_administratif_tl' => 'required|integer|min:0',
             'rekomendasi_keuangan_tl' => 'required|integer|min:0',
             'rekomendasi_nilai_keuangan_tl' => 'required|integer|min:0',
-            'keterangan' => 'string'
+            'keterangan' => 'nullable|string'
         ]);
 
         if ($validator->fails()) {
@@ -146,7 +146,7 @@ class ProgressTemuanBpkController extends Controller
             'rekomendasi_administratif_tl' => 'required|integer|min:0',
             'rekomendasi_keuangan_tl' => 'required|integer|min:0',
             'rekomendasi_nilai_keuangan_tl' => 'required|integer|min:0',
-            'keterangan' => 'string'
+            'keterangan' => 'nullable|string'
         ]);
 
         if ($validator->fails()) {

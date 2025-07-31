@@ -22,7 +22,7 @@ if (!function_exists('sortableLinkRegulasi')) {
 }
 $sortBy = $currentSortBy ?? request('sort_by', 'id');
 $sortDirection = $currentSortDirection ?? request('sort_direction', 'desc');
-$requestFilters = request()->only(['tahun_filter', 'bulan_filter', 'substansi_filter', 'jenis_regulasi_filter']);
+$requestFilters = request()->only(['tahun_filter', 'bulan_filter', 'substansi_filter', 'jenis_regulasi_filter', 'status_regulasi_filter']);
 @endphp
 
 @section('header_filters')
@@ -66,6 +66,15 @@ $requestFilters = request()->only(['tahun_filter', 'bulan_filter', 'substansi_fi
                         <option value="{{ $key }}" {{ request('jenis_regulasi_filter') == $key ? 'selected' : '' }}>
                             {{ $value }}
                         </option>
+                    @endforeach
+                </select>
+            </div>
+            <div class="flex-grow">
+                <label for="status_regulasi_filter_regulasi" class="text-sm text-gray-600 whitespace-nowrap">Status Regulasi:</label>
+                 <select name="status_regulasi_filter" id="status_regulasi_filter_regulasi" class="form-input mt-1 w-full bg-white">
+                    <option value="" {{ request('status_regulasi_filter') === null ? 'selected' : '' }}>Semua Status</option>
+                    @foreach ($statusOptions as $key => $value)
+                        <option value="{{ $key }}" {{ (string) request('status_regulasi_filter') === (string) $key ? 'selected' : '' }}>{{ $value }}</option>
                     @endforeach
                 </select>
             </div>
@@ -146,6 +155,7 @@ $requestFilters = request()->only(['tahun_filter', 'bulan_filter', 'substansi_fi
                     <th scope="col">{!! sortableLinkRegulasi('substansi', 'Substansi', $sortBy, $sortDirection, $requestFilters) !!}</th>
                     <th scope="col">{!! sortableLinkRegulasi('jenis_regulasi', 'Jenis Regulasi', $sortBy, $sortDirection, $requestFilters) !!}</th>
                     <th scope="col">{!! sortableLinkRegulasi('judul_regulasi', 'Judul Regulasi', $sortBy, $sortDirection, $requestFilters) !!}</th>
+                    <th scope="col">{!! sortableLinkRegulasi('status', 'Status Regulasi', $sortBy, $sortDirection, $requestFilters) !!}</th>
                     <th scope="col">{!! sortableLinkRegulasi('keterangan', 'Keterangan', $sortBy, $sortDirection, $requestFilters) !!}</th>
                     <th scope="col" class="text-center">Aksi</th>
                 </tr>
@@ -160,6 +170,7 @@ $requestFilters = request()->only(['tahun_filter', 'bulan_filter', 'substansi_fi
                         <td class="max-w-xs truncate" title="{{ $item->substansi_text }}">{{ Str::limit($item->substansi_text, 50) }}</td>
                         <td class="max-w-xs truncate" title="{{ $item->jenis_regulasi_text }}">{{ Str::limit($item->jenis_regulasi_text, 50) }}</td>
                         <td class="max-w-xs truncate" title="{{ $item->judul_regulasi }}">{{ Str::limit($item->judul_regulasi, 50) }}</td>
+                        <td class="max-w-xs truncate" title="{{ $item->status }}">{{ $item->status == 0 ? "Proses" : "Selesai" }}</td>
                         <td class="max-w-xs truncate" title="{{ $item->keterangan }}">{{ Str::limit($item->keterangan, 50) }}</td>
                         <td class="text-center">
                             {{-- DITERAPKAN: Gaya terpusat untuk grup aksi --}}
