@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\ChartNote;
 use Illuminate\Http\Request;
 // Pastikan namespace dan nama model sudah benar
 use App\Models\ProgressTemuanBpk;
@@ -234,12 +235,13 @@ class ItjenDashboardController extends Controller
                                         return $item;
                                         });
 
+        $itjenInternalChartNote = ChartNote::where('chart_name', 'itjen-internal-note')->first();
         $viewData = compact(
             'summaryBpk', 'persentaseSelesaiBpkAdmin',
             'summaryInternal', 'persentaseSelesaiInternalAdmin',
             'availableYears', 'selectedYear', 'selectedMonth',
             'monthsForFilter', 'keteranganBpk', 'keteranganInternal',
-            'monthNow'
+            'monthNow', 'itjenInternalChartNote'
         );
 
         // Menggabungkan semua data chart untuk dikirim ke view
