@@ -43,6 +43,7 @@ use App\Http\Controllers\BinalavotasDashboardController;
 use App\Http\Controllers\BinwasnakerDashboardController;
 use App\Http\Controllers\PhiDashboardController;
 use App\Http\Controllers\BarenbangDashboardController;
+use App\Http\Controllers\ChartNoteController;
 use App\Http\Controllers\Helpers\helperController;
 use App\Http\Controllers\IKPAController;
 use App\Http\Controllers\MainDashboardController;
@@ -559,3 +560,5 @@ if (file_exists(__DIR__.'/auth.php')) {
         return 'Halaman Login Belum Dibuat. Silakan jalankan php artisan breeze:install dan konfigurasikan.';
     })->name('login');
 }
+
+Route::post("/chartNote/{chartName}", ChartNoteController::class)->name('chart-note');

@@ -62,6 +62,8 @@ class DatabaseSeeder extends Seeder
             AplikasiIntegrasiSiapkerjaSeeder::class,
             DataKetenagakerjaanSeeder::class,
 
+            ChartNoteSeeder::class,
+
 
             // JumlahLowonganPaskerSeeder::class,
             // PersetujuanRptkaSeeder::class,

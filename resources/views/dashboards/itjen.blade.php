@@ -120,13 +120,21 @@
                     </div>
                 </a>
                 <div id="echart-itjen-internal-trend" style="height: 400px;"></div>
-                <div id="keterangan-chart-internal" class="bg-red-100 mt-5 rounded px-3 py-2 text-xs">
-                    Keterangan:
-                    <ul>
-                        @foreach ($keteranganInternal as $item)
-                        <li> - Bulan {{ $item->bulan_name }}: {{ $item->keterangan }}</li>
-                        @endforeach
-                    </ul>
+                <div id="keterangan-chart-internal" class="bg-green-100 mt-5 rounded px-3 py-2 text-xs break-words">
+                    <strong>Catatan:</strong>
+                    @if (Auth()->user()->role === "superadmin")
+                    <form class="mt-2" method="POST" action="{{ route('chart-note', 'itjen-internal-note') }}">
+                        @csrf
+                        <div class="flex-grow">
+                            <textarea name="note" id="itjen-internal-note" rows="5" placeholder="Masukkan catatan disini" class="form-input mt-1 w-full bg-white">{{ $itjenInternalChartNote->note }}</textarea>
+                        </div>
+                        <button type="submit" class="btn-primary d-flex justify-content-center align-items-center mt-2">
+                            <i class="ri-pencil-line"></i>
+                        </button>
+                    </form>
+                    @else
+                    <p>{{ $itjenInternalChartNote->note }}</p>
+                    @endif
                 </div>
             </div>
         </div>
@@ -292,5 +300,8 @@
         renderItjenKasusChart('echart-itjen-internal-trend', 'internal', 'Internal', false);
 
     });
+    </script>
+    <script>
+
     </script>
     @endpush
