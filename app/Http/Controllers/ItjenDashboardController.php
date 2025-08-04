@@ -224,6 +224,7 @@ class ItjenDashboardController extends Controller
         });
 
         $itjenInternalChartNote = ChartNote::where('chart_name', 'itjen-internal-note')->first();
+        $itjenBpkChartNote = ChartNote::where('chart_name', 'itjen-bpk-note')->first();
         $viewData = compact(
             'summaryBpk',
             'persentaseSelesaiBpkAdmin',
@@ -237,6 +238,7 @@ class ItjenDashboardController extends Controller
             'keteranganInternal',
             'monthNow',
             'itjenInternalChartNote',
+            'itjenBpkChartNote',
             'tlbpkData'
         );
 

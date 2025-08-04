@@ -120,8 +120,8 @@ $requestFilters = request()->only(['tahun_filter', 'bulan_filter']);
 
                     <th scope="col">{!! sortableLinkPemantauan('tahun', 'Tahun', $sortBy, $sortDirection, $requestFilters) !!}</th>
                     <th scope="col">{!! sortableLinkPemantauan('bulan', 'Bulan', $sortBy, $sortDirection, $requestFilters) !!}</th>
-                    <th scope="col">{!! sortableLinkPemantauan('selesai', 'Selesai', $sortBy, $sortDirection, $requestFilters) !!}</th>
-                    <th scope="col">{!! sortableLinkPemantauan('belum_selesai', 'Belum Selesai', $sortBy, $sortDirection, $requestFilters) !!}</th>
+                    <th scope="col">{!! sortableLinkPemantauan('sesuai', 'Sesuai', $sortBy, $sortDirection, $requestFilters) !!}</th>
+                    <th scope="col">{!! sortableLinkPemantauan('belum_sesuai', 'Belum Sesuai', $sortBy, $sortDirection, $requestFilters) !!}</th>
                     <th scope="col">{!! sortableLinkPemantauan('belum_ditindaklanjuti', 'Belum Ditindaklanjuti', $sortBy, $sortDirection, $requestFilters) !!}</th>
                     <th scope="col">{!! sortableLinkPemantauan('tptd', 'Tidak Dapat Ditindaklanjuti dengan alasan yang sah (TPTD)', $sortBy, $sortDirection, $requestFilters) !!}</th>
                     <th scope="col">Total</th>
