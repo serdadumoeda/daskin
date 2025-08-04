@@ -92,8 +92,7 @@
                     <form class="mt-2" method="POST" action="{{ route('chart-note', 'itjen-bpk-note') }}">
                         @csrf
                         <div class="flex-grow">
-                            <textarea name="note" id="itjen-bpk-note" rows="5"
-                                placeholder="Masukkan catatan disini"
+                            <textarea name="note" id="itjen-bpk-note" rows="5" placeholder="Masukkan catatan disini"
                                 class="form-input mt-1 w-full bg-white">{{ $itjenBpkChartNote->note ?? '' }}</textarea>
                         </div>
                         <button type="submit" class="btn-primary d-flex justify-content-center align-items-center mt-2">
@@ -281,6 +280,7 @@
 
         const tlbpkData = @json($tlbpkData);
         function renderTlBpkPie() {
+            if (tlbpkData == null) { return; }
             const option = {
                 tooltip: {
                     trigger: 'item'
