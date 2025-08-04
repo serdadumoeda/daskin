@@ -133,7 +133,9 @@ class ItjenDashboardController extends Controller
             ->when($selectedMonth, fn($q) => $q->where('bulan', $selectedMonth));
         $tlbpkData = PemantauanTLBPK::query()
             ->when($selectedYear, fn($q) => $q->where('tahun', $selectedYear))
-            ->when($selectedMonth, fn($q) => $q->where('bulan', 1))->first()->toArray();
+            ->when($selectedMonth, fn($q) => $q->where('bulan', 1))->first();
+
+        $tlbpkData = $tlbpkData ? $tlbpkData->toArray() : null;
 
         $summaryBpk = (clone $queryBpk)->select(
             DB::raw('COALESCE(SUM(rekomendasi_administratif),0) as total_temuan_admin_kasus'),
