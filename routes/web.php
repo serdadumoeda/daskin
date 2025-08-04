@@ -43,9 +43,11 @@ use App\Http\Controllers\BinalavotasDashboardController;
 use App\Http\Controllers\BinwasnakerDashboardController;
 use App\Http\Controllers\PhiDashboardController;
 use App\Http\Controllers\BarenbangDashboardController;
+use App\Http\Controllers\ChartNoteController;
 use App\Http\Controllers\Helpers\helperController;
 use App\Http\Controllers\IKPAController;
 use App\Http\Controllers\MainDashboardController;
+use App\Http\Controllers\PemantauanTLBPKController;
 use App\Http\Controllers\RptkaController;
 
 /*
@@ -134,6 +136,19 @@ Route::prefix('inspektorat-jenderal')->name('inspektorat.')->middleware(['auth']
 
         });
         Route::get('/{progressTemuanInternal}', [ProgressTemuanInternalController::class, 'show'])->name('show')->middleware('role:' . $crudRolesItjen . ',' . $readOnlyRoles); // Rute show setelah CRUD
+    });
+
+    Route::prefix('pemantauan_tindak_lanjut_bpk')->name('pemantauan-tl-bpk.')->group(function () use ($crudRolesItjen, $readOnlyRoles) {
+        Route::get("/", [PemantauanTLBPKController::class, 'index'])->name("index")->middleware('role:' . $crudRolesItjen . ',' . $readOnlyRoles);
+        Route::middleware('role:' . $crudRolesItjen)->group(function () {
+            Route::get("/create", [PemantauanTLBPKController::class, 'create'])->name('create');
+            Route::post("/", [PemantauanTLBPKController::class, 'store'])->name('store');
+            Route::post("/import", [PemantauanTLBPKController::class, 'importExcel'])->name('import');
+            Route::get("/{pemantauanTlBpk}/edit", [PemantauanTLBPKController::class, 'edit'])->name('edit');
+            Route::put("/{pemantauanTlBpk}", [PemantauanTLBPKController::class, 'update'])->name('update');
+            Route::delete("/{pemantauanTlBpk}", [PemantauanTLBPKController::class, 'destroy'])->name('destroy');
+            Route::get("/downloadTemplate", [PemantauanTLBPKController::class, 'downloadTemplate'])->name('downloadTemplate');
+        });
     });
     // Route::prefix('progress-temuan-internal')->name('progress-temuan-internal.')->group(function () use ($crudRolesItjen, $readOnlyRoles) {
     //     Route::get('/', [ProgressTemuanInternalController::class, 'index'])->name('index')->middleware('role:' . $crudRolesItjen . ',' . $readOnlyRoles);
@@ -545,3 +560,5 @@ if (file_exists(__DIR__.'/auth.php')) {
         return 'Halaman Login Belum Dibuat. Silakan jalankan php artisan breeze:install dan konfigurasikan.';
     })->name('login');
 }
+
+Route::post("/chartNote/{chartName}", ChartNoteController::class)->name('chart-note');

@@ -18,22 +18,25 @@
         </select>
     </div>
 
-        {{-- Bulan --}}
-        <div class="flex-1 w-full sm:w-auto">
-            <label for="bulan" class="sr-only">Bulan</label>
-            <select name="bulan" id="bulan" class="form-input w-full px-3 py-2 border border-gray-300 rounded-md text-sm shadow-sm focus:border-primary focus:ring focus:ring-primary focus:ring-opacity-50 filter_dashboard_bulan">
-                {{-- <option value="">Semua Bulan (Tahunan)</option> --}}
+    {{-- Bulan --}}
+    <div class="flex-1 w-full sm:w-auto">
+        <label for="bulan" class="sr-only">Bulan</label>
+        <select name="bulan" id="bulan"
+            class="form-input w-full px-3 py-2 border border-gray-300 rounded-md text-sm shadow-sm focus:border-primary focus:ring focus:ring-primary focus:ring-opacity-50 filter_dashboard_bulan">
+            {{-- <option value="">Semua Bulan (Tahunan)</option> --}}
 
-                {{-- Pastikan array ini ditulis dengan benar --}}
-                {{-- @foreach ($monthsForFilter as $monthKey => $monthName)
-                    <option value="{{ $monthKey + 1 }}" {{ ($selectedMonth != null) && $selectedMonth == ($monthKey + 1) ? 'selected' : '' }}>{{ $monthName }}</option>
-                @endforeach --}}
+            {{-- Pastikan array ini ditulis dengan benar --}}
+            {{-- @foreach ($monthsForFilter as $monthKey => $monthName)
+            <option value="{{ $monthKey + 1 }}" {{ ($selectedMonth !=null) && $selectedMonth==($monthKey + 1)
+                ? 'selected' : '' }}>{{ $monthName }}</option>
+            @endforeach --}}
 
-                  @foreach ($monthsForFilter as $monthKey => $monthName)
-                    <option value="{{ $monthKey + 1 }}" {{ ($monthKey + 1) == $monthNow ? 'selected' : '' }}>{{ $monthName }}</option>
-                @endforeach
-            </select>
-        </div>
+            @foreach ($monthsForFilter as $monthKey => $monthName)
+            <option value="{{ $monthKey + 1 }}" {{ ($monthKey + 1)==$monthNow ? 'selected' : '' }}>{{ $monthName }}
+            </option>
+            @endforeach
+        </select>
+    </div>
 
     <div class="flex items-center gap-2 w-full sm:w-auto">
         <button type="submit"
@@ -83,13 +86,23 @@
                     </div>
                 </a>
                 <div id="echart-itjen-bpk-trend" style="height: 400px;"></div>
-                <div id="keterangan-chart-bpk" class="bg-red-100 mt-5 rounded px-3 py-2 text-xs">
-                    Keterangan:
-                    <ul>
-                        @foreach ($keteranganBpk as $item)
-                        <li> - Bulan {{ $item->bulan_name }}: {{ $item->keterangan }}</li>
-                        @endforeach
-                    </ul>
+                <div id="keterangan-chart-bpk" class="bg-green-100 mt-5 rounded px-3 py-2 text-xs break-words">
+                    <strong>Catatan:</strong>
+                    @if (Auth()->user()->role === "superadmin" or Auth()->user()->role === 'sekjen')
+                    <form class="mt-2" method="POST" action="{{ route('chart-note', 'itjen-bpk-note') }}">
+                        @csrf
+                        <div class="flex-grow">
+                            <textarea name="note" id="itjen-bpk-note" rows="5"
+                                placeholder="Masukkan catatan disini"
+                                class="form-input mt-1 w-full bg-white">{{ $itjenBpkChartNote->note ?? '' }}</textarea>
+                        </div>
+                        <button type="submit" class="btn-primary d-flex justify-content-center align-items-center mt-2">
+                            <i class="ri-pencil-line"></i>
+                        </button>
+                    </form>
+                    @else
+                    <p>{{ $itjenBpkChartNote->note ?? '' }}</p>
+                    @endif
                 </div>
             </div>
         </div>
@@ -120,13 +133,23 @@
                     </div>
                 </a>
                 <div id="echart-itjen-internal-trend" style="height: 400px;"></div>
-                <div id="keterangan-chart-internal" class="bg-red-100 mt-5 rounded px-3 py-2 text-xs">
-                    Keterangan:
-                    <ul>
-                        @foreach ($keteranganInternal as $item)
-                        <li> - Bulan {{ $item->bulan_name }}: {{ $item->keterangan }}</li>
-                        @endforeach
-                    </ul>
+                <div id="keterangan-chart-internal" class="bg-green-100 mt-5 rounded px-3 py-2 text-xs break-words">
+                    <strong>Catatan:</strong>
+                    @if (Auth()->user()->role === "superadmin")
+                    <form class="mt-2" method="POST" action="{{ route('chart-note', 'itjen-internal-note') }}">
+                        @csrf
+                        <div class="flex-grow">
+                            <textarea name="note" id="itjen-internal-note" rows="5"
+                                placeholder="Masukkan catatan disini"
+                                class="form-input mt-1 w-full bg-white">{{ $itjenInternalChartNote->note ?? '' }}</textarea>
+                        </div>
+                        <button type="submit" class="btn-primary d-flex justify-content-center align-items-center mt-2">
+                            <i class="ri-pencil-line"></i>
+                        </button>
+                    </form>
+                    @else
+                    <p>{{ $itjenInternalChartNote->note ?? '' }}</p>
+                    @endif
                 </div>
             </div>
         </div>
@@ -161,9 +184,6 @@
                         text: k
                     }));
                 })
-
-
-
             }
         })
        })
@@ -259,38 +279,62 @@
             }
         }
 
-        function renderItjenKasusChart(chartId, dataKey, chartTitlePrefix) {
-            const chartEl = document.getElementById(chartId);
-            if (chartEl) {
-                if (allChartData[dataKey] && allChartData[dataKey].labels &&
-                    allChartData[dataKey].temuan_admin_kasus && allChartData[dataKey].tl_admin_kasus &&
-                    allChartData[dataKey].persentase_kumulatif) {
-
-                    const isDataEmpty = allChartData[dataKey].temuan_admin_kasus.every(val => val === 0) &&
-                                        allChartData[dataKey].tl_admin_kasus.every(val => val === 0);
-
-                    if (allChartData[dataKey].labels.length > 0 && !isDataEmpty) {
-                        createMultiSeriesChart(chartId, allChartData[dataKey].labels, [
-                            { name: `Rekomen Administratif ${chartTitlePrefix} (Jumlah)`, type: 'bar', yAxisIndex: 0, data: allChartData[dataKey].temuan_admin_kasus, color: '#3b82f6', unit: ' Kasus' },
-                            { name: `Rekomen yang ditindaklanjuti ${chartTitlePrefix} (Jumlah)`, type: 'bar', yAxisIndex: 0, data: allChartData[dataKey].tl_admin_kasus, color: '#10b981', unit: ' Kasus' },
-                            // { name: `Penyelesaian Kumulatif ${chartTitlePrefix} (%)`, type: 'line', yAxisIndex: 1, data: allChartData[dataKey].persentase_kumulatif, color: '#ef4444', unit: ' %', lineWidth: 3, symbolSize: 8 }
-                        ]);
-                    } else {
-                        chartEl.innerHTML = `<p class="text-center text-gray-500 py-5">Tidak ada data untuk ditampilkan pada chart ${chartTitlePrefix}.</p>`;
+        const tlbpkData = @json($tlbpkData);
+        function renderTlBpkPie() {
+            const option = {
+                tooltip: {
+                    trigger: 'item'
+                },
+                legend: {
+                    orient: 'vertical',
+                    left: 'left'
+                },
+                series: [
+                    {
+                    name: 'Access From',
+                    type: 'pie',
+                    radius: '50%',
+                    data: [
+                        { value: tlbpkData['sesuai'], name: 'Sesuai' },
+                        { value: tlbpkData['belum_sesuai'], name: 'Belum Sesuai' },
+                        { value: tlbpkData['belum_ditindaklanjuti'], name: 'Belum Ditindaklanjuti' },
+                        { value: tlbpkData['tptd'], name: 'TPTD' }
+                    ],
+                    emphasis: {
+                        itemStyle: {
+                        shadowBlur: 10,
+                        shadowOffsetX: 0,
+                        shadowColor: 'rgba(0, 0, 0, 0.5)'
+                        }
                     }
-                } else {
-                    console.warn(`Data untuk chart ${chartTitlePrefix} tidak lengkap. Data diterima:`, allChartData[dataKey]);
-                    chartEl.innerHTML = `<p class="text-center text-gray-500 py-5">Data chart ${chartTitlePrefix} tidak tersedia.</p>`;
-                }
+                    }
+                ]
+                };
+            renderChart('echart-itjen-bpk-trend', option);
+        }
+
+        function renderChart(elementId, option) {
+            const chartElm = document.getElementById(elementId);
+            if (!chartElm) {
+                console.error('Elemen chart tidak ditemukan:', chartElm);
+                return;
             }
+            let existingChart = echarts.getInstanceByDom(chartElm);
+            if (existingChart) { existingChart.dispose(); }
+            const myChart = echarts.init(chartElm);
+            myChart.setOption(option);
+            window.addEventListener('resize', () => myChart.resize());
         }
 
         // 1. Render Chart Temuan BPK (Fokus Kasus & Persentase Penyelesaian)
-        renderItjenKasusChart('echart-itjen-bpk-trend', 'bpk', 'BPK', true);
+        renderTlBpkPie();
 
         // 2. Render Chart Temuan Internal (Fokus Kasus & Persentase Penyelesaian)
         renderItjenKasusChart('echart-itjen-internal-trend', 'internal', 'Internal', false);
 
     });
+    </script>
+    <script>
+
     </script>
     @endpush

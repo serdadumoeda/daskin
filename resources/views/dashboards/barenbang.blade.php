@@ -261,12 +261,7 @@
     document.addEventListener("DOMContentLoaded", function () {
         // Fungsi untuk membuat chart tren bulanan & kumulatif reguler
         function createMultiSeriesChart(elementId, labels, seriesConfig, yAxisName = 'Jumlah') {
-            const chartDom = document.getElementById(elementId);
-            if (!chartDom) { return; }
-            let existingChart = echarts.getInstanceByDom(chartDom);
-            if (existingChart) { existingChart.dispose(); }
-            const myChart = echarts.init(chartDom);
-
+            const chartElm = document.getElementById(elementId);
             const series = seriesConfig.map(s => ({
                 name: s.name, type: s.type, yAxisIndex: s.yAxisIndex || 0, stack: s.stack || null,
                 smooth: s.type === 'line', data: s.data, itemStyle: { color: s.color }, lineStyle: { color: s.color, width: s.lineWidth || 2},
@@ -284,18 +279,12 @@
                 ],
                 series: series
             };
-            myChart.setOption(option);
-            window.addEventListener('resize', () => myChart.resize());
+            renderChart(chartElm, option);
         }
 
         // Fungsi untuk membuat chart Data Ketenagakerjaan (bisa line atau bar)
         function createSakernasChart(elementId, labels, seriesDataArray, yAxisName = 'Ribu Jiwa / Persen') {
-            const chartDom = document.getElementById(elementId);
-            if (!chartDom) { return; }
-            let existingChart = echarts.getInstanceByDom(chartDom);
-            if (existingChart) { existingChart.dispose(); }
-            const myChart = echarts.init(chartDom);
-
+            const chartElm = document.getElementById(elementId);
             const series = seriesDataArray.map(s => ({
                 name: s.name,
                 type: s.type || 'line', // Default ke line, bisa di-override jadi 'bar'
@@ -315,10 +304,8 @@
                 yAxis: { type: 'value', name: yAxisName, min: 0, axisLabel: { formatter: '{value}' } },
                 series: series
             };
-            myChart.setOption(option);
-            window.addEventListener('resize', () => myChart.resize());
+            renderChart(chartElm, option)
         }
-
 
         const chartData = @json($chartData ?? null);
 
@@ -329,8 +316,8 @@
 
         // Fungsi render helper untuk chart tren reguler
         function renderRegularTrendChart(chartId, dataKey, seriesName, barColor, lineColor, yAxisName = 'Jumlah') {
-            const chartEl = document.getElementById(chartId);
-            if (chartEl) {
+            const chartElm = document.getElementById(chartId);
+            if (chartElm) {
                 if (chartData[dataKey] && chartData[dataKey].labels && Array.isArray(chartData[dataKey].bulanan) && Array.isArray(chartData[dataKey].kumulatif)) {
                     const isDataEffectivelyEmpty = chartData[dataKey].bulanan.every(val => val === 0);
                     if (chartData[dataKey].labels.length > 0 && !isDataEffectivelyEmpty) {
@@ -339,11 +326,11 @@
                             { name: `Kumulatif ${seriesName}`, type: 'line', yAxisIndex: 1, data: chartData[dataKey].kumulatif, color: lineColor }
                         ], yAxisName);
                     } else {
-                        chartEl.innerHTML = `<p class="text-center text-gray-500 py-5">Tidak ada data untuk ditampilkan pada chart ${seriesName}.</p>`;
+                        chartElm.innerHTML = `<p class="text-center text-gray-500 py-5">Tidak ada data untuk ditampilkan pada chart ${seriesName}.</p>`;
                     }
                 } else {
                     console.warn(`Data untuk chart ${seriesName} tidak lengkap. Data diterima:`, chartData[dataKey]);
-                    chartEl.innerHTML = `<p class="text-center text-gray-500 py-5">Data chart ${seriesName} tidak tersedia.</p>`;
+                    chartElm.innerHTML = `<p class="text-center text-gray-500 py-5">Data chart ${seriesName} tidak tersedia.</p>`;
                 }
             }
         }
