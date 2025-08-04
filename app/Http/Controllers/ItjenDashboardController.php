@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\ChartNote;
+use App\Models\PemantauanTLBPK;
 use Illuminate\Http\Request;
 // Pastikan namespace dan nama model sudah benar
 use App\Models\ProgressTemuanBpk;
@@ -18,11 +19,11 @@ class ItjenDashboardController extends Controller
     public $lastMonths;
     public $monthFilter;
     public $isMonthFilter;
-    public function __construct() {
+    public function __construct()
+    {
         $this->isMonthFilter = true;
         $this->months =  ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Ags', 'Sep', 'Okt', 'Nov', 'Des'];
         $this->lastMonths = array_slice($this->months, 0, intval(date('m')) - 1);
-
     }
 
     // Fungsi helper untuk menghitung kumulatif jumlah
@@ -59,13 +60,13 @@ class ItjenDashboardController extends Controller
         if ($selectedMonth) {
             $query->where($monthColumn, $selectedMonth);
             $data = [];
-            foreach($valueColumns as $alias => $valueColumnName) {
+            foreach ($valueColumns as $alias => $valueColumnName) {
                 $data[$alias] = [(int)$query->sum($valueColumnName)];
             }
             return $data;
         } else {
             $selects = [$monthColumn];
-            foreach($valueColumns as $alias => $valueColumnName) {
+            foreach ($valueColumns as $alias => $valueColumnName) {
                 $selects[] = DB::raw("SUM({$valueColumnName}) as {$alias}");
             }
 
@@ -78,14 +79,14 @@ class ItjenDashboardController extends Controller
             $result = [];
             $lastMonths = intval(date('m')) - 1;
 
-            foreach($valueColumns as $alias => $valueColumnName) {
+            foreach ($valueColumns as $alias => $valueColumnName) {
                 $monthlyValues = [];
                 for ($m = 1; $m <= 12; $m++) {
-                    if($this->isMonthFilter){
-                        if($m != $this->monthFilter){
+                    if ($this->isMonthFilter) {
+                        if ($m != $this->monthFilter) {
                             continue;
                         }
-                    }elseif($m > $lastMonths){
+                    } elseif ($m > $lastMonths) {
                         continue;
                     }
                     $monthlyValues[] = (int)($monthlyDataGrouped->get($m)->$alias ?? 0);
@@ -116,13 +117,13 @@ class ItjenDashboardController extends Controller
 
         $this->isMonthFilter = false;
 
-        if($selectedMonth && $selectedYear == $yearNow){
+        if ($selectedMonth && $selectedYear == $yearNow) {
             $this->isMonthFilter = true;
             $chartLabels = $selectedMonth ? [$months[$selectedMonth - 1]] : $lastMonths;
-        }elseif($selectedMonth && $selectedYear != $yearNow){
+        } elseif ($selectedMonth && $selectedYear != $yearNow) {
             $this->isMonthFilter = true;
             $chartLabels = $selectedMonth ? [$months[$selectedMonth - 1]] : $months;
-        }elseif($selectedYear != $yearNow){
+        } elseif ($selectedYear != $yearNow) {
             $chartLabels = $selectedMonth ? [$months[$selectedMonth - 1]] : $months;
         }
 
@@ -130,43 +131,30 @@ class ItjenDashboardController extends Controller
         $queryBpk = ProgressTemuanBpk::query()
             ->when($selectedYear, fn($q) => $q->where('tahun', $selectedYear))
             ->when($selectedMonth, fn($q) => $q->where('bulan', $selectedMonth));
+        $tlbpkData = PemantauanTLBPK::query()
+            ->when($selectedYear, fn($q) => $q->where('tahun', $selectedYear))
+            ->when($selectedMonth, fn($q) => $q->where('bulan', 1))->first()->toArray();
 
         $summaryBpk = (clone $queryBpk)->select(
-                DB::raw('COALESCE(SUM(rekomendasi_administratif),0) as total_temuan_admin_kasus'),
-                DB::raw('COALESCE(SUM(rekomendasi_administratif_tl),0) as total_tl_admin_kasus')
-            )->first();
+            DB::raw('COALESCE(SUM(rekomendasi_administratif),0) as total_temuan_admin_kasus'),
+            DB::raw('COALESCE(SUM(rekomendasi_administratif_tl),0) as total_tl_admin_kasus')
+        )->first();
+
         $persentaseSelesaiBpkAdmin = ($summaryBpk->total_temuan_admin_kasus > 0) ? round(($summaryBpk->total_tl_admin_kasus / $summaryBpk->total_temuan_admin_kasus) * 100, 2) : 0;
 
         $queryInternal = ProgressTemuanInternal::query()
             ->when($selectedYear, fn($q) => $q->where('tahun', $selectedYear))
             ->when($selectedMonth, fn($q) => $q->where('bulan', $selectedMonth));
 
-       $summaryInternal = (clone $queryInternal)->select(
-                DB::raw('COALESCE((SUM(rekomendasi_administratif) + SUM(rekomendasi_keuangan)),0) as total_temuan_admin_kasus'),
-                DB::raw('COALESCE((SUM(rekomendasi_administratif_tl) + SUM(rekomendasi_keuangan_tl)) ,0) as total_tl_admin_kasus')
-            )->first();
+        $summaryInternal = (clone $queryInternal)->select(
+            DB::raw('COALESCE((SUM(rekomendasi_administratif) + SUM(rekomendasi_keuangan)),0) as total_temuan_admin_kasus'),
+            DB::raw('COALESCE((SUM(rekomendasi_administratif_tl) + SUM(rekomendasi_keuangan_tl)) ,0) as total_tl_admin_kasus')
+        )->first();
         $persentaseSelesaiInternalAdmin = ($summaryInternal->total_temuan_admin_kasus > 0) ? round(($summaryInternal->total_tl_admin_kasus / $summaryInternal->total_temuan_admin_kasus) * 100, 2) : 0;
 
         // --- Logika Chart ---
         // $months = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Ags', 'Sep', 'Okt', 'Nov', 'Des'];
         // $chartLabels = $selectedMonth ? [$months[(int)$selectedMonth - 1]] : $months;
-
-        // Data untuk Chart Temuan BPK
-        $bpkValueColumns = [
-            'temuan_admin_kasus' => 'rekomendasi_administratif',
-            'tl_admin_kasus' => 'rekomendasi_administratif_tl',
-        ];
-        $bpkChartMonthlyData = $this->getMonthlyData(new ProgressTemuanBpk, 'tahun', 'bulan', $bpkValueColumns, $selectedYear, $selectedMonth);
-
-        $bpkData = [
-            'labels' => $chartLabels,
-            'temuan_admin_kasus' => $bpkChartMonthlyData['temuan_admin_kasus'],
-            'tl_admin_kasus' => $bpkChartMonthlyData['tl_admin_kasus'],
-        ];
-        $kumulatifTemuanBpk = $this->calculateCumulativeSum($bpkData['temuan_admin_kasus']);
-        $kumulatifTlBpk = $this->calculateCumulativeSum($bpkData['tl_admin_kasus']);
-        $bpkData['persentase_kumulatif'] = $this->calculateCumulativePercentage($kumulatifTlBpk, $kumulatifTemuanBpk);
-
 
         // Data untuk Chart Temuan Internal
         $internalValueColumns = [
@@ -184,11 +172,11 @@ class ItjenDashboardController extends Controller
         ];
 
 
-        $temuanAdminKasus = array_map(function($a, $b) {
+        $temuanAdminKasus = array_map(function ($a, $b) {
             return $a + $b;
         }, $internalChartMonthlyData['temuan_admin_kasus'], $internalChartMonthlyData['rekomendasi_keuangan']);
 
-        $temuanAdminKasusTl = array_map(function($a, $b) {
+        $temuanAdminKasusTl = array_map(function ($a, $b) {
             return $a + $b;
         }, $internalChartMonthlyData['tl_admin_kasus'], $internalChartMonthlyData['rekomendasi_keuangan_tl']);
 
@@ -212,8 +200,8 @@ class ItjenDashboardController extends Controller
 
         // Ambil tahun yang tersedia untuk filter
         $availableYears = ProgressTemuanBpk::select('tahun')->distinct()
-                            ->union(ProgressTemuanInternal::select('tahun')->distinct())
-                            ->orderBy('tahun', 'desc')->pluck('tahun');
+            ->union(ProgressTemuanInternal::select('tahun')->distinct())
+            ->orderBy('tahun', 'desc')->pluck('tahun');
 
         if ($availableYears->isEmpty() && !$availableYears->contains($currentYear)) {
             $availableYears->push($currentYear);
@@ -221,32 +209,39 @@ class ItjenDashboardController extends Controller
         }
         $monthsForFilter = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
 
-        if($selectedYear == $yearNow){
+        if ($selectedYear == $yearNow) {
             $lastMonths = array_slice($monthsForFilter, 0, intval(date('m')) - 1);
             $monthsForFilter = $lastMonths;
         }
 
         $keteranganBpk = ProgressTemuanBpk::whereNotNull('keterangan')->orderBy('bulan', 'asc')->get(['bulan', 'keterangan'])->map(function ($item) {
-                                        $item->bulan_name = DateTime::createFromFormat('!m', $item->bulan)->format('F');
-                                        return $item;
-                                        });
+            $item->bulan_name = DateTime::createFromFormat('!m', $item->bulan)->format('F');
+            return $item;
+        });
         $keteranganInternal = ProgressTemuanInternal::whereNotNull('keterangan')->orderBy('bulan', 'asc')->get(['bulan', 'keterangan'])->map(function ($item) {
-                                        $item->bulan_name = DateTime::createFromFormat('!m', $item->bulan)->format('F');
-                                        return $item;
-                                        });
+            $item->bulan_name = DateTime::createFromFormat('!m', $item->bulan)->format('F');
+            return $item;
+        });
 
         $itjenInternalChartNote = ChartNote::where('chart_name', 'itjen-internal-note')->first();
         $viewData = compact(
-            'summaryBpk', 'persentaseSelesaiBpkAdmin',
-            'summaryInternal', 'persentaseSelesaiInternalAdmin',
-            'availableYears', 'selectedYear', 'selectedMonth',
-            'monthsForFilter', 'keteranganBpk', 'keteranganInternal',
-            'monthNow', 'itjenInternalChartNote'
+            'summaryBpk',
+            'persentaseSelesaiBpkAdmin',
+            'summaryInternal',
+            'persentaseSelesaiInternalAdmin',
+            'availableYears',
+            'selectedYear',
+            'selectedMonth',
+            'monthsForFilter',
+            'keteranganBpk',
+            'keteranganInternal',
+            'monthNow',
+            'itjenInternalChartNote',
+            'tlbpkData'
         );
 
         // Menggabungkan semua data chart untuk dikirim ke view
         $allChartData = [
-            'bpk' => $bpkData,
             'internal' => $internalData,
         ];
 
